@@ -37,13 +37,15 @@ on the [latest GitHub Release](https://github.com/sabine33/MotionRust/releases/l
 | :-- | :-- |
 | **Linux x86_64** | [`motionrust-linux-x86_64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-linux-x86_64.tar.gz) |
 | **Linux arm64** | [`motionrust-linux-aarch64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-linux-aarch64.tar.gz) |
-| **macOS Intel** | [`motionrust-macos-x86_64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-x86_64.tar.gz) |
-| **macOS Apple Silicon** | [`motionrust-macos-aarch64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-aarch64.tar.gz) |
+| **macOS Intel (.dmg)** | [`motionrust-macos-x86_64.dmg`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-x86_64.dmg) |
+| **macOS Apple Silicon (.dmg)** | [`motionrust-macos-aarch64.dmg`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-aarch64.dmg) |
 | **Windows x86_64** | [`motionrust-windows-x86_64.zip`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-windows-x86_64.zip) |
 | **Checksums** | [`SHA256SUMS.txt`](https://github.com/sabine33/MotionRust/releases/latest/download/SHA256SUMS.txt) |
 
 Each archive contains the `motionrust` binary, `README.md`, `LICENSE` and
-`CHANGELOG.md`. Verify downloads with:
+`CHANGELOG.md`. The macOS `.dmg` additionally includes an `install.sh` helper:
+open the disk image and run `bash install.sh` (or copy `motionrust` somewhere on
+your `PATH`). Verify downloads with:
 
 ```bash
 sha256sum -c SHA256SUMS.txt

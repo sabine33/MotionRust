@@ -8,7 +8,7 @@ use super::paint::{FillRule, LineCap, LineJoin, StrokePaint};
 use super::path::SubPath;
 
 /// Number of sub-samples per axis (2x2 = 4 samples/pixel).
-const SSAA: i32 = 1;
+const SSAA: i32 = 2;
 
 /// 2D affine transform: `x' = a*x + c*y + e`, `y' = b*x + d*y + f`.
 #[derive(Debug, Clone, Copy, PartialEq)]
