@@ -41,6 +41,24 @@ cargo run --release -- check examples/full-schema/video.yaml
 Keep changes focused, add or update tests where it makes sense, and update the
 docs (`README.md`, `docs/`, example READMEs) when behaviour changes.
 
+## Agent skill sync
+
+`skills/motionrust-video/` is the source of truth for the standalone
+[sabine33/motionrust-skill](https://github.com/sabine33/motionrust-skill) repo.
+
+- Pushes that change `skills/motionrust-video/**` run
+  `.github/workflows/sync-skill.yml`, which mirrors the folder to
+  `motionrust-skill` when the `MOTIONRUST_SKILL_TOKEN` repository secret is set.
+- The standalone repo also has a scheduled workflow that pulls
+  `skills/motionrust-video/` from `main`, so it stays in sync even without the
+  secret.
+- To sync manually (commits locally by default; add `PUSH=1` to push):
+
+```bash
+./scripts/sync_skill.sh /path/to/motionrust-skill
+PUSH=1 ./scripts/sync_skill.sh /path/to/motionrust-skill
+```
+
 ## Commit messages and releases
 
 MotionRust uses [Conventional Commits](https://www.conventionalcommits.org/)
