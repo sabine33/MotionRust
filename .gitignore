@@ -37,3 +37,7 @@ examples/*/preview-source.png
 !examples/full-schema/assets/clip.mp4
 !examples/full-schema/assets/voice.wav
 !examples/talking-head/voiceover.wav
+
+# Showcase films — original synthesized scores are committed so every example
+# runs as-is from a fresh clone.
+!examples/showcase/*/assets/*.wav
