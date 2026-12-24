@@ -35,10 +35,10 @@ jobs:
         with:
           shared-key: ci-test
 
-      - name: Install FFmpeg (for media/audio examples)
+      - name: Install FFmpeg and NASM (media examples + rav1e asm)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg nasm
 
       - name: Check formatting
         run: cargo fmt --all --check
@@ -88,6 +88,12 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Install NASM (rav1e AV1 assembly on Linux x86_64)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2

@@ -265,6 +265,7 @@ transform.
 Requirements:
 
 - Rust **1.90+** (edition 2021)
+- **NASM** on Linux x86_64 (required to build `rav1e`'s AV1 assembly optimizations)
 - **FFmpeg + ffprobe on `PATH`** only for decoding video/audio media clips,
   audio analysis/lip-sync, and muxing audio into `final_with_audio.mp4`
 - A TTF/OTF font for text. A redistributable DejaVu Sans Bold font ships at

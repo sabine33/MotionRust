@@ -7,8 +7,8 @@ examples, and code contributions are all welcome.
 
 Requirements:
 
-- Rust **1.90 or newer** (`rust-toolchain.toml` pins the supported toolchain;
-  `rustup` installs it automatically)
+- Rust **1.90 or newer** (stable toolchain recommended)
+- `nasm` on Linux x86_64 (needed by `rav1e`'s AV1 assembly build)
 - `ffmpeg` and `ffprobe` on `PATH` only if you work with media/audio features
 - Python 3 (only for the parity harness and release tooling)
 
