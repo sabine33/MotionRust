@@ -9,6 +9,18 @@ by `scripts/release.py` during the release workflow.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-24
+
+### Fixed
+
+- **media:** avoid skipping frames when seeking on exact boundaries
+
+### Maintenance
+
+- **release:** add optional code signing and notarization for all platforms
+
+**Full Changelog**: https://github.com/sabine33/MotionRust/compare/v0.1.2...v0.1.3
+
 ## [0.1.2] - 2026-12-24
 
 ### Maintenance
@@ -58,7 +70,8 @@ by `scripts/release.py` during the release workflow.
 - Public-release tooling: CI, automated semantic versioning/changelog generation,
   and cross-platform binary release workflow for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/sabine33/MotionRust/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/sabine33/MotionRust/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.3
 [0.1.2]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.2
 [0.1.1]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.1
 [0.1.0]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.0
