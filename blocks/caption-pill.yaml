@@ -1,0 +1,61 @@
+schema: motionrust/v2
+components:
+  caption_pill:
+    params:
+      text: {default: "Caption text here"}
+      start: {default: 0}
+      seconds: {default: 2.4}
+      bg: {default: "rgba(8, 12, 20, 0.78)"}
+      text_color: {default: "#f8fafc"}
+      accent: {default: "#38bdf8"}
+    objects:
+      - id: pill
+        type: rounded-rect
+        position: [0, 0]
+        anchor: center
+        size: [760, 92]
+        corner_radius: 46
+        style: {fill: "{{bg}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.15, 0, 1) * clamp(({{start}} + {{seconds}} - time)/0.2, 0, 1)"
+          - property: scale
+            start: 0s
+            duration: 999s
+            expression: "0.94 + 0.06 * ease_out(clamp((time - {{start}})/0.25, 0, 1))"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "12 * (1 - ease_out(clamp((time - {{start}})/0.25, 0, 1)))"
+      - id: accent-dot
+        type: circle
+        position: [-330, 0]
+        anchor: center
+        size: [16, 16]
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.15, 0, 1) * clamp(({{start}} + {{seconds}} - time)/0.2, 0, 1)"
+      - id: text
+        type: text
+        text: "{{text}}"
+        position: [16, 0]
+        anchor: center
+        size: [660, 60]
+        style:
+          font_size: 46
+          color: "{{text_color}}"
+          align: center
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.15, 0, 1) * clamp(({{start}} + {{seconds}} - time)/0.2, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "10 * (1 - ease_out(clamp((time - {{start}})/0.25, 0, 1)))"

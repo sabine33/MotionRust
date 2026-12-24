@@ -1,0 +1,47 @@
+schema: motionrust/v2
+components:
+  cta_pill:
+    params:
+      label: {default: "Get started"}
+      accent: {default: "#2563eb"}
+      text_color: {default: "#ffffff"}
+      start: {default: 0}
+    objects:
+      - id: pill
+        type: rounded-rect
+        position: [0, 0]
+        size: [300, 76]
+        corner_radius: 38
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.3, 0, 1)"
+          - property: scale
+            start: 0s
+            duration: 999s
+            expression: "0.9 + 0.1 * ease_out(clamp((time - {{start}})/0.45, 0, 1))"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "18 * (1 - ease_out(clamp((time - {{start}})/0.5, 0, 1)))"
+      - id: label
+        type: text
+        text: "{{label}}"
+        position: [0, 0]
+        anchor: center
+        size: [300, 40]
+        style:
+          font_size: 30
+          color: "{{text_color}}"
+          align: center
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.3, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "18 * (1 - ease_out(clamp((time - {{start}})/0.5, 0, 1)))"

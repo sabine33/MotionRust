@@ -1,0 +1,23 @@
+schema: motionrust/v2
+components:
+  glow_orb:
+    params:
+      color: {default: "#38bdf8"}
+    objects:
+      - id: orb
+        type: circle
+        position: [0, 0]
+        anchor: center
+        size: [320, 320]
+        style: {fill: "{{color}}"}
+        opacity: 0.55
+        effects:
+          - type: glow
+            radius: 70
+            color: [56, 189, 248, 255]
+            intensity: 0.75
+        animations:
+          - property: scale
+            start: 0s
+            duration: 999s
+            expression: "1 + 0.08 * sin(time * 1.6)"

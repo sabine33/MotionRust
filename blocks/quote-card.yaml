@@ -1,0 +1,69 @@
+schema: motionrust/v2
+components:
+  quote_card:
+    params:
+      quote: {default: "Simplicity is prerequisite for reliability."}
+      author: {default: "Edsger W. Dijkstra"}
+      accent: {default: "#f59e0b"}
+      panel: {default: "rgba(15, 23, 42, 0.80)"}
+      text_color: {default: "#f8fafc"}
+      muted_color: {default: "#94a3b8"}
+      start: {default: 0}
+    objects:
+      - id: panel
+        type: rounded-rect
+        position: [0, 0]
+        size: [820, 300]
+        corner_radius: 24
+        style: {fill: "{{panel}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.4, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "20 * (1 - ease_out(clamp((time - {{start}})/0.55, 0, 1)))"
+      - id: mark
+        type: text
+        text: "“"
+        position: [36, 10]
+        size: [120, 110]
+        style:
+          font_size: 110
+          color: "{{accent}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.1)/0.4, 0, 1)"
+      - id: quote
+        type: text
+        text: "{{quote}}"
+        position: [64, 104]
+        size: [690, 110]
+        style:
+          font_size: 36
+          color: "{{text_color}}"
+          wrap: true
+          max_width: 690
+          line_height: 1.25
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.15)/0.5, 0, 1)"
+      - id: author
+        type: text
+        text: "— {{author}}"
+        position: [64, 236]
+        size: [690, 32]
+        style:
+          font_size: 24
+          color: "{{muted_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.4)/0.5, 0, 1)"

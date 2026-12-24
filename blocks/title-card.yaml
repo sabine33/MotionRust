@@ -1,0 +1,60 @@
+schema: motionrust/v2
+components:
+  title_card:
+    params:
+      title: {default: "Your headline"}
+      subtitle: {default: "A concise supporting line"}
+      accent: {default: "#38bdf8"}
+      title_color: {default: "#f8fafc"}
+      subtitle_color: {default: "#94a3b8"}
+      start: {default: 0}
+    objects:
+      - id: accent-bar
+        type: rect
+        position: [0, 0]
+        size: [120, 8]
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: scale.x
+            start: 0s
+            duration: 999s
+            expression: "ease_out(clamp((time - {{start}})/0.5, 0, 1))"
+      - id: title
+        type: text
+        text: "{{title}}"
+        position: [0, 36]
+        size: [1200, 120]
+        style:
+          font_size: 92
+          color: "{{title_color}}"
+          wrap: true
+          max_width: 1200
+          line_height: 1.05
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.1)/0.5, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "36 + 36 * (1 - ease_out(clamp((time - {{start}} - 0.1)/0.65, 0, 1)))"
+      - id: subtitle
+        type: text
+        text: "{{subtitle}}"
+        position: [0, 210]
+        size: [1000, 54]
+        style:
+          font_size: 34
+          color: "{{subtitle_color}}"
+          wrap: true
+          max_width: 1000
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.35)/0.55, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "210 + 18 * (1 - ease_out(clamp((time - {{start}} - 0.35)/0.6, 0, 1)))"

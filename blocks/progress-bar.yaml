@@ -1,0 +1,50 @@
+schema: motionrust/v2
+components:
+  progress_bar:
+    params:
+      label: {default: "Progress"}
+      value: {default: 0.72}
+      accent: {default: "#38bdf8"}
+      track: {default: "#1e293b"}
+      text_color: {default: "#94a3b8"}
+      start: {default: 0}
+    objects:
+      - id: label
+        type: text
+        text: "{{label}}"
+        position: [0, -36]
+        size: [760, 30]
+        style:
+          font_size: 24
+          color: "{{text_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.3, 0, 1)"
+      - id: track
+        type: rounded-rect
+        position: [0, 0]
+        size: [760, 14]
+        corner_radius: 7
+        style: {fill: "{{track}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.3, 0, 1)"
+      - id: fill
+        type: rounded-rect
+        position: [0, 0]
+        size: [760, 14]
+        corner_radius: 7
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.3, 0, 1)"
+          - property: scale.x
+            start: 0s
+            duration: 999s
+            expression: "{{value}} * ease_out(clamp((time - {{start}} - 0.1)/1.2, 0, 1))"
