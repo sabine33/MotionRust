@@ -1,0 +1,350 @@
+schema: motionrust/v2
+validation: strict
+project:
+  name: "MotionRust Character & Physics Showcase"
+  version: "0.1.0"
+  description: "Phase 7 character rigs and Phase 8 deterministic procedural physics"
+  settings:
+    width: 640
+    height: 360
+    fps: 24
+    duration: 5s
+    background: "#09111f"
+
+assets:
+  sprite_sheet:
+    type: image
+    src: "assets/sheet.png"
+    preload: true
+
+default_composition: character_physics
+default_timeline: character_physics_sequence
+compositions:
+  - id: character_physics
+    name: "Character & Physics"
+    duration: 5s
+    background: "#09111f"
+    effects:
+      - type: hue_saturation
+        hue_degrees: -4
+        saturation: 1.06
+        brightness: 0.0
+      - type: vignette
+        amount: 0.22
+        radius: 0.48
+        softness: 0.55
+      - type: grain
+        amount: 0.012
+        seed: 20261222
+    layers:
+      - id: background
+        order: 0
+        objects:
+          - id: floor
+            type: rect
+            position: [0px, 326px]
+            size: [640px, 34px]
+            style:
+              fill: "#17263a"
+          - id: title
+            type: text
+            text: "CHARACTER + PHYSICS"
+            position: [28px, 22px]
+            size: [580px, 48px]
+            style:
+              font: "../../assets/DejaVuSans-Bold.ttf"
+              font_size: 26
+              color: "#f1f5f9"
+            animations:
+              - property: opacity
+                from: 0
+                to: 1
+                start: 0
+                duration: 0.7
+          - id: subtitle
+            type: text
+            text: "FK / IK  •  SKINNING  •  RAPIER  •  PARTICLES  •  FLOCKING"
+            position: [30px, 64px]
+            size: [580px, 26px]
+            style:
+              font_size: 11
+              color: "#8ba6c5"
+          - id: sprite_asset_preview
+            type: image
+            asset: sprite_sheet
+            anchor: center
+            position: [565px, 235px]
+            size: [64px, 64px]
+
+characters:
+  rigs:
+    - id: explorer
+      bones:
+        - { id: root, length: 0, position: { x: 0, y: 0 }, rotation: 0 }
+        - { id: torso, parent: root, length: 34, position: { x: 0, y: 0 }, rotation: 0, layer: 2 }
+        - { id: head, parent: torso, length: 17, position: { x: 0, y: -34 }, rotation: 0, layer: 3 }
+        - { id: left_arm, parent: torso, length: 27, position: { x: -4, y: -25 }, rotation: -28, layer: 1 }
+        - { id: left_hand, parent: left_arm, length: 12, position: { x: 27, y: 0 }, rotation: 15, layer: 1 }
+        - { id: right_arm, parent: torso, length: 27, position: { x: 4, y: -25 }, rotation: 28, layer: 4 }
+        - { id: right_hand, parent: right_arm, length: 12, position: { x: 27, y: 0 }, rotation: -15, layer: 4 }
+        - { id: right_fingertip, parent: right_hand, length: 5, position: { x: 12, y: 0 }, rotation: 0, layer: 4 }
+        - { id: left_leg, parent: root, length: 30, position: { x: -8, y: 0 }, rotation: -8, layer: 0 }
+        - { id: right_leg, parent: root, length: 30, position: { x: 8, y: 0 }, rotation: 8, layer: 0 }
+      ik:
+        - id: wave_hand
+          root: right_arm
+          mid: right_hand
+          end: right_fingertip
+          target: { x: 28, y: -52 }
+      sprite:
+        src: "assets/sheet.png"
+        frame_width: 64
+        frame_height: 64
+        columns: 4
+        animations:
+          idle: { frames: [0, 1, 2, 3], fps: 6, looped: true }
+          walk: { frames: [4, 5, 6, 7], fps: 10, looped: true }
+      clips:
+        - id: idle
+          duration: 1.0
+          looped: true
+          expression: "happy"
+          tracks:
+            - bone: left_arm
+              keyframes:
+                - { time: 0, rotation: -28 }
+                - { time: 0.5, rotation: -22 }
+                - { time: 1, rotation: -28 }
+            - bone: right_arm
+              keyframes:
+                - { time: 0, rotation: 28 }
+                - { time: 0.5, rotation: 22 }
+                - { time: 1, rotation: 28 }
+        - id: walk
+          duration: 1.0
+          looped: true
+          tracks:
+            - bone: left_leg
+              keyframes:
+                - { time: 0, rotation: -28 }
+                - { time: 0.5, rotation: 28 }
+                - { time: 1, rotation: -28 }
+            - bone: right_leg
+              keyframes:
+                - { time: 0, rotation: 28 }
+                - { time: 0.5, rotation: -28 }
+                - { time: 1, rotation: 28 }
+            - bone: left_arm
+              keyframes:
+                - { time: 0, rotation: 25 }
+                - { time: 0.5, rotation: -25 }
+                - { time: 1, rotation: 25 }
+        - id: jump
+          duration: 1.0
+          tracks:
+            - bone: torso
+              keyframes:
+                - { time: 0, rotation: 0 }
+                - { time: 0.35, rotation: -12 }
+                - { time: 1, rotation: 0 }
+            - bone: left_leg
+              keyframes:
+                - { time: 0, rotation: 0 }
+                - { time: 0.4, rotation: -55 }
+                - { time: 1, rotation: 0 }
+            - bone: right_leg
+              keyframes:
+                - { time: 0, rotation: 0 }
+                - { time: 0.4, rotation: 55 }
+                - { time: 1, rotation: 0 }
+        - id: wave
+          duration: 1.0
+          looped: true
+          expression: "excited"
+          tracks:
+            - bone: right_arm
+              keyframes:
+                - { time: 0, rotation: -35 }
+                - { time: 0.25, rotation: -115 }
+                - { time: 0.5, rotation: -65 }
+                - { time: 0.75, rotation: -115 }
+                - { time: 1, rotation: -35 }
+      states:
+        - id: idle
+          clip: idle
+          transitions:
+            - { to: walk, at: 0.7, duration: 0.25 }
+        - id: walk
+          clip: walk
+          transitions:
+            - { to: jump, at: 1.3, duration: 0.2 }
+        - id: jump
+          clip: jump
+          transitions:
+            - { to: wave, at: 1.0, duration: 0.25 }
+        - id: wave
+          clip: wave
+          transitions:
+            - { to: idle, at: 1.7, duration: 0.25 }
+      expressions:
+        happy: { mouth_open: 0.1, eye_left: 0.2, eye_right: 0.2 }
+        excited: { mouth_open: 0.85, eye_left: 0.9, eye_right: 0.9 }
+      visemes:
+        A: { mouth_open: 1.0 }
+        O: { mouth_open: 0.65 }
+        M: { mouth_open: 0.05 }
+      meshes:
+        - id: torso_mesh
+          color: [58, 145, 220, 255]
+          vertices:
+            - { position: { x: -12, y: -30 }, weights: [{ bone: torso, weight: 1.0 }] }
+            - { position: { x: 12, y: -30 }, weights: [{ bone: torso, weight: 1.0 }] }
+            - { position: { x: 10, y: -5 }, weights: [{ bone: torso, weight: 1.0 }] }
+            - { position: { x: -10, y: -5 }, weights: [{ bone: torso, weight: 1.0 }] }
+          triangles: [[0, 1, 2], [0, 2, 3]]
+  characters:
+    - id: hero
+      rig: explorer
+      position: { x: 250, y: 210 }
+      scale: 0.8
+      state: idle
+      sprite_animation: walk
+      expression: excited
+      viseme: A
+      controller: { move_speed: 22, acceleration: 80, gravity: 180, jump_speed: 90, ground_y: 14 }
+      input: { horizontal: 0.35, jump: false }
+      jump_at: 2.2
+      follow: { target: { x: 270, y: 205 }, stiffness: 0.45 }
+      look_at: { target: { x: 380, y: 165 }, bone: root }
+      ik_targets:
+        wave_hand: { x: 34, y: -56 }
+
+physics:
+  fixed_dt: 0.016666667
+  substeps: 2
+  gravity: { x: 0, y: 420 }
+  wind: { x: 7, y: 0 }
+  turbulence: 8
+  seed: 20261222
+  checkpoint_interval: 24
+  noise_fields:
+    - { id: atmospheric_turbulence, scale: 0.018, strength: 5, speed: 0.25, seed: 91 }
+  bodies:
+    - id: floor_body
+      body_type: fixed
+      shape: { box: { half_width: 320, half_height: 10 } }
+      position: { x: 320, y: 337 }
+      color: [40, 65, 92, 255]
+    - id: bouncing_ball
+      body_type: dynamic
+      shape: { circle: { radius: 16 } }
+      position: { x: 90, y: 90 }
+      velocity: { x: 55, y: 0 }
+      impulse: { x: 10, y: -25 }
+      mass: 1.2
+      restitution: 0.78
+      friction: 0.45
+      color: [250, 174, 75, 255]
+    - id: pendulum_a
+      body_type: dynamic
+      shape: { circle: { radius: 8 } }
+      position: { x: 500, y: 95 }
+      mass: 0.8
+      restitution: 0.3
+      color: [123, 105, 255, 255]
+    - id: pendulum_b
+      body_type: dynamic
+      shape: { circle: { radius: 8 } }
+      position: { x: 535, y: 125 }
+      mass: 0.8
+      restitution: 0.3
+      color: [123, 105, 255, 255]
+  joints:
+    - { a: pendulum_a, b: pendulum_b, kind: revolute }
+  springs:
+    - { a: pendulum_a, b: pendulum_b, stiffness: 18, damping: 1.5, rest_length: 42 }
+  emitters:
+    - id: spark_burst
+      origin: { x: 420, y: 230 }
+      rate: 3
+      burst: 24
+      lifetime: 2.4
+      speed: 68
+      spread_degrees: 140
+      angle_degrees: -90
+      size: 3
+      color: [255, 196, 90, 220]
+      gravity: { x: 0, y: 40 }
+      wind: { x: 5, y: 0 }
+      turbulence: 12
+      collision_y: 320
+      restitution: 0.35
+    - id: rising_smoke
+      origin: { x: 350, y: 290 }
+      rate: 8
+      burst: 8
+      lifetime: 3.2
+      speed: 34
+      spread_degrees: 38
+      angle_degrees: -90
+      size: 7
+      color: [155, 170, 190, 85]
+      gravity: { x: 0, y: -450 }
+      wind: { x: 5, y: 0 }
+      turbulence: 3
+      collision_y: 318
+      restitution: 0.1
+  flocks:
+    - id: birds
+      count: 14
+      bounds: [20, 100, 190, 250]
+      speed: 28
+      neighbor_radius: 48
+      separation: 1.4
+      alignment: 0.9
+      cohesion: 0.65
+      seed: 77
+  ropes:
+    - id: hanging_rope
+      iterations: 8
+      stiffness: 0.96
+      points:
+        - { x: 460, y: 30 }
+        - { x: 468, y: 42 }
+        - { x: 476, y: 54 }
+        - { x: 484, y: 66 }
+        - { x: 492, y: 78 }
+  cloths:
+    - id: banner_cloth
+      origin: { x: 25, y: 270 }
+      columns: 8
+      rows: 4
+      spacing: 9
+      iterations: 8
+      pinned: [[0, 0], [0, 1], [0, 2], [0, 3]]
+  paths:
+    - id: motion_guide
+      closed: false
+      points:
+        - { time: 0, position: { x: 210, y: 120 } }
+        - { time: 1, position: { x: 230, y: 80 } }
+        - { time: 2, position: { x: 270, y: 100 } }
+        - { time: 3, position: { x: 300, y: 65 } }
+        - { time: 5, position: { x: 350, y: 90 } }
+
+
+timelines:
+  - id: character_physics_sequence
+    name: "Integrated 5-second showcase"
+    duration: 5s
+    tracks:
+      - id: main_scene
+        name: "Main scene"
+        order: 0
+        clips:
+          - id: full_scene
+            composition: character_physics
+            start: 0s
+            duration: 5s
+            speed: 1.0
+            order: 0

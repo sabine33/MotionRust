@@ -1,0 +1,117 @@
+schema: motionrust/v2
+validation: strict
+
+project:
+  name: "Graphics & Typography Showcase"
+  version: "0.1.0"
+  description: "Phase 4 showcase: vector shapes, gradients, patterns, strokes, clipping, morphing, and advanced typography"
+  settings:
+    width: 640
+    height: 480
+    fps: 30
+    duration: 6s
+    background: "#0b1020"
+    color:
+      palette:
+        ink: "#f8fafc"
+        sky: "#38bdf8"
+        amber: "#f4b942"
+        violet: "#7c5cff"
+
+assets:
+  heading_font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+    metadata:
+      family: "DejaVu Sans"
+  badge_svg:
+    type: image
+    src: "assets/badge.svg"
+
+# Font registry: `font_family` + `font_weight` resolution targets.
+fonts:
+  - family: "DejaVu Sans"
+    weight: 700
+    asset: heading_font
+
+default_composition: showcase
+
+compositions:
+  - id: showcase
+    file: compositions/showcase.yaml
+
+  # Animated logo: a spinning gradient star inside a dashed ring with a
+  # character-revealed wordmark. Rotation is about the anchor (center).
+  - id: logo
+    name: "Animated Logo"
+    duration: 4s
+    background: "#10151f"
+    defaults:
+      font: "@heading_font"
+    layers:
+      - id: stage
+        objects:
+          - id: ring
+            type: circle
+            anchor: center
+            position: [320px, 218px]
+            size: [200px, 200px]
+            style:
+              stroke: "$sky"
+              stroke_width: 6px
+              dash: [18px, 10px]
+              cap: round
+            animations:
+              - property: rotation
+                from: 0
+                to: 360
+                start: 0
+                duration: 4
+                easing: linear
+                repeat: infinite
+
+          - id: star
+            type: star
+            anchor: center
+            position: [320px, 218px]
+            size: [130px, 130px]
+            star_points: 5
+            inner_radius: 26px
+            style:
+              fill: "#ffd166"
+              gradient:
+                type: linear
+                from: [0px, 0px]
+                to: [130px, 130px]
+                stops:
+                  - offset: 0.0
+                    color: "#ffd166"
+                  - offset: 1.0
+                    color: "#f4845f"
+              stroke: "#7c2d12"
+              stroke_width: 2px
+            animations:
+              - property: rotation
+                from: 0
+                to: -360
+                start: 0
+                duration: 4
+                easing: linear
+                repeat: infinite
+
+          - id: wordmark
+            type: text
+            text: "APEX STUDIO"
+            anchor: center
+            position: [320px, 368px]
+            size: [440px, 52px]
+            text_reveal:
+              mode: characters
+              start: 0.4
+              duration: 1.4
+            style:
+              font_size: 40
+              color: "$ink"
+              align: center
+              letter_spacing: 8
