@@ -33,9 +33,9 @@ video = ["dep:rav1e", "dep:mp4_muxer", "dep:crossbeam-channel", "dep:rusty_h264-
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
-imageproc = { version = "0.25", default-features = false }
+imageproc = { version = "0.27", default-features = false }
 ab_glyph = "0.2"
-indicatif = "0.17"
+indicatif = "0.18"
 rayon = "1.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -43,14 +43,14 @@ serde_yaml = "0.9"
 rapier2d = "0.36.1"
 
 # Optional in-process video encoding (see the `video` feature above).
-rav1e = { version = "0.7", optional = true }
+rav1e = { version = "0.8", optional = true }
 mp4_muxer = { version = "0.1", optional = true }
 crossbeam-channel = { version = "0.5", optional = true }
 # H.264 support: pure-Rust encoder (rusty_h264-encoder) + H.264-capable
 # MP4 muxer (muxide). Only pulled in under the `video` feature.
-rusty_h264-encoder = { version = "0.7", optional = true }
-rusty_h264-common = { version = "0.7", optional = true }
-muxide = { version = "0.1", optional = true }
+rusty_h264-encoder = { version = "0.19", optional = true }
+rusty_h264-common = { version = "0.19", optional = true }
+muxide = { version = "0.5", optional = true }
 
 [dev-dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
