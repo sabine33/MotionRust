@@ -1,0 +1,93 @@
+schema: motionrust/v2
+project:
+  name: "Captions Overlay"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 6s
+    background: "#10131c"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+includes:
+  - path: "../../../blocks/lower-third.yaml"
+  - path: "../../../blocks/caption-pill.yaml"
+  - path: "../../../blocks/glow-orb.yaml"
+compositions:
+  - id: main
+    layers:
+      - id: backdrop
+        objects:
+          - id: plate
+            type: rect
+            position: [0, 0]
+            size: [960, 540]
+            style:
+              fill: "#111827"
+              gradient:
+                type: linear
+                from: [0px, 0px]
+                to: [960px, 540px]
+                stops:
+                  - {offset: 0.0, color: "#0b1220"}
+                  - {offset: 0.55, color: "#1e1b4b"}
+                  - {offset: 1.0, color: "#0f172a"}
+          - id: orb_a
+            type: instance
+            component: glow_orb
+            position: [150, 430]
+            props: {color: "#0ea5e9"}
+          - id: orb_b
+            type: instance
+            component: glow_orb
+            position: [820, 120]
+            props: {color: "#8b5cf6"}
+          - id: speaker_shape
+            type: ellipse
+            position: [480, 250]
+            anchor: center
+            size: [260, 320]
+            opacity: 0.18
+            style: {fill: "#e2e8f0"}
+            animations:
+              - property: scale
+                start: 0s
+                duration: 999s
+                expression: "1 + 0.02 * sin(time * 2.2)"
+      - id: overlays
+        objects:
+          - id: ident
+            type: instance
+            component: lower_third
+            position: [64, 60]
+            props:
+              name: "Jordan Lee"
+              role: "Presenter"
+              accent: "#38bdf8"
+              start: 0.3
+          - id: cap1
+            type: instance
+            component: caption_pill
+            position: [480, 430]
+            props: {text: "Every word on cue", start: 0.2, seconds: 1.4, accent: "#38bdf8"}
+          - id: cap2
+            type: instance
+            component: caption_pill
+            position: [480, 430]
+            props: {text: "Styled, centered, safe", start: 1.8, seconds: 1.4, accent: "#22d3ee"}
+          - id: cap3
+            type: instance
+            component: caption_pill
+            position: [480, 430]
+            props: {text: "Captions that move", start: 3.4, seconds: 1.4, accent: "#a78bfa"}
+          - id: cap4
+            type: instance
+            component: caption_pill
+            position: [480, 430]
+            props: {text: "Without a single bar", start: 4.95, seconds: 0.95, accent: "#f472b6"}

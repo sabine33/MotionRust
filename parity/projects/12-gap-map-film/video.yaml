@@ -1,0 +1,29 @@
+schema: motionrust/v2
+project:
+  name: "Gap: Real-Place Map Film"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 4s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+# Known gap (expected: gap) — HyperFrames composites real-place map overlays
+# on baked imagery with GSAP-driven labels. MotionRust needs a map/geodata node.
+compositions:
+  - id: main
+    layers:
+      - id: content
+        objects:
+          - id: route
+            type: map
+            center: [27.7172, 85.3240]
+            zoom: 11
+            route: [[27.70, 85.31], [27.72, 85.33]]

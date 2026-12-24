@@ -1,0 +1,29 @@
+schema: motionrust/v2
+project:
+  name: "Gap: 3D Product Hero"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 4s
+    background: "#05060a"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+# Known gap (expected: gap) — HyperFrames renders this with Three.js/WebGL.
+# MotionRust needs the planned 3D engine (meshes, PBR materials, lights, camera).
+compositions:
+  - id: main
+    layers:
+      - id: scene
+        objects:
+          - id: product
+            type: mesh
+            asset: product.gltf
+            position: [480, 270]
+            material: brushed_metal

@@ -1,0 +1,100 @@
+schema: motionrust/v2
+project:
+  name: "Block Library Showcase"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 3s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+includes:
+  - path: "../../../blocks/title-card.yaml"
+  - path: "../../../blocks/lower-third.yaml"
+  - path: "../../../blocks/stat-card.yaml"
+  - path: "../../../blocks/caption-pill.yaml"
+  - path: "../../../blocks/progress-bar.yaml"
+  - path: "../../../blocks/quote-card.yaml"
+  - path: "../../../blocks/cta-pill.yaml"
+  - path: "../../../blocks/chapter-card.yaml"
+  - path: "../../../blocks/glow-orb.yaml"
+default_timeline: showcase
+compositions:
+  - id: openers
+    duration: 3s
+    layers:
+      - id: bg
+        objects:
+          - id: orb
+            type: instance
+            component: glow_orb
+            position: [820, 110]
+            props: {color: "#4f46e5"}
+      - id: content
+        objects:
+          - id: chapter
+            type: instance
+            component: chapter_card
+            position: [64, 70]
+            props: {number: "01", title: "The toolkit", accent: "#a78bfa", start: 0.1}
+          - id: cap
+            type: instance
+            component: caption_pill
+            position: [480, 470]
+            props: {text: "Nine blocks, one file", start: 0.9, seconds: 1.8, accent: "#a78bfa"}
+  - id: cards
+    duration: 3s
+    layers:
+      - id: content
+        objects:
+          - id: hero
+            type: instance
+            component: title_card
+            position: [64, 90]
+            props: {title: "Motion", subtitle: "Blocks assemble fast", accent: "#38bdf8", start: 0.1}
+          - id: stat
+            type: instance
+            component: stat_card
+            position: [560, 60]
+            props: {value: "9", label: "built-in blocks", accent: "#22d3ee", start: 0.3}
+          - id: progress
+            type: instance
+            component: progress_bar
+            position: [64, 430]
+            props: {label: "Assembly", value: 0.9, accent: "#38bdf8", start: 0.5}
+  - id: closers
+    duration: 3s
+    layers:
+      - id: content
+        objects:
+          - id: ident
+            type: instance
+            component: lower_third
+            position: [64, 24]
+            props: {name: "Rita Gomez", role: "Creative Director", accent: "#f472b6", start: 0.1}
+          - id: quote
+            type: instance
+            component: quote_card
+            position: [64, 150]
+            props: {quote: "Blocks turn ideas into timelines.", author: "Rita Gomez", accent: "#f472b6", start: 0.3}
+          - id: cta
+            type: instance
+            component: cta_pill
+            position: [64, 456]
+            props: {label: "Browse the catalog", accent: "#2563eb", start: 0.7}
+timelines:
+  - id: showcase
+    duration: 9s
+    tracks:
+      - id: picture
+        clips:
+          - {id: s1, composition: openers, start: 0s, duration: 3s}
+          - {id: s2, composition: cards, start: 3s, duration: 3s}
+          - {id: s3, composition: closers, start: 6s, duration: 3s}

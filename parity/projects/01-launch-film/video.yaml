@@ -1,0 +1,115 @@
+schema: motionrust/v2
+project:
+  name: "Launch Film: Pulse Studio 2.0"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 3s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+includes:
+  - path: "../../../blocks/title-card.yaml"
+  - path: "../../../blocks/stat-card.yaml"
+  - path: "../../../blocks/cta-pill.yaml"
+  - path: "../../../blocks/glow-orb.yaml"
+default_timeline: film
+compositions:
+  - id: intro
+    duration: 3s
+    background: "#0b1020"
+    layers:
+      - id: bg
+        objects:
+          - id: orb
+            type: instance
+            component: glow_orb
+            position: [820, 110]
+            props: {color: "#1d4ed8"}
+      - id: content
+        objects:
+          - id: hero
+            type: instance
+            component: title_card
+            position: [64, 110]
+            props:
+              title: "Pulse Studio 2.0"
+              subtitle: "Motion that ships itself"
+              accent: "#38bdf8"
+              start: 0.1
+  - id: features
+    duration: 3s
+    background: "#0b1020"
+    layers:
+      - id: content
+        objects:
+          - id: heading
+            type: text
+            text: "Built for speed"
+            position: [64, 48]
+            size: [700, 52]
+            style: {font_size: 42, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp(time / 0.4, 0, 1)"
+          - id: card1
+            type: instance
+            component: stat_card
+            position: [64, 140]
+            props: {value: "3.2x", label: "faster renders", accent: "#38bdf8", start: 0.2}
+          - id: card2
+            type: instance
+            component: stat_card
+            position: [470, 140]
+            props: {value: "120+", label: "built-in blocks", accent: "#22d3ee", start: 0.4}
+  - id: cta
+    duration: 3s
+    background: "#0b1020"
+    layers:
+      - id: content
+        objects:
+          - id: line
+            type: text
+            text: "Start shipping motion today"
+            position: [64, 120]
+            size: [820, 72]
+            style: {font_size: 52, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.1) / 0.45, 0, 1)"
+          - id: cta
+            type: instance
+            component: cta_pill
+            position: [64, 240]
+            props: {label: "Try Pulse Studio", accent: "#2563eb", start: 0.35}
+          - id: note
+            type: text
+            text: "No timeline gymnastics required."
+            position: [64, 350]
+            size: [700, 34]
+            style: {font_size: 24, color: "#94a3b8"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.6) / 0.5, 0, 1)"
+timelines:
+  - id: film
+    duration: 9s
+    tracks:
+      - id: picture
+        clips:
+          - {id: s1, composition: intro, start: 0s, duration: 3s}
+          - {id: s2, composition: features, start: 3s, duration: 3s}
+          - {id: s3, composition: cta, start: 6s, duration: 3s}

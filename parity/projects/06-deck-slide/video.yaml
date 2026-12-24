@@ -1,0 +1,76 @@
+schema: motionrust/v2
+variables:
+  headline: "Roadmap 2027"
+  subtitle: "What ships next"
+  metric: "84%"
+  accent: "#f59e0b"
+project:
+  name: "Deck Slide: Variables"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 5s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+includes:
+  - path: "../../../blocks/stat-card.yaml"
+  - path: "../../../blocks/progress-bar.yaml"
+compositions:
+  - id: main
+    camera:
+      zoom: 1.0
+      target: [480, 270]
+      animate:
+        - {property: camera.zoom, from: 1.0, to: 1.04, start: 0s, duration: 4.5s, easing: ease-in-out}
+    layers:
+      - id: content
+        objects:
+          - id: headline
+            type: text
+            text: "${headline}"
+            position: [64, 56]
+            size: [820, 64]
+            style: {font_size: 50, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp(time / 0.4, 0, 1)"
+              - property: y
+                start: 0s
+                duration: 999s
+                expression: "56 + 20 * (1 - ease_out(clamp(time / 0.5, 0, 1)))"
+          - id: subtitle
+            type: text
+            text: "${subtitle}"
+            position: [64, 128]
+            size: [700, 34]
+            style: {font_size: 26, color: "#94a3b8"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.2) / 0.4, 0, 1)"
+          - id: metric
+            type: instance
+            component: stat_card
+            position: [64, 210]
+            props: {value: "${metric}", label: "milestone complete", accent: "${accent}", start: 0.3}
+          - id: progress
+            type: instance
+            component: progress_bar
+            position: [480, 280]
+            props: {label: "Progress", value: 0.84, accent: "${accent}", start: 0.5}
+          - id: footer
+            type: text
+            text: "MotionRust · template variables + batch"
+            position: [64, 492]
+            size: [700, 24]
+            style: {font_size: 16, color: "#475569"}

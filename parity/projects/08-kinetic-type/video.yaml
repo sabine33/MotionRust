@@ -1,0 +1,92 @@
+schema: motionrust/v2
+project:
+  name: "Kinetic Typography"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 4s
+    background: "#05060a"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+compositions:
+  - id: main
+    layers:
+      - id: type
+        objects:
+          - id: w1
+            type: text
+            text: "FASTER"
+            position: [64, 70]
+            size: [780, 140]
+            style: {font_size: 112, color: "#f8fafc"}
+            animations:
+              - property: x
+                start: 0s
+                duration: 999s
+                expression: "fn slide(t0, d) = ease_out(clamp((time - t0) / d, 0, 1)); let from = -260; 64 + from * (1 - slide(0.05, 0.55))"
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.05) / 0.3, 0, 1)"
+          - id: w2
+            type: text
+            text: "SMOOTHER"
+            position: [160, 210]
+            size: [780, 140]
+            style: {font_size: 112, color: "#38bdf8"}
+            animations:
+              - property: x
+                start: 0s
+                duration: 999s
+                expression: "let from = 320; 160 + from * (1 - ease_out(clamp((time - 0.3) / 0.55, 0, 1)))"
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.3) / 0.3, 0, 1)"
+          - id: w3
+            type: text
+            text: "LOUDER"
+            position: [64, 350]
+            size: [780, 140]
+            style: {font_size: 112, color: "#f472b6"}
+            animations:
+              - property: y
+                start: 0s
+                duration: 999s
+                expression: "let from = 120; 350 + from * (1 - ease_out(clamp((time - 0.6) / 0.55, 0, 1)))"
+              - property: rotation
+                start: 0s
+                duration: 999s
+                expression: "-4 * (1 - ease_out(clamp((time - 0.6) / 0.65, 0, 1))) + 0.6 * sin(time * 3.0)"
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.6) / 0.3, 0, 1)"
+          - id: underline
+            type: rect
+            position: [64, 474]
+            size: [360, 10]
+            style: {fill: "#38bdf8"}
+            animations:
+              - property: scale.x
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.95) / 0.6, 0, 1))"
+          - id: dot
+            type: circle
+            position: [860, 96]
+            anchor: center
+            size: [28, 28]
+            style: {fill: "#38bdf8"}
+            animations:
+              - property: scale
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.7) / 0.5, 0, 1))"

@@ -1,0 +1,222 @@
+schema: motionrust/v2
+project:
+  name: "Data Story: Quarterly Growth"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 5s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+includes:
+  - path: "../../../blocks/stat-card.yaml"
+compositions:
+  - id: main
+    layers:
+      - id: chart
+        objects:
+          - id: title
+            type: text
+            text: "Quarterly growth"
+            position: [64, 36]
+            size: [600, 48]
+            style: {font_size: 38, color: "#f8fafc"}
+          - id: sub
+            type: text
+            text: "ARR, USD thousands"
+            position: [64, 86]
+            size: [400, 28]
+            style: {font_size: 20, color: "#94a3b8"}
+          - id: num_0
+            type: text
+            text: "0"
+            position: [64, 130]
+            size: [260, 76]
+            style: {font_size: 64, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp(time / 0.1, 0, 1) * clamp((0.5 - time) / 0.1, 0, 1)"
+          - id: num_1
+            type: text
+            text: "300"
+            position: [64, 130]
+            size: [260, 76]
+            style: {font_size: 64, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.45) / 0.1, 0, 1) * clamp((0.95 - time) / 0.1, 0, 1)"
+          - id: num_2
+            type: text
+            text: "700"
+            position: [64, 130]
+            size: [260, 76]
+            style: {font_size: 64, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.9) / 0.1, 0, 1) * clamp((1.45 - time) / 0.1, 0, 1)"
+          - id: num_3
+            type: text
+            text: "852"
+            position: [64, 130]
+            size: [260, 76]
+            style: {font_size: 64, color: "#38bdf8"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 1.4) / 0.12, 0, 1)"
+          - id: unit
+            type: text
+            text: "thousands"
+            position: [64, 206]
+            size: [260, 24]
+            style: {font_size: 18, color: "#64748b"}
+          - id: axis
+            type: rect
+            position: [80, 420]
+            size: [810, 2]
+            style: {fill: "#334155"}
+          - id: bar_Q1
+            type: rounded-rect
+            position: [130, 420]
+            anchor: [0.5, 1.0]
+            pivot: [0.5, 1.0]
+            size: [84, 120]
+            corner_radius: 10
+            style: {fill: "#1e40af"}
+            animations:
+              - property: scale.y
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.25) / 0.7, 0, 1))"
+          - id: label_Q1
+            type: text
+            text: "Q1"
+            position: [88, 432]
+            size: [84, 26]
+            style: {font_size: 20, color: "#94a3b8", align: center}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.40) / 0.35, 0, 1)"
+          - id: bar_Q2
+            type: rounded-rect
+            position: [280, 420]
+            anchor: [0.5, 1.0]
+            pivot: [0.5, 1.0]
+            size: [84, 220]
+            corner_radius: 10
+            style: {fill: "#1d4ed8"}
+            animations:
+              - property: scale.y
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.37) / 0.7, 0, 1))"
+          - id: label_Q2
+            type: text
+            text: "Q2"
+            position: [238, 432]
+            size: [84, 26]
+            style: {font_size: 20, color: "#94a3b8", align: center}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.52) / 0.35, 0, 1)"
+          - id: bar_Q3
+            type: rounded-rect
+            position: [430, 420]
+            anchor: [0.5, 1.0]
+            pivot: [0.5, 1.0]
+            size: [84, 300]
+            corner_radius: 10
+            style: {fill: "#2563eb"}
+            animations:
+              - property: scale.y
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.49) / 0.7, 0, 1))"
+          - id: label_Q3
+            type: text
+            text: "Q3"
+            position: [388, 432]
+            size: [84, 26]
+            style: {font_size: 20, color: "#94a3b8", align: center}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.64) / 0.35, 0, 1)"
+          - id: bar_Q4
+            type: rounded-rect
+            position: [580, 420]
+            anchor: [0.5, 1.0]
+            pivot: [0.5, 1.0]
+            size: [84, 380]
+            corner_radius: 10
+            style: {fill: "#0ea5e9"}
+            animations:
+              - property: scale.y
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.61) / 0.7, 0, 1))"
+          - id: label_Q4
+            type: text
+            text: "Q4"
+            position: [538, 432]
+            size: [84, 26]
+            style: {font_size: 20, color: "#94a3b8", align: center}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.76) / 0.35, 0, 1)"
+          - id: bar_Q5
+            type: rounded-rect
+            position: [730, 420]
+            anchor: [0.5, 1.0]
+            pivot: [0.5, 1.0]
+            size: [84, 470]
+            corner_radius: 10
+            style: {fill: "#38bdf8"}
+            animations:
+              - property: scale.y
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.73) / 0.7, 0, 1))"
+          - id: label_Q5
+            type: text
+            text: "Q5"
+            position: [688, 432]
+            size: [84, 26]
+            style: {font_size: 20, color: "#94a3b8", align: center}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.88) / 0.35, 0, 1)"
+          - id: callout
+            type: instance
+            component: stat_card
+            position: [560, 90]
+            props: {value: "+38%", label: "year over year", accent: "#22d3ee", start: 1.5}
+          - id: source
+            type: text
+            text: "Source: illustrative data"
+            position: [64, 492]
+            size: [420, 24]
+            style: {font_size: 16, color: "#64748b"}

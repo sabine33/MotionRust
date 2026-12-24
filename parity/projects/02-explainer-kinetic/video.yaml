@@ -1,0 +1,164 @@
+schema: motionrust/v2
+project:
+  name: "Explainer: How it works"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 6s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+includes:
+  - path: "../../../blocks/lower-third.yaml"
+  - path: "../../../blocks/progress-bar.yaml"
+default_composition: main
+compositions:
+  - id: main
+    camera:
+      zoom: 1.0
+      target: [480, 270]
+      animate:
+        - {property: camera.zoom, from: 1.0, to: 1.08, start: 0s, duration: 5.5s, easing: ease-in-out}
+        - {property: camera.position.x, from: 0, to: 18, start: 0s, duration: 5.5s, easing: ease-in-out}
+    layers:
+      - id: content
+        objects:
+          - id: heading
+            type: text
+            text: "Three steps to better motion"
+            position: [64, 48]
+            size: [820, 56]
+            style: {font_size: 44, color: "#f8fafc"}
+            text_reveal: {mode: words, start: 0.2s, duration: 0.9s}
+          - id: step1
+            type: rounded-rect
+            position: [64, 200]
+            size: [250, 160]
+            corner_radius: 18
+            style: {fill: "rgba(15, 23, 42, 0.86)"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "fn bump(x) = ease_out(clamp(x, 0, 1)); bump((time - 0.5) / 0.55)"
+              - property: y
+                start: 0s
+                duration: 999s
+                expression: "let base = 200; base + 28 * (1 - ease_out(clamp((time - 0.5) / 0.65, 0, 1)))"
+          - id: step1_num
+            type: text
+            text: "1"
+            position: [88, 216]
+            size: [44, 44]
+            style: {font_size: 36, color: "#38bdf8"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.65) / 0.4, 0, 1)"
+          - id: step1_label
+            type: text
+            text: "Design"
+            position: [88, 286]
+            size: [200, 42]
+            style: {font_size: 32, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.7) / 0.4, 0, 1)"
+          - id: step2
+            type: rounded-rect
+            position: [355, 200]
+            size: [250, 160]
+            corner_radius: 18
+            style: {fill: "rgba(15, 23, 42, 0.86)"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 0.8) / 0.55, 0, 1))"
+              - property: y
+                start: 0s
+                duration: 999s
+                expression: "let base = 200; base + 28 * (1 - ease_out(clamp((time - 0.8) / 0.65, 0, 1)))"
+          - id: step2_num
+            type: text
+            text: "2"
+            position: [379, 216]
+            size: [44, 44]
+            style: {font_size: 36, color: "#22d3ee"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 0.95) / 0.4, 0, 1)"
+          - id: step2_label
+            type: text
+            text: "Animate"
+            position: [379, 286]
+            size: [210, 42]
+            style: {font_size: 32, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 1.0) / 0.4, 0, 1)"
+          - id: step3
+            type: rounded-rect
+            position: [646, 200]
+            size: [250, 160]
+            corner_radius: 18
+            style: {fill: "rgba(15, 23, 42, 0.86)"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "ease_out(clamp((time - 1.1) / 0.55, 0, 1))"
+              - property: y
+                start: 0s
+                duration: 999s
+                expression: "let base = 200; base + 28 * (1 - ease_out(clamp((time - 1.1) / 0.65, 0, 1)))"
+          - id: step3_num
+            type: text
+            text: "3"
+            position: [670, 216]
+            size: [44, 44]
+            style: {font_size: 36, color: "#a78bfa"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 1.25) / 0.4, 0, 1)"
+          - id: step3_label
+            type: text
+            text: "Render"
+            position: [670, 286]
+            size: [210, 42]
+            style: {font_size: 32, color: "#f8fafc"}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 999s
+                expression: "clamp((time - 1.3) / 0.4, 0, 1)"
+          - id: presenter
+            type: instance
+            component: lower_third
+            position: [64, 400]
+            props:
+              name: "Maya Chen"
+              role: "Motion Designer"
+              accent: "#38bdf8"
+              start: 1.6
+          - id: progress
+            type: instance
+            component: progress_bar
+            position: [420, 480]
+            props: {label: "Render progress", value: 0.82, accent: "#22d3ee", start: 1.9}

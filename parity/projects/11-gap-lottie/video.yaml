@@ -1,0 +1,28 @@
+schema: motionrust/v2
+project:
+  name: "Gap: Lottie / After Effects Import"
+  settings:
+    width: 960
+    height: 540
+    fps: 30
+    duration: 4s
+    background: "#0b1020"
+    defaults:
+      font: "@font"
+assets:
+  font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+
+# Known gap (expected: gap) — HyperFrames renders Lottie/dotLottie via lottie-web.
+# MotionRust needs a Lottie runtime / shape-vector importer.
+compositions:
+  - id: main
+    layers:
+      - id: content
+        objects:
+          - id: character
+            type: lottie
+            src: assets/character.json
+            position: [480, 270]

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "description": "HyperFrames parity benchmark corpus. expected=pass entries must compile and render non-blank snapshots; expected=gap entries document missing capabilities.",
+  "entries": [
+    {
+      "id": "01-launch-film",
+      "category": "launch / promo film",
+      "hyperframes_reference": "references/types/launch.md",
+      "project": "projects/01-launch-film/video.yaml",
+      "selection": {
+        "timeline": "film"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.6s",
+        "1.8s",
+        "4.2s",
+        "7.4s"
+      ],
+      "notes": "3-scene timeline: title card, stat cards, CTA end card."
+    },
+    {
+      "id": "02-explainer-kinetic",
+      "category": "explainer / tutorial",
+      "hyperframes_reference": "references/types/explainer.md",
+      "project": "projects/02-explainer-kinetic/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.7s",
+        "2.0s",
+        "4.8s"
+      ],
+      "notes": "Camera zoom+pan, text reveal, let/fn expression scripting, lower-third + progress blocks."
+    },
+    {
+      "id": "03-captions-overlay",
+      "category": "captions / overlays over footage",
+      "hyperframes_reference": "references/captions.md, references/overlays.md",
+      "project": "projects/03-captions-overlay/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.6s",
+        "2.2s",
+        "3.8s",
+        "5.2s"
+      ],
+      "notes": "Caption pill groups timed in/out over a gradient plate, plus lower-third ident."
+    },
+    {
+      "id": "04-data-story",
+      "category": "data / charts",
+      "hyperframes_reference": "references/types/data.md",
+      "project": "projects/04-data-story/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.6s",
+        "1.6s",
+        "3.6s"
+      ],
+      "notes": "Hand-built bar chart with stagger expressions, cross-faded count-up, stat-card callout."
+    },
+    {
+      "id": "05-vertical-social",
+      "category": "vertical / social clip (9:16)",
+      "hyperframes_reference": "references/types/vertical.md",
+      "project": "projects/05-vertical-social/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.5s",
+        "1.6s",
+        "3.2s"
+      ],
+      "notes": "360x640 portrait kinetic text, caption bar, progress fill."
+    },
+    {
+      "id": "06-deck-slide",
+      "category": "slide deck + template variables",
+      "hyperframes_reference": "slideshow skill; format.md Variables",
+      "project": "projects/06-deck-slide/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.6s",
+        "2.4s"
+      ],
+      "rows": "projects/06-deck-slide/rows.json",
+      "notes": "Project variables (${headline}/${metric}/${accent}) + batch rows; camera drift."
+    },
+    {
+      "id": "07-grade-effects",
+      "category": "grade / grain / blur / glow",
+      "hyperframes_reference": "media-treatment; references/types/3d.md light & materials",
+      "project": "projects/07-grade-effects/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.5s",
+        "1.6s",
+        "2.8s"
+      ],
+      "notes": "Composition vignette/grain/animated blur/chromatic aberration; per-object glow + drop shadow; screen blend."
+    },
+    {
+      "id": "08-kinetic-type",
+      "category": "kinetic typography",
+      "hyperframes_reference": "references/motion.md",
+      "project": "projects/08-kinetic-type/video.yaml",
+      "selection": {
+        "composition": "main"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.5s",
+        "1.3s",
+        "2.6s"
+      ],
+      "notes": "Staggered slide/wobble/underline kinetic type with scripting helpers."
+    },
+    {
+      "id": "09-blocks-showcase",
+      "category": "component / block library",
+      "hyperframes_reference": "hyperframes-registry (titles, lower thirds, caption styles, cards)",
+      "project": "projects/09-blocks-showcase/video.yaml",
+      "selection": {
+        "timeline": "showcase"
+      },
+      "expected": "pass",
+      "snapshot_times": [
+        "0.9s",
+        "3.9s",
+        "7.2s"
+      ],
+      "notes": "All 9 built-in blocks via includes + instances across a 3-scene timeline."
+    },
+    {
+      "id": "10-gap-3d-hero",
+      "category": "3D / simulation hero",
+      "hyperframes_reference": "references/types/3d.md",
+      "project": "projects/10-gap-3d-hero/video.yaml",
+      "expected": "gap",
+      "snapshot_times": [],
+      "notes": "Needs Phase 11 3D engine (mesh/glTF, PBR, lights, camera)."
+    },
+    {
+      "id": "11-gap-lottie",
+      "category": "Lottie / After Effects character",
+      "hyperframes_reference": "references/runtimes.md (Lottie/dotLottie)",
+      "project": "projects/11-gap-lottie/video.yaml",
+      "expected": "gap",
+      "snapshot_times": [],
+      "notes": "Needs a Lottie runtime / vector animation importer."
+    },
+    {
+      "id": "12-gap-map-film",
+      "category": "real-place map overlay",
+      "hyperframes_reference": "references/film.md (Maps and real places)",
+      "project": "projects/12-gap-map-film/video.yaml",
+      "expected": "gap",
+      "snapshot_times": [],
+      "notes": "Needs a map/geodata overlay node on baked imagery."
+    }
+  ]
+}

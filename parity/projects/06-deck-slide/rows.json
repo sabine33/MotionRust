@@ -1,0 +1,23 @@
+[
+  {
+    "name": "roadmap",
+    "headline": "Roadmap 2027",
+    "subtitle": "What ships next",
+    "metric": "84%",
+    "accent": "#f59e0b"
+  },
+  {
+    "name": "hiring",
+    "headline": "We are hiring",
+    "subtitle": "Join the motion team",
+    "metric": "12",
+    "accent": "#38bdf8"
+  },
+  {
+    "name": "launch",
+    "headline": "Launch day",
+    "subtitle": "Everything goes live",
+    "metric": "100%",
+    "accent": "#34d399"
+  }
+]
