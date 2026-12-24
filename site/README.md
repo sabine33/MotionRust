@@ -1,7 +1,5 @@
 # MotionRust website (placeholder)
 
-The public landing page will live in this directory and be deployed with
-GitHub Pages via `.github/workflows/pages.yml`.
-
-Add an `index.html` here; once present, pushes touching `site/**` deploy it
-automatically (or trigger the workflow manually from the Actions tab).
+The public landing page will live in this directory. When `site/index.html`
+is added, a GitHub Pages workflow can be enabled to deploy it automatically
+(see GitHub repository Settings → Pages).
