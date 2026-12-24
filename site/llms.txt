@@ -1,0 +1,47 @@
+# MotionRust
+
+> MotionRust is an open-source, declarative 2D motion-graphics and video renderer written in pure Rust. Write one MotionScript YAML or JSON file and render deterministic PNG frames or a self-contained AV1/H.264 MP4 without a GPU, browser, or imperative draw code.
+
+MotionRust is MIT-licensed. It is a single-binary Rust CLI for Linux, macOS, and Windows.
+Repository: https://github.com/sabine33/MotionRust
+Website: https://motionrust.pages.dev/
+
+## Key facts
+
+- Input: declarative YAML or JSON (`schema: motionrust/v2`)
+- Output: PNG/JPEG frames, image sequences, AV1/H.264 MP4, WAV audio
+- Renderer: CPU software rasterizer with 2x2 supersampling; deterministic output
+- Video encoding: in-process pure-Rust AV1 (`rav1e`) and H.264 (`rusty_h264`); FFmpeg is optional for media assets and audio muxing
+- Platforms: Linux x86_64/aarch64 (`.tar.gz`), macOS Intel/Apple Silicon (`.dmg`), Windows x86_64 (`.zip`)
+- License: MIT
+- Install: `curl -fsSL https://motionrust.pages.dev/install.sh | sh` or `cargo install --git https://github.com/sabine33/MotionRust --locked`
+- CLI: `check`, `frame`, `render`, `snapshot`, `keyframes`, `lint`, `preview`, `docs`, `doctor`, `catalog`, `add`, `info`, `assets`, `migrate`
+- Features: vector graphics, SVG, typography, gradients/patterns, animation/timeline engine, scripting expressions, compositing (14 blend modes, 17 effects), character rigs and audio lip-sync, Rapier 2D physics, reusable blocks, variables and batch rendering, MotionRust capability benchmark
+- AI agents: `skills/motionrust-video/SKILL.md` and `docs/schema.md` are designed for LLM authoring and validation
+
+## Docs
+
+- [README](https://github.com/sabine33/MotionRust/blob/main/README.md): overview, install, CLI, architecture
+- [MotionScript Guide](https://github.com/sabine33/MotionRust/blob/main/docs/motionscript-guide.md): task-oriented build guide
+- [Schema Reference](https://github.com/sabine33/MotionRust/blob/main/docs/schema.md): complete field and feature reference
+- [Full-schema Example](https://github.com/sabine33/MotionRust/blob/main/examples/full-schema/video.yaml): single strict-valid project covering the entire language
+- [Examples](https://github.com/sabine33/MotionRust/tree/main/examples): graphics/typography, character physics, talking head, full-schema
+- [Agent Skill](https://github.com/sabine33/MotionRust/blob/main/skills/motionrust-video/SKILL.md): workflow, cheatsheet, cookbook, troubleshooting
+- [Changelog](https://github.com/sabine33/MotionRust/blob/main/CHANGELOG.md)
+- [Roadmap](https://github.com/sabine33/MotionRust/blob/main/docs/ROADMAP.md)
+- [Releases](https://github.com/sabine33/MotionRust/releases)
+- [Contributing](https://github.com/sabine33/MotionRust/blob/main/CONTRIBUTING.md)
+- [Release Signing](https://github.com/sabine33/MotionRust/blob/main/docs/SIGNING.md)
+
+## Comparisons
+
+MotionRust is a declarative, pure-Rust alternative in the same space as Remotion (React),
+Motion Canvas (TypeScript), Manim (Python), and Motion-graphics (HTML). Its differentiators are
+a YAML/JSON declarative language, no browser/GPU dependency, deterministic CPU rendering,
+built-in AV1/H.264 MP4 encoding, and integrated characters, lip-sync, physics and compositing.
+
+## Optional
+
+- [Install script](https://motionrust.pages.dev/install.sh)
+- [Sitemap](https://motionrust.pages.dev/sitemap.xml)
+- [Open Graph image](https://motionrust.pages.dev/assets/og-image.png)

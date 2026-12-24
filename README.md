@@ -26,9 +26,27 @@ motionrust render my-video/video.yaml --output my-video/out --mp4
 
 Same file → identical pixels on every machine and every run.
 
+Website: **[motionrust.pages.dev](https://motionrust.pages.dev)** · Source: [`site/`](site/)
+
 ---
 
 ## Download
+
+### Install in one line (Linux & macOS)
+
+```bash
+curl -fsSL https://motionrust.pages.dev/install.sh | sh
+```
+
+The script detects your OS/architecture, downloads the latest release, verifies
+its SHA-256 checksum, and installs `motionrust` to `~/.local/bin` (or
+`/usr/local/bin` if writable). Fallback if the site isn't reachable:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sabine33/MotionRust/main/site/install.sh | sh
+```
+
+### Prebuilt archives
 
 Prebuilt binaries are published automatically for **Linux, macOS and Windows**
 on the [latest GitHub Release](https://github.com/sabine33/MotionRust/releases/latest):
@@ -232,6 +250,7 @@ motionrust migrate    PROJECT.yaml [--output FILE]
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Public roadmap and project status. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history (auto-generated on every release). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development setup, checks, commit and release conventions. |
+| [`site/`](site/) | Static website + `install.sh` hosted on Cloudflare Pages (see [`site/README.md`](site/README.md)). |
 
 ## Object model in one table
 
