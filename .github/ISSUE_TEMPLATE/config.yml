@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/sabine33/MotionRust-Engine/blob/main/docs/motionscript-guide.md
+    url: https://github.com/sabine33/MotionRust/blob/main/docs/motionscript-guide.md
     about: Read the MotionScript guide and field reference before opening an issue.
   - name: Security vulnerability
-    url: https://github.com/sabine33/MotionRust-Engine/security/advisories/new
+    url: https://github.com/sabine33/MotionRust/security/advisories/new
     about: Report security issues privately via GitHub Security Advisories.
   - name: Questions and ideas
-    url: https://github.com/sabine33/MotionRust-Engine/discussions
+    url: https://github.com/sabine33/MotionRust/discussions
     about: Ask questions and share projects in GitHub Discussions.

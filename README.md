@@ -5,9 +5,9 @@ one **MotionScript** YAML or JSON file — MotionRust validates it, evaluates it
 at any timestamp, and renders deterministic PNG frames or a self-contained MP4.
 No GPU, no browser, no imperative draw code, no shader compilation.
 
-[![CI](https://github.com/sabine33/MotionRust-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sabine33/MotionRust-Engine/actions/workflows/ci.yml)
-[![Release](https://github.com/sabine33/MotionRust-Engine/actions/workflows/release.yml/badge.svg)](https://github.com/sabine33/MotionRust-Engine/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/sabine33/MotionRust-Engine?sort=semver)](https://github.com/sabine33/MotionRust-Engine/releases/latest)
+[![CI](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml)
+[![Release](https://github.com/sabine33/MotionRust/actions/workflows/release.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/sabine33/MotionRust?sort=semver)](https://github.com/sabine33/MotionRust/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](rust-toolchain.toml)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-informational.svg)](CHANGELOG.md)
@@ -31,16 +31,16 @@ Same file → identical pixels on every machine and every run.
 ## Download
 
 Prebuilt binaries are published automatically for **Linux, macOS and Windows**
-on the [latest GitHub Release](https://github.com/sabine33/MotionRust-Engine/releases/latest):
+on the [latest GitHub Release](https://github.com/sabine33/MotionRust/releases/latest):
 
 | Platform | Download |
 | :-- | :-- |
-| **Linux x86_64** | [`motionrust-linux-x86_64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-linux-x86_64.tar.gz) |
-| **Linux arm64** | [`motionrust-linux-aarch64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-linux-aarch64.tar.gz) |
-| **macOS Intel** | [`motionrust-macos-x86_64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-macos-x86_64.tar.gz) |
-| **macOS Apple Silicon** | [`motionrust-macos-aarch64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-macos-aarch64.tar.gz) |
-| **Windows x86_64** | [`motionrust-windows-x86_64.zip`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-windows-x86_64.zip) |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/SHA256SUMS.txt) |
+| **Linux x86_64** | [`motionrust-linux-x86_64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-linux-x86_64.tar.gz) |
+| **Linux arm64** | [`motionrust-linux-aarch64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-linux-aarch64.tar.gz) |
+| **macOS Intel** | [`motionrust-macos-x86_64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-x86_64.tar.gz) |
+| **macOS Apple Silicon** | [`motionrust-macos-aarch64.tar.gz`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-macos-aarch64.tar.gz) |
+| **Windows x86_64** | [`motionrust-windows-x86_64.zip`](https://github.com/sabine33/MotionRust/releases/latest/download/motionrust-windows-x86_64.zip) |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/sabine33/MotionRust/releases/latest/download/SHA256SUMS.txt) |
 
 Each archive contains the `motionrust` binary, `README.md`, `LICENSE` and
 `CHANGELOG.md`. Verify downloads with:
@@ -53,11 +53,11 @@ sha256sum -c SHA256SUMS.txt
 
 ```bash
 # Directly from GitHub
-cargo install --git https://github.com/sabine33/MotionRust-Engine --locked
+cargo install --git https://github.com/sabine33/MotionRust --locked
 
 # Or from a local checkout
-git clone https://github.com/sabine33/MotionRust-Engine.git
-cd MotionRust-Engine
+git clone https://github.com/sabine33/MotionRust.git
+cd MotionRust
 cargo install --path . --locked
 ```
 

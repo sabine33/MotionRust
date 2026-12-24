@@ -9,7 +9,7 @@ An identical copy is kept at `docs/full-schema-example.yaml` and in the
 ## Run it
 
 ```bash
-# from the MotionRust-Engine repo root
+# from the MotionRust repo root
 ./target/release/motionrust check    examples/full-schema/video.yaml
 ./target/release/motionrust info     examples/full-schema/video.yaml
 ./target/release/motionrust snapshot examples/full-schema/video.yaml --at 1.2s --output /tmp/snaps

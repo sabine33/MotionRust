@@ -61,7 +61,7 @@ anything new, prefer `motionrust docs <topic>` (built into the binary).
 ## 1. Locate the engine and build once
 
 ```bash
-cd <path-to-MotionRust-Engine-repo>
+cd <path-to-MotionRust-repo>
 
 export PATH="$HOME/.cargo/bin:$PATH"      # cargo may be missing in non-interactive shells
 

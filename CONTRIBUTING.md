@@ -13,8 +13,8 @@ Requirements:
 - Python 3 (only for the parity harness and release tooling)
 
 ```bash
-git clone https://github.com/sabine33/MotionRust-Engine.git
-cd MotionRust-Engine
+git clone https://github.com/sabine33/MotionRust.git
+cd MotionRust
 cargo build --release
 ./target/release/motionrust --help
 ```
