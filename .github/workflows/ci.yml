@@ -89,11 +89,15 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install NASM (rav1e AV1 assembly on Linux x86_64)
+      - name: Install NASM (rav1e AV1 assembly on x86_64)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm
+
+      - name: Install NASM (rav1e AV1 assembly on macOS Intel)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: brew install nasm
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
