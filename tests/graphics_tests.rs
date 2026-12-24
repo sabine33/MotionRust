@@ -52,7 +52,7 @@ fn compile(yaml: &str, mode: ValidationMode) -> motionrust::lang::CompileOutput 
 fn project_yaml(settings: &str, objects: &str) -> String {
     format!(
         r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Graphics Test"
@@ -1019,7 +1019,7 @@ fn compiler_resolves_font_registry_and_gradient_pattern_paints() {
     let ft = font_path().display().to_string();
     let yaml = format!(
         r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Registry Test"

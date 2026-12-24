@@ -15,7 +15,7 @@ use motionrust::blocks;
 use motionrust::docs;
 use motionrust::lang::units::TimeValue;
 use motionrust::lang::{
-    compile_project_file, migrate_yaml_text, CompileOptions, CompiledProject, ValidationMode,
+    compile_project_file, CompileOptions, CompiledProject, ValidationMode, SCHEMA,
 };
 use motionrust::media::{render_audio_timeline, MediaCache};
 use motionrust::preview::{run_preview, PreviewOptions};
@@ -197,12 +197,6 @@ enum Commands {
         project: PathBuf,
         #[arg(long = "var", value_name = "KEY=VALUE")]
         vars: Vec<String>,
-    },
-    /// Migrate a legacy MotionScript YAML file to the latest schema version.
-    Migrate {
-        input: PathBuf,
-        #[arg(long)]
-        output: Option<PathBuf>,
     },
 }
 
@@ -1003,7 +997,7 @@ fn main() -> Result<()> {
             println!(
                 "Name: {}\nSchema: {} (compiled)\nCanvas: {}x{}\nFPS: {} ({})\nDuration: {:.3}s\nAssets: {}\nCompositions: {}\nTimelines: {}",
                 compiled.name,
-                compiled.original_schema,
+                SCHEMA,
                 compiled.settings.width,
                 compiled.settings.height,
                 compiled.settings.fps,
@@ -1471,18 +1465,6 @@ fn main() -> Result<()> {
             let (path, block) = blocks::add_block(&block, output.as_deref())?;
             println!("Added block '{}' -> {}", block.id, path.display());
             println!("{}", blocks::usage_snippet(block));
-        }
-        Commands::Migrate { input, output } => {
-            let text = fs::read_to_string(&input)
-                .with_context(|| format!("reading {}", input.display()))?;
-            let (migrated, notes) = migrate_yaml_text(&text)?;
-            let target = output.unwrap_or(input);
-            fs::write(&target, migrated)
-                .with_context(|| format!("writing {}", target.display()))?;
-            println!("Migrated {}", target.display());
-            for note in notes {
-                println!("  - {note}");
-            }
         }
     }
     Ok(())

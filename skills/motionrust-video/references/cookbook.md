@@ -13,7 +13,7 @@ proportionally for other sizes.
 ## 0. Project skeleton you can always fall back on
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 
 project:
@@ -817,7 +817,7 @@ Declare defaults once, substitute with `${name}` in any string field, override
 from the shell or render every row of a JSON table:
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 variables:
   headline: "Roadmap 2027"
   metric: "84%"

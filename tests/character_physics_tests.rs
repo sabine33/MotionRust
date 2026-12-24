@@ -4,7 +4,7 @@ use motionrust::render::render_composition_image;
 use std::path::Path;
 
 const PROJECT: &str = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Rig Physics Integration"

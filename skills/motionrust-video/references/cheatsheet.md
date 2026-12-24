@@ -1,4 +1,4 @@
-# MotionScript cheatsheet (schema `motionrust/v2`)
+# MotionScript cheatsheet (schema `motionrust/v1`)
 
 > A complete, strict-valid project using every key in this file lives at
 > `references/full-schema-example.yaml` (runnable copy:
@@ -31,7 +31,7 @@ bottom-left bottom-center bottom-right` (+ `top left right bottom middle`).
 ## Root document
 
 ```yaml
-schema: motionrust/v2            # (R)
+schema: motionrust/v1            # (R)
 validation: strict              # strict | permissive
 default_composition: main
 default_timeline: film
@@ -137,9 +137,7 @@ so write them from the project root.
     offset: 0s
     duration: 0s                # 0 = whole file
   timeline: {}                  # optional embedded timeline
-  layers: []                    # see Layers
-  # or legacy:
-  objects: []                   # becomes implicit layer "default"
+  layers: []                    # see Layers (objects live inside layers)
 ```
 
 External composition file shape:
@@ -724,7 +722,7 @@ fonts as assets exactly as in YAML:
 
 ```json
 {
-  "schema": "motionrust/v2",
+  "schema": "motionrust/v1",
   "project": {
     "name": "X",
     "settings": {"width": 640, "height": 360, "fps": 30, "duration": "3s"}
@@ -759,7 +757,7 @@ motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
 motionrust keyframes PROJECT [--json] [--render] [--output DIR]
 motionrust lint    PROJECT [--json] [--strict]
 motionrust preview PROJECT [--host 127.0.0.1] [--port 4173]
-motionrust docs    [TOPIC]   # schema guide migration expressions variables camera lint preview blocks
+motionrust docs    [TOPIC]   # schema guide expressions variables camera lint preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query Q] [--tag T] [--json]
 motionrust add     BLOCK [--output FILE]

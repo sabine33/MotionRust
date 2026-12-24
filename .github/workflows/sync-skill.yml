@@ -1,0 +1,37 @@
+name: Sync skill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/motionrust-video/**"
+      - "scripts/sync_skill.sh"
+      - ".github/workflows/sync-skill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-skill
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Mirror skills/motionrust-video to motionrust-skill
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sync skill files to motionrust-skill
+        env:
+          SKILL_REPO_TOKEN: ${{ secrets.MOTIONRUST_SKILL_TOKEN }}
+        run: |
+          if [ -z "${SKILL_REPO_TOKEN}" ]; then
+            echo "::notice::MOTIONRUST_SKILL_TOKEN is not configured; skipping cross-repo sync."
+            echo "The scheduled sync in sabine33/motionrust-skill will mirror skills/motionrust-video from main."
+            exit 0
+          fi
+          SKILL_REPO_URL="https://x-access-token:${SKILL_REPO_TOKEN}@github.com/sabine33/motionrust-skill.git" \
+          PUSH=1 \
+            ./scripts/sync_skill.sh /tmp/motionrust-skill "${GITHUB_SHA::7}"

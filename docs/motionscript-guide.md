@@ -23,7 +23,7 @@ language called MotionScript. You never write draw calls.
 ```
  video.yaml vide.json ──►  parse (YAML / JSON)
                      ──►  include-merge (`includes:`)
-                     ──►  validate + migrate (v1→v2 in memory)
+                     ──►  validate schema `motionrust/v1`
                      ──►  compile to typed IR (CompiledProject)
                      ──►  evaluate a timestamp → object states
                      ──►  rasterize RGBA (software, 2×2 supersampled)
@@ -94,11 +94,10 @@ motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
 motionrust keyframes PROJECT [--json] [--render] [--output DIR]
 motionrust lint    PROJECT [--json] [--strict]
 motionrust preview PROJECT [--host 127.0.0.1] [--port 4173]
-motionrust docs    [TOPIC]       # schema guide migration expressions variables camera lint preview blocks
+motionrust docs    [TOPIC]       # schema guide expressions variables camera lint preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query Q] [--tag T] [--json]
 motionrust add     BLOCK [--output FILE]
-motionrust migrate PROJECT.yaml [--output FILE]
 ```
 
 | Command | What it does | Agent use |
@@ -108,7 +107,6 @@ motionrust migrate PROJECT.yaml [--output FILE]
 | `assets` | id, kind, preload, src, resolved path, `(MISSING)` marker | debug path problems |
 | `frame` | render one PNG at `--time` | **iterate visually** |
 | `render` | full PNG sequence (`frame_000000.png`, …) into `--output` (default `<project>/output/`), `--mp4` streams frames into `final.mp4` | final export |
-| `migrate` | rewrites a v1 file to v2 on disk | legacy projects |
 | `snapshot` | renders frames at `--at` times, a `--range` sample set, or 5 default times; default output `<project>/.motionrust/snapshots` | **review several times in one process**; `--json` lists paths |
 | `keyframes` | lists keyframe times per comp/object/property (absolute first cycle); `--render` snapshots unique times | find the moments that change |
 | `lint` | audits missing assets, static scenes, overflow, title-safe, contrast, clip overlaps; `--json`, `--strict` | static QA before rendering |
@@ -142,7 +140,7 @@ Warnings alone still exit 0 and print `OK`.
 `hello.yaml`:
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 
 project:
@@ -221,7 +219,7 @@ zoom needs per-object expression animation (see
 ## 4. Project structure, fields that matter
 
 ```yaml
-schema: motionrust/v2          # REQUIRED
+schema: motionrust/v1          # REQUIRED
 validation: strict             # strict (default) | permissive
 default_composition: main      # optional; defaults to first
 default_timeline: film         # optional; defaults to first
@@ -284,8 +282,7 @@ compositions:
     background: "#000"
     effects: [ ... ]           # see §11
     timeline: { ... }          # optional EMBEDDED timeline (see §13)
-    layers: [ ... ]
-    objects: [ ... ]           # legacy: becomes implicit layer "default"
+    layers: [ ... ]            # objects live inside explicit layers
 
   # external file
   - id: outro
@@ -293,7 +290,7 @@ compositions:
 ```
 
 An external composition file has **no top-level `schema`/`project`**
-required; its root fields are `composition:`, `layers:`/`objects:`, optionally
+required; its root fields are `composition:`, `layers:`, optionally
 `assets:`, `fonts:`, `components:`, `timeline:`. Its `composition.id` **must**
 equal the id declared in the project (`E015` otherwise). External
 composition files are parsed as **YAML only** — even if the project is JSON.
@@ -747,7 +744,7 @@ prop → `E033` in strict mode. Cycles → `E031`.
 
 ```yaml
 # video.yaml
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Big Film"
   settings: {width: 1920, height: 1080, fps: 30, duration: 20s}
@@ -763,7 +760,7 @@ The include files are separate documents, e.g.:
 
 ```yaml
 # scenes/environment.yaml
-schema: motionrust/v2
+schema: motionrust/v1
 project: {name: "environment"}     # ignored on merge
 assets:
   # paths in an include resolve from the MAIN project's directory
@@ -775,7 +772,7 @@ compositions:
 ```
 
 An included file is **another MotionScript document** (it should declare
-`schema: motionrust/v2`). Includes merge:
+`schema: motionrust/v1`). Includes merge:
 
 * `assets` (map merge, **main project wins** on key clashes, warning `E101`),
 * `fonts`, `components` (same merge rules),
@@ -789,8 +786,8 @@ Everything else in the include (its own `project:`, `default_*`) is ignored.
 > (`src: "scenes/art/plate.jpg"`) or keep `assets/` next to the project. Paths
 > in an include are **not** rebased to the include's folder.
 
-Includes are recursive up to 8 passes. A v1 include is rejected (`E100`) —
-migrate it first.
+Includes are recursive up to 8 passes. An include that declares a schema other
+than `motionrust/v1` is rejected (`E100`).
 
 > ⚠️ **Known limitation:** when the *main project is written in `.json`*,
 > `includes:` currently fails to parse (`Error: parsing X.json: expected value
@@ -1130,7 +1127,7 @@ zoom.
 ## 14c. Project variables & batch rendering
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 variables:
   headline: "Roadmap 2027"
   accent: "#f59e0b"
@@ -1401,7 +1398,7 @@ Codes you will actually hit while authoring:
 | `E083` | `path` object with no `path`/`vertices`; sprite missing frame size |
 | `E086` | bad text/pattern/stroke option |
 | `E090` | effect missing a required field |
-| `E100` | v1 file used as an `include` |
+| `E100` | include declares an unsupported schema |
 | `E101` | include redefines an asset/component/composition id |
 
 ---
@@ -1477,7 +1474,7 @@ layer opacity, position off-canvas. Also render a small ASCII luminance map
 ## 20. Working recipe: a 10-second scene from nothing
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 
 project:
@@ -1575,7 +1572,7 @@ parser. Use `.json` when embedding in tooling.
 
 ```json
 {
-  "schema": "motionrust/v2",
+  "schema": "motionrust/v1",
   "validation": "strict",
   "project": {
     "name": "JSON Demo",
@@ -1675,7 +1672,7 @@ JSON specifics:
 
 ## 25. If you only remember five things
 
-1. `schema: motionrust/v2` + `project.settings` (width/height/fps/duration) +
+1. `schema: motionrust/v1` + `project.settings` (width/height/fps/duration) +
    at least one `composition` with `layers` → `objects`.
 2. Top-left origin, +y down, `position` is the **anchor** point.
 3. `check` after each edit, `lint` before rendering, `snapshot`/`frame` at a

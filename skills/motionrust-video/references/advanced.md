@@ -495,7 +495,7 @@ The complete file is a JSON object with the same keys. Things to watch:
 
 ```json
 {
-  "schema": "motionrust/v2",
+  "schema": "motionrust/v1",
   "validation": "strict",
   "default_composition": "intro",
   "default_timeline": "film",
@@ -546,7 +546,7 @@ Validate and render it exactly as YAML:
 
 ```yaml
 # video.yaml
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Big Film"
   settings: {width: 1920, height: 1080, fps: 30, duration: 30s}
@@ -569,7 +569,7 @@ timelines:
 
 ```yaml
 # scenes/assets.yaml — shared media
-schema: motionrust/v2
+schema: motionrust/v1
 project: {name: "shared media"}       # ignored except as a label
 assets:
   # include paths resolve from the MAIN project's directory
@@ -579,7 +579,7 @@ assets:
 
 ```yaml
 # scenes/scene_a.yaml — a composition with local assets
-schema: motionrust/v2
+schema: motionrust/v1
 project: {name: "scene A"}
 assets:
   local_font: {type: font, src: "scenes/fonts/Display.ttf"}
@@ -599,7 +599,8 @@ Rules:
   warning).
 * `src` paths in an include resolve against the **main project's** directory,
   not the include's folder (verified). Write them from the project root.
-* Up to 8 resolution passes. v1 includes are rejected (`E100`).
+* Up to 8 resolution passes. Includes declaring a schema other than
+  `motionrust/v1` are rejected (`E100`).
 * `check` reports the merged asset count:
   `OK: Big Film (3 compositions, 1 timelines, 6 assets)`.
 
@@ -659,7 +660,7 @@ Caching:
 | physics | `E072` invalid physics scene/schema |
 | media | runtime `anyhow` errors from FFmpeg (missing binary, bad stream, unsupported filter) |
 | audio_react | `E093` missing source |
-| includes | `E100` v1 include, `E101` id clash |
+| includes | `E100` unsupported include schema, `E101` id clash |
 | variables | `E110` unknown placeholder / invalid variables declaration |
 | camera | `E111` non-positive zoom / non-camera property in `camera.animate` |
 | effects | `E090` |
@@ -777,7 +778,7 @@ Batch rendering (`render --batch rows.json`):
   `type: instance, component: <name>, props: {...}`. Shipped: `title-card`,
   `lower-third`, `stat-card`, `caption-pill`, `progress-bar`, `quote-card`,
   `cta-pill`, `chapter-card`, `glow-orb`.
-* **`docs`** (`src/docs.rs`): embedded topics `schema`, `guide`, `migration`,
+* **`docs`** (`src/docs.rs`): embedded topics `schema`, `guide`,
   `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`.
 * **`doctor`**: reports version, `video` feature status, `ffmpeg`/`ffprobe` on
   PATH, and (when given a project) whether it compiles; exits 0 (JSON

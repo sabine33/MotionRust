@@ -83,7 +83,7 @@ fn fixture_project(dir: &Path) -> PathBuf {
         assert!(status.success(), "could not create audio fixture");
     }
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Media Integration Test"

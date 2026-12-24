@@ -635,7 +635,7 @@ fn parallel_sequential_stagger_events_expressions_links_constraints_presets() {
 #[test]
 fn compiles_and_evaluates_yaml_keyframes_presets_and_expressions() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Universal Anim Test"
   settings:
@@ -769,7 +769,7 @@ fn not_started_opacity_track_does_not_overwrite_active_one() {
     assert!(p.opacity < 1e-3, "post fade-out opacity {}", p.opacity);
 }
 
-const KINETIC_ALPINE: &str = r##"schema: motionrust/v2
+const KINETIC_ALPINE: &str = r##"schema: motionrust/v1
 validation: strict
 project:
   name: "Alpine Landscape \u2014 Kinetic Typography"

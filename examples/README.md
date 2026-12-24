@@ -9,7 +9,7 @@ and render any of them.
 | [`graphics-typography`](graphics-typography/) | Shapes, gradients, patterns, SVG, paths, trim/morph, strokes, rich text, text-on-path, font registry | `motionrust check examples/graphics-typography/video.yaml` |
 | [`character-physics`](character-physics/) | Character rigs, IK, sprite atlas, Rapier rigid bodies/joints, particles, flocking, rope, cloth | `motionrust check examples/character-physics/video.yaml` |
 | [`talking-head`](talking-head/) | Skinned face built from paths/meshes, automatic lip-sync from `voiceover.wav`, audio-reactive eyebrows, subtitles | `motionrust check examples/talking-head/talking_head.yaml` |
-| [`full-schema`](full-schema/) | A single strict-valid project touching the **entire** `motionrust/v2` schema | `motionrust check examples/full-schema/video.yaml` |
+| [`full-schema`](full-schema/) | A single strict-valid project touching the **entire** `motionrust/v1` schema | `motionrust check examples/full-schema/video.yaml` |
 
 ## Render previews and videos
 

@@ -2,7 +2,7 @@
 name: motionrust-video
 description: >-
   Create, edit, validate, debug and render videos with MotionRust and its
-  declarative MotionScript format (YAML or JSON, schema motionrust/v2). Use
+  declarative MotionScript format (YAML or JSON, schema motionrust/v1). Use
   whenever a task involves making a MotionRust or MotionScript video,
   animation, motion graphic, explainer, promo, title card, character or
   physics scene, or when working with a `video.yaml` / `video.json` /
@@ -10,7 +10,7 @@ description: >-
   sprite sheets, rigs, Rapier physics scenes, project variables/batch
   renders, the composition camera, snapshot/lint/keyframes/preview, or the
   built-in block library (catalog/add), or rendering PNG frames / MP4 from
-  MotionRust. Trigger on "motionrust", "motionscript", "motionrust/v2",
+  MotionRust. Trigger on "motionrust", "motionscript", "motionrust/v1",
   "motionrust render", "render a video from YAML", "animate this in Rust",
   "motionrust preview", "motionrust lint", "project variables", "render
   --batch", "block library", or a request to fix diagnostic codes like
@@ -25,7 +25,7 @@ it at a timestamp, and rasterizes with a CPU software renderer. There is no
 GPU path, no browser, and no imperative draw code.
 
 ```
-video.yaml|json → includes merge → ${var} substitution → validate/migrate
+video.yaml|json → includes merge → ${var} substitution → validate schema motionrust/v1
                 → CompiledProject → evaluate(t) → RGBA raster (2×2 SSAA)
                 → camera view → effects → PNG frames | AV1-MP4
 ```
@@ -110,12 +110,11 @@ motionrust keyframes PROJECT [--composition ID | --timeline ID]
 motionrust lint    PROJECT [--composition ID | --timeline ID] [--json] [--strict]
 motionrust preview PROJECT [--composition ID | --timeline ID]
                    [--host 127.0.0.1] [--port 4173] [--var k=v ...]
-motionrust docs    [TOPIC]        # schema guide migration expressions variables
-                                  # camera lint preview blocks
+motionrust docs    [TOPIC]        # schema guide expressions variables camera lint
+                                  # preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query TEXT] [--tag TAG] [--json]
 motionrust add     BLOCK [--output FILE]
-motionrust migrate PROJECT.yaml [--output FILE]
 ```
 
 Verified behaviour:
@@ -250,7 +249,7 @@ my-video/
 Minimal valid project — every block here is required unless marked:
 
 ```yaml
-schema: motionrust/v2          # REQUIRED
+schema: motionrust/v1          # REQUIRED
 validation: strict             # optional: strict (default) | permissive
 default_composition: main      # optional: defaults to the first
 
@@ -265,7 +264,7 @@ project:
 
 compositions:                  # REQUIRED, ≥ 1
   - id: main
-    layers:                    # optional if you use top-level `objects:`
+    layers:                    # REQUIRED: every object lives inside a layer
       - id: content
         objects:               # the scene
           - {id: dot, type: circle, position: [100, 100], size: [40, 40],

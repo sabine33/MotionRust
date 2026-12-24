@@ -1,4 +1,4 @@
-# MotionScript Schema Reference (`motionrust/v2`)
+# MotionScript Schema Reference (`motionrust/v1`)
 
 MotionScript is the declarative YAML-based language compiled by MotionRust into a strongly typed intermediate representation (`CompiledProject`) before rendering. The renderer never interprets raw YAML.
 
@@ -11,7 +11,7 @@ MotionScript is the declarative YAML-based language compiled by MotionRust into 
 ## 1. Project Root (`video.yaml`)
 
 ```yaml
-schema: motionrust/v2          # Required: motionrust/v1 or motionrust/v2
+schema: motionrust/v1          # Required: motionrust/v1
 validation: strict             # Optional: strict (default) | permissive
 default_composition: intro     # Optional: defaults to first composition
 default_timeline: main         # Optional: defaults to first timeline
@@ -21,7 +21,7 @@ project:
   version: "0.1.0"             # Optional
   description: "..."           # Optional
   author: "..."                # Optional
-  tags: [promo, v2]            # Optional
+  tags: [promo, motion]        # Optional
   metadata:                    # Optional string key-value map
     aspect: "16:9"
   settings:
@@ -90,7 +90,7 @@ Layers control draw order, visibility, opacity, and blending:
 - `defaults`: layer-level property defaults
 - `objects`: list of objects in this layer
 
-For `motionrust/v1` compatibility, top-level `objects` without `layers` are wrapped into an implicit `default` layer.
+Every composition must place its objects inside explicit layers under `layers:`; top-level `objects` at composition level is rejected (`E002`).
 
 ## 4. Objects & Hierarchy
 
@@ -601,8 +601,7 @@ object's own style paints the whole document. Elements that are not flat shapes
 
 | Code | Meaning |
 | :--- | :--- |
-| `I001` | Legacy `motionrust/v1` schema auto-migrated in memory |
-| `E001` | Unsupported schema version |
+| `E001` | Unsupported schema version (only `motionrust/v1` is accepted) |
 | `E002` | Unknown YAML property |
 | `E003`–`E009` | Invalid project name, dimensions, FPS, duration, or color config |
 | `E010`–`E015` | Composition list/ID/file errors |
@@ -623,10 +622,9 @@ object's own style paints the whole document. Elements that are not flat shapes
 | `E089` | Invalid trim range or trim modifier arguments |
 | `E090` | Invalid effect (missing required field, unknown field, out-of-range parameter, bad `animate` keyframe times) |
 | `E093` | `audio_react.src` file does not exist |
-| `E100` | A `motionrust/v1` file was used as an `include` |
+| `E100` | An `include` file declares an unsupported schema |
 | `E101` | Warning: an include redefines an asset/component/composition/timeline id |
 | `W001` | Unknown `validation:` value, falling back to strict |
-| `W040` | Composition sets both `layers` and top-level `objects` (objects go to an implicit `default` layer) |
 | `W089` | Both `text` and `spans` set on a text object (`spans` wins) |
 
 ## 13. Timeline Engine (`timelines:`)
@@ -1137,7 +1135,7 @@ extension selects the parser and the schema is identical:
 
 ```json
 {
-  "schema": "motionrust/v2",
+  "schema": "motionrust/v1",
   "project": {
     "name": "Demo",
     "settings": {"width": 1280, "height": 720, "fps": 30, "duration": "5s"}
@@ -1164,7 +1162,7 @@ extension selects the parser and the schema is identical:
 ### 15.2 `includes:` (multi-file projects)
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Big Film"
   settings: {width: 1920, height: 1080, fps: 30, duration: 30s}
@@ -1186,24 +1184,23 @@ the main project wins on map-key collisions (`E101` warning).
 > subfolder, write paths from the project root, e.g.
 > `src: "scenes/art/plate.jpg"`.
 
-Resolution runs up to 8 levels deep. A `motionrust/v1` include is rejected
-(`E100`) — `motionrust migrate` it first.
+Resolution runs up to 8 levels deep. An include that declares a schema other
+than `motionrust/v1` is rejected (`E100`).
 
 ### 15.3 CLI surface
 
 | Command | Purpose |
 | :-- | :-- |
-| `motionrust check PROJECT [--strict\|--permissive]` | Parse, migrate, validate, compile. Prints `OK: name (N compositions, M timelines, K assets)`; non-zero exit on errors. |
+| `motionrust check PROJECT [--strict\|--permissive]` | Parse, validate, compile. Prints `OK: name (N compositions, M timelines, K assets)`; non-zero exit on errors. |
 | `motionrust info PROJECT` | Canvas, fps, timebase, duration, asset count, and a summary per composition/timeline. |
 | `motionrust assets PROJECT` | Table of assets: id, kind, preload, src, resolved path (`(MISSING)` when absent). |
 | `motionrust frame PROJECT [--composition ID \| --timeline ID] [--time 1.5s] [--output out.png]` | Render one PNG (`--composition`/`--timeline` are mutually exclusive). |
 | `motionrust render PROJECT [--composition ID \| --timeline ID] [--output DIR] [--mp4] [--quality 0..10] [--speed 0..10]` | PNG sequence (`frame_000000.png`, …) into `DIR` (default `<project>/output`); `--mp4` streams frames into `final.mp4`. |
-| `motionrust migrate PROJECT.yaml [--output FILE]` | Rewrite a v1 document on disk to v2. |
 | `motionrust snapshot PROJECT ...` | Render review snapshots at `--at 0,1.5s` or `--range START,END [--samples N]` into `--output DIR` (default `.motionrust/snapshots`), `--json`. |
 | `motionrust keyframes PROJECT ...` | List keyframe times per composition/object/property; `--render` writes frames at each unique time. |
 | `motionrust lint PROJECT ... [--json] [--strict]` | Audit missing assets, static scenes, off-screen/overflowing objects, title-safe text, low contrast, timeline overlaps. |
 | `motionrust preview PROJECT [--port 4173] ...` | Serve a live viewer (scrubber, play/pause, view selector) with on-demand frame rendering. |
-| `motionrust docs [TOPIC]` | Print built-in docs (`schema`, `guide`, `migration`, `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`). |
+| `motionrust docs [TOPIC]` | Print built-in docs (`schema`, `guide`, `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`). |
 | `motionrust doctor [PROJECT] [--json]` | Check version, `video` feature, FFmpeg/FFprobe on PATH and project compilation. |
 | `motionrust catalog [--query Q] [--tag T] [--json]` | List built-in reusable blocks (`blocks/*.yaml`). |
 | `motionrust add BLOCK [--output FILE]` | Write a built-in block file for `includes:`. |
@@ -1314,8 +1311,7 @@ parameterized by timing (`start`, `seconds`, …) via expressions.
   `includes:`. Text blocks require a project font
   (`project.settings.defaults.font: "@font"` + font asset).
 * `motionrust docs [TOPIC]` prints built-in topics: `schema`, `guide`,
-  `migration`, `expressions`, `variables`, `camera`, `lint`, `preview`,
-  `blocks`.
+  `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`.
 * `motionrust doctor [PROJECT] [--json]` checks version, `video` feature,
   FFmpeg/FFprobe and project compilation.
 * `motionrust snapshot`/`keyframes`/`lint`/`preview` — see `docs/schema.md`

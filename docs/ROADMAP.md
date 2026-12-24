@@ -11,9 +11,9 @@ change based on community feedback.
 
 ## Shipped (Levels 1–10)
 
-- [x] **Language & compiler** — MotionScript v2 (YAML/JSON), strict validation
-  with located diagnostics, includes, components/instances, variables, v1
-  migration.
+- [x] **Language & compiler** — MotionScript schema `motionrust/v1` (YAML/JSON)
+  baseline, strict validation with located diagnostics, includes,
+  components/instances and variables.
 - [x] **Animation & timeline** — tweens, keyframes, easings, expressions and
   scripting, tracks, clips, trims, speed, reverse, loops, freeze frames, time
   remapping, markers, events, nested compositions and cameras.
@@ -32,7 +32,7 @@ change based on community feedback.
   muxing; in-process pure-Rust AV1/H.264 MP4 encoding in the default build.
 - [x] **Tooling** — `check`, `frame`, `render` (incl. `--batch`), `snapshot`,
   `keyframes`, `lint`, `preview`, `docs`, `doctor`, `catalog`/`add`, `info`,
-  `assets`, `migrate`; 9 built-in blocks; variables + batch rendering.
+  `assets`; 9 built-in blocks; variables + batch rendering.
 - [x] **Release engineering** — CI, automated versioning/changelog, cross-platform
   binary releases.
 
@@ -65,11 +65,12 @@ automated tests/snapshot checks + release notes.
   rendering, all from portable MotionScript. No GPU lock-in, no browser tax,
   human- and agent-native.
 
-## Explicitly out of scope (for now)
+### Additional in-progress plans
 
-- Imperative scripting runtime inside projects (projects stay declarative;
-  expressions cover procedural motion)
-- Cloud rendering service
+- [ ] **Cloud rendering service** — optional hosted batch rendering for teams
+  and CI, alongside local deterministic rendering.
+- [ ] **Optional imperative runtime** — an escape hatch for procedural scenes
+  while keeping declarative MotionScript as the default authoring model.
 
 ## Following along
 

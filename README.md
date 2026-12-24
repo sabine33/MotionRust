@@ -20,7 +20,7 @@ motionrust render my-video/video.yaml --output my-video/out --mp4
 ```
 
 ```
- my-video/video.yaml ─► parse (YAML|JSON) ─► includes merge ─► validate/migrate
+ my-video/video.yaml ─► parse (YAML|JSON) ─► includes merge ─► validate
                      ─► typed IR (CompiledProject) ─► evaluate time t
                      ─► software raster (2×2 SSAA) ─► RGBA ─► PNG frames / AV1·H.264 MP4
 ```
@@ -97,7 +97,7 @@ Copy this to `demo.yaml` (from the repository root, so the bundled font path
 resolves):
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Demo"
@@ -193,9 +193,10 @@ See [`examples/README.md`](examples/README.md) for details on each bundled proje
 
 ### ✅ Shipped today
 
-- [x] **MotionScript v2 language** — YAML/JSON, units, palettes, defaults,
-  inheritance, variables, includes, components/instances, v1 auto-migration,
-  strict/permissive validation with located `E0xx`/`W0xx` diagnostics.
+- [x] **MotionScript language** — schema `motionrust/v1` (YAML/JSON), baseline
+  units, palettes, defaults, inheritance, variables, includes,
+  components/instances, strict/permissive validation with located
+  `E0xx`/`W0xx` diagnostics.
 - [x] **Vector graphics** — rect, rounded-rect, circle, ellipse, line, polygon,
   star, SVG paths and documents; solid, linear/radial gradient, checker and
   stripe paints; multi-pass strokes, dashes, trim-path, clip paths, morph paths.
@@ -224,7 +225,7 @@ See [`examples/README.md`](examples/README.md) for details on each bundled proje
 - [x] **Ship anywhere** — deterministic CPU software rasterizer with 2×2 SSAA;
   no GPU, browser, or FFmpeg required for the core video path.
 
-### 🎯 Future goals — the climb to Level 20
+### 🚧 In progress & planned — the climb to Level 20
 
 - [ ] **Level 11 · 3D rendering core** — perspective camera, depth buffer, 3D
   meshes, transforms, z-sorting and depth of field.
@@ -271,7 +272,6 @@ motionrust docs       [TOPIC]
 motionrust doctor     [PROJECT] [--json]
 motionrust catalog    [QUERY] [--tag TAG] [--json]
 motionrust add        BLOCK --output FILE
-motionrust migrate    PROJECT.yaml [--output FILE]
 ```
 
 - `check` → validate/compile only, prints `OK: name (N compositions, M timelines, K assets)`.
@@ -288,7 +288,6 @@ motionrust migrate    PROJECT.yaml [--output FILE]
 | :-- | :-- |
 | [`docs/motionscript-guide.md`](docs/motionscript-guide.md) | **Start here.** Task-oriented guide: build, iterate, verify frames without eyes, gotchas list. |
 | [`docs/schema.md`](docs/schema.md) | Complete field reference, effect catalogue, diagnostics, characters, physics, media, JSON/includes. |
-| [`docs/migration.md`](docs/migration.md) | v1 → v2 migration. |
 | [`examples/full-schema/video.yaml`](examples/full-schema/video.yaml) | One strict-valid project covering the entire MotionScript schema. |
 | [`skills/motionrust-video/SKILL.md`](skills/motionrust-video/SKILL.md) | Agent skill: workflow, cheatsheet, cookbook, troubleshooting for authoring MotionRust videos. Also published at [motionrust-skill](https://github.com/sabine33/motionrust-skill) (`npx skills add sabine33/motionrust-skill`). |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Public roadmap and project status. |
@@ -356,12 +355,12 @@ cargo test --all-targets --all-features
 
 ```
 src/
-  main.rs                CLI: check / info / assets / frame / render / snapshot / lint / preview / docs / doctor / catalog / add / migrate
+  main.rs                CLI: check / info / assets / frame / render / snapshot / lint / preview / docs / doctor / catalog / add
   lib.rs                 public modules
   lang/
     ast.rs               serde AST mirroring the document
     units.rs             Length / Angle / TimeValue / Opacity / Anchor / Color
-    migrate.rs           schema version detection + v1→v2
+    mod.rs               schema baseline constant (`motionrust/v1`)
     diagnostics.rs       located diagnostics, strict/permissive policy
     compiler.rs          AST → CompiledProject, includes merge, validation
     ir.rs                typed IR (CompiledProject/Composition/Layer/Object/…)

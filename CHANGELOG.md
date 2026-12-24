@@ -53,9 +53,9 @@ by `scripts/release.py` during the release workflow.
 
 ### Added
 
-- Declarative **MotionScript v2** language (YAML or JSON) with schema validation,
-  units, palettes, defaults, inheritance, components/instances, includes, project
-  variables and v1 → v2 migration.
+- Declarative **MotionScript** language (YAML or JSON, schema `motionrust/v1`)
+  with schema validation, units, palettes, defaults, inheritance,
+  components/instances, includes and project variables.
 - Deterministic animation engine: tweens, keyframes, easing curves (including
   cubic-bezier, steps and spring), repeats, yoyo, expressions and a full scripting
   language (`let`, blocks, `if/else`, user functions, deterministic noise/hash).
@@ -74,8 +74,8 @@ by `scripts/release.py` during the release workflow.
   AAC muxing, plus an in-process pure-Rust AV1/H.264 MP4 encoder included in the
   default build.
 - CLI commands: `check`, `frame`, `render`, `snapshot`, `keyframes`, `lint`,
-  `preview`, `docs`, `doctor`, `catalog`, `add`, `info`, `assets`, `migrate`,
-  including batch rendering and project variables.
+  `preview`, `docs`, `doctor`, `catalog`, `add`, `info`, `assets`, including
+  batch rendering and project variables.
 - Built-in block library (`blocks/`) and runnable examples for
   graphics/typography, character physics, talking head and a full-schema
   reference project.

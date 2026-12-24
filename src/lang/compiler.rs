@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::ast::*;
 use super::diagnostics::{Diagnostic, DiagnosticLocation, DiagnosticReport, ValidationMode};
 use super::ir::*;
-use super::migrate::migrate_project_ast;
 use super::units::{AnchorPoint, Coord2, OpacityValue, RgbaColor};
+use super::{is_supported_schema, SCHEMA};
 use crate::animation::{
     AnimationPreset, AnimationTrack, CompositionMode, InterpolationMode, Keyframe, PlaybackConfig,
     PropertyId, PropertyValue, RepeatCount,
@@ -88,17 +88,22 @@ fn resolve_includes(
                 .with_context(|| format!("parsing include {}", inc_path.display()))?,
         };
         if let Some(schema) = inc_value.get("schema").and_then(|v| v.as_str()) {
-            if schema == "motionrust/v1" {
-                report.push(Diagnostic::error(
-                    "E100",
-                    format!(
-                        "include '{}' is schema v1; migrate it to v2 before including",
-                        inc.path
-                    ),
-                    DiagnosticLocation::default()
-                        .with_file(project_path)
-                        .with_property("project.includes"),
-                ));
+            if !is_supported_schema(schema) {
+                report.push(
+                    Diagnostic::error(
+                        "E100",
+                        format!(
+                            "include '{}' declares unsupported schema '{}'; expected {}",
+                            inc.path,
+                            schema.trim(),
+                            SCHEMA
+                        ),
+                        DiagnosticLocation::default()
+                            .with_file(project_path)
+                            .with_property("project.includes"),
+                    )
+                    .with_hint(format!("Set `schema: {SCHEMA}` in the included file.")),
+                );
                 continue;
             }
         }
@@ -311,7 +316,7 @@ pub fn compile_project_str(
     source_owned = resolved_source;
     source = &source_owned;
 
-    let mut ast: ProjectAst = match ext {
+    let ast: ProjectAst = match ext {
         "json" | "JSON" => serde_json::from_str(source)
             .with_context(|| format!("parsing {}", project_path.display()))?,
         _ => serde_yaml::from_str(source)
@@ -325,15 +330,26 @@ pub fn compile_project_str(
         &mut report,
     );
 
-    let orig_schema = match migrate_project_ast(&mut ast, project_path, &mut report) {
-        Some(v) => v,
-        None => {
-            return Ok(CompileOutput {
-                project: None,
-                report,
-            })
-        }
-    };
+    if !is_supported_schema(&ast.schema) {
+        report.push(
+            Diagnostic::error(
+                "E001",
+                format!(
+                    "unsupported schema '{}'; supported schema: {}",
+                    ast.schema.trim(),
+                    SCHEMA
+                ),
+                DiagnosticLocation::default()
+                    .with_file(project_path)
+                    .with_property("schema"),
+            )
+            .with_hint(format!("Set `schema: {SCHEMA}`.")),
+        );
+        return Ok(CompileOutput {
+            project: None,
+            report,
+        });
+    }
 
     check_extra_fields(
         &ast.extra,
@@ -544,6 +560,25 @@ pub fn compile_project_str(
                             .with_property("composition.id"),
                     ));
                 }
+                if let Some(schema) = comp_ast.schema.as_deref() {
+                    if !is_supported_schema(schema) {
+                        report.push(
+                            Diagnostic::error(
+                                "E001",
+                                format!(
+                                    "unsupported schema '{}'; supported schema: {}",
+                                    schema.trim(),
+                                    SCHEMA
+                                ),
+                                DiagnosticLocation::default()
+                                    .with_file(&comp_path)
+                                    .with_composition(&ext.id)
+                                    .with_property("schema"),
+                            )
+                            .with_hint(format!("Set `schema: {SCHEMA}`.")),
+                        );
+                    }
+                }
 
                 check_extra_fields(
                     &comp_ast.extra,
@@ -560,7 +595,6 @@ pub fn compile_project_str(
                     &comp_ast.assets,
                     &comp_ast.components,
                     &comp_ast.layers,
-                    &comp_ast.objects,
                     &settings,
                     &ast.project.settings.defaults,
                     &project_assets,
@@ -609,7 +643,6 @@ pub fn compile_project_str(
                     &inl.assets,
                     &inl.components,
                     &inl.layers,
-                    &inl.objects,
                     &settings,
                     &ast.project.settings.defaults,
                     &project_assets,
@@ -743,7 +776,6 @@ pub fn compile_project_str(
         None
     } else {
         Some(CompiledProject {
-            original_schema: orig_schema,
             name: ast.project.name,
             version: ast.project.version,
             description: ast.project.description,
@@ -1444,7 +1476,6 @@ fn compile_composition(
     comp_assets_ast: &AssetsAst,
     comp_components_ast: &ComponentsAst,
     layers_ast: &[LayerAst],
-    top_objects: &[ObjectAst],
     project_settings: &CompiledSettings,
     project_defaults: &DefaultsAst,
     project_assets: &BTreeMap<String, CompiledAsset>,
@@ -1590,33 +1621,7 @@ fn compile_composition(
 
     let comp_defaults = merge_defaults(project_defaults, meta.defaults.as_ref());
 
-    // Normalize layers: if `layers` is empty and `objects` is non-empty, wrap into default layer.
-    let mut effective_layers: Vec<LayerAst> = layers_ast.to_vec();
-    if !top_objects.is_empty() {
-        if !effective_layers.is_empty() {
-            report.push(
-                Diagnostic::mode_based(
-                    mode,
-                    "W040",
-                    "composition specifies both `layers` and top-level `objects`; top-level `objects` will be placed in an implicit `default` layer",
-                    comp_loc.clone(),
-                )
-                .with_hint("Move top-level `objects` into an explicit layer under `layers:`."),
-            );
-        }
-        effective_layers.push(LayerAst {
-            id: "default".to_string(),
-            name: Some("Default".to_string()),
-            visible: Some(true),
-            opacity: None,
-            order: Some(0),
-            blend_mode: None,
-            locked: None,
-            defaults: None,
-            objects: top_objects.to_vec(),
-            extra: BTreeMap::new(),
-        });
-    }
+    let effective_layers: Vec<LayerAst> = layers_ast.to_vec();
 
     // Validate layer IDs & sort stably by (order, declaration_index)
     let mut seen_layer_ids = HashSet::new();

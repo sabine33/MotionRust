@@ -2,7 +2,7 @@ use std::path::Path;
 
 use motionrust::lang::{compile_project_str, CompileOptions, ValidationMode};
 
-const TIMELINE_ENGINE: &str = r##"schema: motionrust/v2
+const TIMELINE_ENGINE: &str = r##"schema: motionrust/v1
 validation: strict
 default_composition: main_stage
 default_timeline: master_60fps
@@ -282,7 +282,7 @@ fn compiles_timeline_engine_example_strictly() {
 #[test]
 fn evaluates_overlapping_clips_and_track_ordering_deterministically() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Overlap Test"
   settings:
@@ -364,7 +364,7 @@ timelines:
 #[test]
 fn evaluates_nested_compositions_and_independent_timelines() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Nested Test"
   settings:
@@ -451,7 +451,7 @@ timelines:
 #[test]
 fn detects_cyclic_timeline_references() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Cycle"
   settings:
@@ -512,7 +512,7 @@ fn frame_boundaries_and_multi_fps_timebases_are_exact() {
 
     // Half-open clip boundary test: [0s, 1s) and [1s, 2s) at 30fps
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Boundary"
   settings:
@@ -559,7 +559,7 @@ timelines:
 #[test]
 fn evaluates_reverse_playback_and_negative_speed() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Reverse"
   settings:
@@ -624,7 +624,7 @@ timelines:
 #[test]
 fn evaluates_time_remapping_freeze_frames_and_looping() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "RemapFreezeLoop"
   settings:
@@ -710,7 +710,7 @@ timelines:
 #[test]
 fn supports_clip_trimming_splitting_joining_and_track_reordering() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "EditOps"
   settings:
@@ -776,7 +776,7 @@ timelines:
 #[test]
 fn evaluates_markers_events_ranges_and_work_areas() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "MarkersEvents"
   settings:

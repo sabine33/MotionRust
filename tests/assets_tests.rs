@@ -96,7 +96,7 @@ fn make_fixture() -> Fixture {
 }
 
 fn fixture_project_yaml(_f: &Fixture) -> String {
-    r##"schema: motionrust/v2
+    r##"schema: motionrust/v1
 project:
   name: "asset engine test"
   settings:

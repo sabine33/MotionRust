@@ -2,95 +2,18 @@ use std::path::Path;
 
 use motionrust::lang::ir::ObjectKind;
 use motionrust::lang::units::RgbaColor;
-use motionrust::lang::{
-    compile_project_str, migrate_yaml_text, CompileOptions, Severity, ValidationMode,
-};
+use motionrust::lang::{compile_project_str, CompileOptions, ValidationMode};
 
-const HELLO_MOTION_V1: &str = r##"schema: motionrust/v1
-project:
-  name: Hello MotionRust
-  settings:
-    width: 1280
-    height: 720
-    fps: 30
-    duration: 5s
-    background: '#10151f'
-compositions:
-- id: intro
-  name: Hello Motion
-  duration: 5s
-  background: '#10151f'
-  objects:
-  - id: blue-disc
-    type: circle
-    position:
-    - 420
-    - 240
-    size:
-    - 180
-    - 180
-    radius: 90
-    style:
-      fill: '#2d8cff'
-    animations:
-    - property: scale
-      from: 0.1
-      to: 1.0
-      start: 0
-      duration: 1.2
-      easing: ease-out
-    - property: x
-      from: 120
-      to: 420
-      start: 0
-      duration: 2.0
-      easing: ease-in-out
-  - id: accent-bar
-    type: rectangle
-    position:
-    - 400
-    - 490
-    size:
-    - 480
-    - 12
-    style:
-      fill: '#f4b942'
-    animations:
-    - property: opacity
-      from: 0
-      to: 1
-      start: 0.8
-      duration: 0.8
-      easing: ease-out
-  - id: title
-    type: text
-    text: MOTIONRUST
-    position:
-    - 400
-    - 390
-    style:
-      font: assets/DejaVuSans-Bold.ttf
-      font_size: 72
-      color: '#ffffff'
-    animations:
-    - property: y
-      from: 470
-      to: 390
-      start: 0.4
-      duration: 1.0
-      easing: ease-out
-"##;
-
-const MOTIONSCRIPT_CORE_V2: &str = r##"schema: motionrust/v2
+const MOTIONSCRIPT_CORE: &str = r##"schema: motionrust/v1
 validation: strict
 project:
   name: MotionScript Core Showcase
   version: 0.2.0
-  description: Demonstrates all core MotionScript v2 language features
+  description: Demonstrates core MotionScript language features
   author: MotionRust Team
   tags:
   - showcase
-  - motionscript-v2
+  - motionscript
   metadata:
     aspect: '16:9'
   settings:
@@ -194,7 +117,7 @@ compositions:
       - 120px
       - 120px
       props:
-        label: MOTIONSCRIPT V2
+        label: MOTIONSCRIPT
         badge_color: $accent
   - id: stage
     name: Main Stage
@@ -253,35 +176,9 @@ compositions:
 "##;
 
 #[test]
-fn compiles_hello_motion_v1_with_auto_migration() {
+fn compiles_motionscript_core_showcase() {
     let out = compile_project_str(
-        HELLO_MOTION_V1,
-        Path::new("test/hello-motion.yaml"),
-        Path::new("."),
-        CompileOptions::default(),
-    )
-    .expect("io/yaml ok");
-    assert!(
-        !out.report.has_errors(),
-        "unexpected errors: {}",
-        out.report.format_all()
-    );
-    let proj = out.project.expect("compiled project");
-    assert_eq!(proj.name, "Hello MotionRust");
-    assert_eq!(proj.compositions.len(), 1);
-    assert_eq!(proj.compositions[0].layers.len(), 1);
-    assert_eq!(proj.compositions[0].layers[0].objects.len(), 3);
-    assert!(out
-        .report
-        .diagnostics
-        .iter()
-        .any(|d| d.code == "I001" && d.severity == Severity::Info));
-}
-
-#[test]
-fn compiles_motionscript_core_showcase_v2() {
-    let out = compile_project_str(
-        MOTIONSCRIPT_CORE_V2,
+        MOTIONSCRIPT_CORE,
         Path::new("test/motionscript-core.yaml"),
         Path::new("."),
         CompileOptions {
@@ -350,7 +247,7 @@ fn compiles_motionscript_core_showcase_v2() {
         .iter()
         .find(|o| o.id == "hero-badge::caption")
         .expect("expanded component child");
-    assert_eq!(badge_caption.text.as_deref(), Some("MOTIONSCRIPT V2"));
+    assert_eq!(badge_caption.text.as_deref(), Some("MOTIONSCRIPT"));
     assert_eq!(badge_caption.style.font_size, Some(28.0)); // component defaults
 
     // Check inline composition with frame duration (120f at 60fps = 2.0s)
@@ -359,16 +256,24 @@ fn compiles_motionscript_core_showcase_v2() {
 }
 
 #[test]
-fn migrates_v1_yaml_to_v2() {
-    let v1_proj = "schema: motionrust/v1\nproject:\n  name: Test\n  settings:\n    width: 640\n    height: 360\n    fps: 30\n    duration: 2s\ncompositions: []\n";
-    let (migrated, notes) = migrate_yaml_text(v1_proj).expect("migrate");
-    assert!(migrated.contains("motionrust/v2"));
-    assert!(!notes.is_empty());
+fn rejects_retired_v2_schema_and_legacy_top_level_objects() {
+    let v2 = "schema: motionrust/v2\nproject:\n  name: Test\n  settings:\n    width: 640\n    height: 360\n    fps: 30\n    duration: 2s\ncompositions: []\n";
+    let out = compile_inline(v2, ValidationMode::Strict);
+    assert!(out.report.diagnostics.iter().any(|d| d.code == "E001"));
 
-    let v1_comp = "composition:\n  id: intro\nobjects:\n  - id: r1\n    type: rect\n";
-    let (migrated_comp, _) = migrate_yaml_text(v1_comp).expect("migrate comp");
-    assert!(migrated_comp.contains("layers:"));
-    assert!(migrated_comp.contains("id: default"));
+    let legacy_objects = r##"
+schema: motionrust/v1
+project:
+  name: Legacy Shape
+  settings: {width: 640, height: 360, fps: 30, duration: 2s}
+compositions:
+  - id: main
+    objects:
+      - {id: r1, type: rect, size: [20, 20], style: {fill: "#fff"}}
+"##;
+    let out = compile_inline(legacy_objects, ValidationMode::Strict);
+    assert!(out.report.has_errors());
+    assert!(out.report.diagnostics.iter().any(|d| d.code == "E002"));
 }
 
 // --- Negative validation tests ---
@@ -407,7 +312,7 @@ compositions: []
 #[test]
 fn rejects_invalid_dimensions_and_fps_and_empty_compositions() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Bad Settings"
   settings:
@@ -427,7 +332,7 @@ compositions: []
 #[test]
 fn rejects_duplicate_object_ids_and_parent_cycles() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Cycles"
   settings:
@@ -460,7 +365,7 @@ compositions:
 #[test]
 fn rejects_unknown_parent_and_missing_component_and_missing_required_prop() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Refs"
   settings:
@@ -503,7 +408,7 @@ compositions:
 #[test]
 fn detects_cyclic_component_instantiation() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "CompCycle"
   settings:
@@ -539,7 +444,7 @@ compositions:
 #[test]
 fn strict_vs_permissive_validation_modes() {
     let yaml = r#"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Modes"
   settings:

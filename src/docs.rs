@@ -2,7 +2,6 @@
 
 const SCHEMA_DOC: &str = include_str!("../docs/schema.md");
 const GUIDE_DOC: &str = include_str!("../docs/motionscript-guide.md");
-const MIGRATION_DOC: &str = include_str!("../docs/migration.md");
 
 const VARIABLES_DOC: &str = r##"# Project variables & batch render
 
@@ -10,7 +9,7 @@ Declare defaults at the top level of a project; override them from the CLI
 (`--var name=value`) or from rows in a batch file (`render --batch rows.json`).
 
 ```yaml
-schema: motionrust/v2
+schema: motionrust/v1
 variables:
   headline: "Hello, world"
   accent: "#38bdf8"
@@ -231,11 +230,6 @@ pub const TOPICS: &[Topic] = &[
         name: "guide",
         summary: "Narrative build guide",
         body: GUIDE_DOC,
-    },
-    Topic {
-        name: "migration",
-        summary: "Migrating v1 → v2",
-        body: MIGRATION_DOC,
     },
     Topic {
         name: "expressions",

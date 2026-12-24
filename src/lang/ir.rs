@@ -3,7 +3,6 @@ use std::fmt;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use super::migrate::SchemaVersion;
 use super::units::RgbaColor;
 use crate::animation::AnimationTrack;
 use crate::graphics::RevealMode;
@@ -12,7 +11,6 @@ use crate::timeline::{CompiledTimeline, Timebase};
 
 #[derive(Debug, Clone)]
 pub struct CompiledProject {
-    pub original_schema: SchemaVersion,
     pub name: String,
     pub version: Option<String>,
     pub description: Option<String>,

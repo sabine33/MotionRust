@@ -1,7 +1,7 @@
 # Included file (merged into the main project). Only assets, fonts, components,
 # compositions and timelines merge. `${accent}` is a main-project variable and
 # is substituted after includes are merged.
-schema: motionrust/v2
+schema: motionrust/v1
 components:
   kicker_tag:
     name: "Kicker tag"

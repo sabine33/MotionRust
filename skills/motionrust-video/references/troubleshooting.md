@@ -19,8 +19,7 @@ missing-file issues become warnings (`warning[E002]: ...`).
 
 | Code | Meaning | Typical fix |
 | :-- | :-- | :-- |
-| `I001` | v1 project auto-migrated in memory | run `motionrust migrate` to upgrade the file |
-| `E001` | unsupported `schema:` | use `schema: motionrust/v2` |
+| `E001` | unsupported `schema:` | use `schema: motionrust/v1` (the only supported schema) |
 | `E002` | unknown property | typo, or field at the wrong nesting level (see §2) |
 | `E003` | empty `project.name` | give it a name |
 | `E004` | canvas width/height 0 | set both > 0 |
@@ -67,12 +66,11 @@ missing-file issues become warnings (`warning[E002]: ...`).
 | `E089` | bad trim range | `0 ≤ start ≤ end ≤ 1` |
 | `E090` | invalid effect | missing **required** field, unknown field, bad `animate` times |
 | `E093` | `audio_react.src` missing | fix the path |
-| `E100` | v1 file used as an include | migrate the include first |
+| `E100` | include declares an unsupported schema | set `schema: motionrust/v1` or remove it |
 | `E101` | warning: include redefines an id | rename in one of the files |
 | `E110` | variable error: unknown `${name}` placeholder, non-scalar variable, or non-mapping/list `variables:` | declare under top-level `variables:`, pass `--var name=value`, or escape with `$${name}` |
 | `E111` | invalid camera: `zoom <= 0` or non-camera property in `camera.animate` | `zoom` > 0; animate only `camera.zoom/fov/position/target/rotation` |
 | `W001` | unknown `validation:` value | `strict` or `permissive` |
-| `W040` | both `layers` and top-level `objects` | move objects into a layer |
 | `W089` | both `text` and `spans` | spans win; remove `text` |
 
 > Include gotcha (verified): an include's asset `src` resolves from the **main
@@ -343,14 +341,11 @@ to confirm frames are non-blank before the full render. `motionrust doctor
 
 ---
 
-## 13. Migrating old projects
+## 13. Schema baseline
 
-```bash
-./target/release/motionrust migrate old.yaml --output old.v2.yaml
-```
-
-v1 projects still load (in-memory migration, `I001`). Write new projects as
-`motionrust/v2`. A v1 file used as an `include` is rejected (`E100`).
+MotionScript has one supported schema: `schema: motionrust/v1`. Older schema
+headers and legacy composition-level top-level `objects:` are rejected
+(`E001` / `E002`); place every object inside a named layer under `layers:`.
 
 
 ---

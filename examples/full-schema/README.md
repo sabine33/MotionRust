@@ -1,7 +1,7 @@
 # MotionScript Full-Schema Sample
 
 `examples/full-schema/video.yaml` is a single, runnable MotionScript project
-that intentionally demonstrates the **entire `motionrust/v2` schema** — meant
+that intentionally demonstrates the **entire `motionrust/v1` schema** — meant
 to be read by humans and LLMs as the canonical worked example of the language.
 An identical copy is kept at `docs/full-schema-example.yaml` and in the
 `motionrust-video` skill as `references/full-schema-example.yaml`.
@@ -33,7 +33,7 @@ onto one 640×360 canvas on purpose).
 | Components (params, defaults, objects; project + composition-local) + instances | `components:`, `override_scene.components`, `stat_chip`, `kicker_tag` |
 | Characters: bones, IK, clips, states/transitions (at + trigger), skinned mesh with texture+deform, sprite atlas, expressions, visemes, lip-sync, controller/input/jump, follow, look_at, blend | `characters:` |
 | Physics: all body types/shapes, joints, springs, emitters, flocks, ropes, cloths, paths, noise fields | `physics:` |
-| Composition: overrides (width/height/fps/timebase/color/defaults/local assets/fonts/components), legacy top-level `objects`, external composition `file:`, embedded `timeline:`, camera + animate, audio_react, effects+animate | `compositions:` |
+| Composition: overrides (width/height/fps/timebase/color/defaults/local assets/fonts/components), external composition `file:`, embedded `timeline:`, camera + animate, audio_react, effects+animate | `compositions:` |
 | All object types: rect, rounded-rect, circle, ellipse, line, polygon (sides + vertices), star, path (morph/clip/fill_rule/modifiers), svg (asset + src), text (spans, reveal, text_path), image (asset/src/alias), sprite (flat + state machine), group/children, parent ref, null, instance | `shapes_gallery`, `text_gallery`, `media_gallery` |
 | Styles: solid, linear/radial gradients with spreads, checker/stripes patterns, legacy stroke + dashes/caps/joins, multi-pass strokes incl. gradient stroke, all text style options | `shapes_gallery`, `text_gallery` |
 | Animations: tween, keyframes, expression scripts (`let`/`fn`/`if`/`hash`/`noise2`), presets (all 11), repeat/yoyo/reverse, composition replace/add/multiply, easing variants, all animatable property aliases | `shapes_gallery` (`anim_bundle`, `alias_radius_panel`), `showcase` |

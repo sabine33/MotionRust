@@ -1,5 +1,5 @@
 # ============================================================================
-# MotionScript FULL-SCHEMA SAMPLE — schema `motionrust/v2`
+# MotionScript FULL-SCHEMA SAMPLE — schema `motionrust/v1`
 # ============================================================================
 # This single file intentionally demonstrates EVERY part of the MotionScript
 # schema (project settings, variables, assets, fonts, includes, components,
@@ -28,7 +28,7 @@
 #   * Placeholder media lives in ./assets and ./scenes next to this file.
 # ============================================================================
 
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 default_composition: showcase
 default_timeline: master
@@ -1152,8 +1152,8 @@ compositions:
               - {type: grain, amount: 0.03, seed: 5}
 
   # -------------------------------------------------------------------------
-  # 6. COMPOSITION OVERRIDES — width/height/fps/timebase/color/defaults,
-  #    composition-local assets/fonts/components, and legacy top-level objects
+  # 6. COMPOSITION OVERRIDES — width/height/fps/timebase/color/defaults and
+  #    composition-local assets/fonts/components
   # -------------------------------------------------------------------------
   - id: override_scene
     name: "Composition Overrides"
@@ -1182,18 +1182,22 @@ compositions:
         objects:
           - {id: bg, type: rounded-rect, size: [130, 28], corner_radius: 14, style: {fill: "$local_accent"}}
           - {id: t, type: text, text: "{{label}}", position: [10, 5], size: [120, 20], style: {font_size: 14, color: "#0b1020"}}
-    objects:                        # legacy top-level objects -> implicit layer "default"
-      - id: local_label
-        type: instance
-        component: local_pill
-        position: [20, 20]
-        props: {label: "Local component"}
-      - id: local_text
-        type: text
-        text: "Composition overrides"
-        position: [20, 70]
-        size: [280, 30]
-        style: {font_family: "Local Sans", font_weight: 700, font_size: 20, color: "$local_accent"}
+    layers:
+      - id: local_content
+        name: "Local Content"
+        order: 0
+        objects:
+          - id: local_label
+            type: instance
+            component: local_pill
+            position: [20, 20]
+            props: {label: "Local component"}
+          - id: local_text
+            type: text
+            text: "Composition overrides"
+            position: [20, 70]
+            size: [280, 30]
+            style: {font_family: "Local Sans", font_weight: 700, font_size: 20, color: "$local_accent"}
 
   # -------------------------------------------------------------------------
   # 7. EXTERNAL COMPOSITION — declared via `file:` (scenes/external_scene.yaml)

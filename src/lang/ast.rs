@@ -360,8 +360,6 @@ pub struct InlineCompositionAst {
     #[serde(default)]
     pub layers: Vec<LayerAst>,
     #[serde(default)]
-    pub objects: Vec<ObjectAst>,
-    #[serde(default)]
     pub timeline: Option<TimelineAst>,
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_yaml::Value>,
@@ -380,8 +378,6 @@ pub struct CompositionFileAst {
     pub components: ComponentsAst,
     #[serde(default)]
     pub layers: Vec<LayerAst>,
-    #[serde(default)]
-    pub objects: Vec<ObjectAst>,
     #[serde(default)]
     pub timeline: Option<TimelineAst>,
     #[serde(flatten)]

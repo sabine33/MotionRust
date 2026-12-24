@@ -1,4 +1,4 @@
-schema: motionrust/v2
+schema: motionrust/v1
 components:
   lower_third:
     params:

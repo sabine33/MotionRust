@@ -54,7 +54,7 @@ fn ink_centroid(image: &RgbaImage, bg: [u8; 3]) -> Option<(f64, f64)> {
 }
 
 const GROUP_SCENE: &str = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Group"
@@ -99,7 +99,7 @@ fn animating_a_parent_moves_its_children() {
 #[test]
 fn parent_rotation_rotates_children_around_it() {
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Rot"
@@ -143,7 +143,7 @@ fn per_object_effects_change_only_that_object() {
     // A drop shadow must add pixels outside the shape without touching a
     // separate object elsewhere on the canvas.
     let base = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Fx"
@@ -208,7 +208,7 @@ compositions:
 #[test]
 fn animated_svg_path_morphs_between_keyframes() {
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Morph"
@@ -275,7 +275,7 @@ fn textured_skinned_mesh_renders_art_not_wireframe() {
 
     let src = format!(
         r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Mesh"
@@ -323,7 +323,7 @@ fn expression_deformation_moves_mesh_vertices() {
     // A mesh with a `mouth_open` deform must actually move when the channel
     // is set, which is what lets lip-sync drive geometry.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Deform"
@@ -403,7 +403,7 @@ fn anchored_and_unanchored_objects_place_predictably() {
     // top-left anchor, `position` is the box's corner; with `anchor: center`
     // it is the centre. Both must land where documented.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Anchor"
@@ -493,7 +493,7 @@ fn audio_react_exposes_channels_to_expressions() {
 #[test]
 fn audio_react_block_validates_and_reports_missing_file() {
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "A"
@@ -523,7 +523,7 @@ fn rim_light_brightens_toward_the_light_and_fades_away() {
     // A -35deg light comes from the upper right, so the top-right rim must be
     // brighter than the lower-left rim.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Rim"
@@ -578,7 +578,7 @@ compositions:
 #[test]
 fn directional_fade_darkens_the_far_end() {
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Fade"
@@ -615,7 +615,7 @@ fn all_fourteen_blend_modes_compile_and_differ() {
     let make = |mode: &str| {
         format!(
             r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "B"
@@ -679,7 +679,7 @@ fn child_position_animation_uses_local_space() {
     // world position, so authoring `-48 + ...` teleported the feature to
     // x = -48 (off-canvas). Children must animate in local space.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Child anim"
@@ -731,7 +731,7 @@ fn child_expression_animation_is_not_offcanvas() {
     // The concrete symptom: an eye authored at local x=-48 rendered nothing
     // because the expression replaced the world x with -48.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Offcanvas"
@@ -772,7 +772,7 @@ compositions:
 }
 
 const TEXT_ANCHOR_SCENE: &str = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Text anchor"
@@ -832,7 +832,7 @@ fn text_in_authored_box_is_vertically_centred() {
     // A caption with an explicit tall box must centre its lines inside the box
     // rather than hugging the top edge.
     let src = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: strict
 project:
   name: "Box centred"

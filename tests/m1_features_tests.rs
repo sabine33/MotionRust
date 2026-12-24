@@ -53,7 +53,7 @@ fn compile_with(yaml: &str, vars: &[(&str, &str)]) -> CompiledProject {
 #[test]
 fn variables_substitute_into_text_colors_expressions_and_overrides() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 variables:
   headline: "Hello Default"
   accent: "#38bdf8"
@@ -116,7 +116,7 @@ compositions:
 #[test]
 fn unknown_variable_is_a_compile_error_e110() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "BadVar"
   settings: {width: 64, height: 64, fps: 30, duration: 1s}
@@ -142,7 +142,7 @@ compositions:
 #[test]
 fn escaped_and_list_form_variables() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 variables:
   - {id: name, default: "Ada"}
   - {id: count, type: number, default: 3}
@@ -167,7 +167,7 @@ compositions:
 #[test]
 fn camera_static_and_animated_transform() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Cam"
   settings: {width: 200, height: 100, fps: 30, duration: 4s}
@@ -246,7 +246,7 @@ fn camera_view_transform_pan_zoom_semantics() {
 #[test]
 fn invalid_camera_zoom_is_diagnosed() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "BadCam"
   settings: {width: 64, height: 64, fps: 30, duration: 1s}
@@ -274,7 +274,7 @@ compositions:
 #[test]
 fn lint_reports_static_scene_offscreen_and_missing_asset() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 validation: permissive
 project:
   name: "LintMe"
@@ -316,7 +316,7 @@ compositions:
 #[test]
 fn lint_flags_static_scene_and_low_contrast_text_only() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "StaticContrast"
   settings: {width: 320, height: 180, fps: 30, duration: 4s, background: "#000000"}
@@ -350,7 +350,7 @@ fn blocks_all_compile_and_one_renders() {
         std::fs::write(&block_path, block.yaml).unwrap();
         let yaml = format!(
             r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "Block {id}"
   settings:
@@ -417,7 +417,7 @@ compositions:
 #[test]
 fn preview_server_serves_meta_html_and_frame() {
     let yaml = r##"
-schema: motionrust/v2
+schema: motionrust/v1
 project:
   name: "PreviewTest"
   settings: {width: 64, height: 48, fps: 10, duration: 1s, background: "#101820"}
