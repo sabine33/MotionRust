@@ -47,7 +47,7 @@ Key consequences:
 ## 1. Get a binary (first thing an agent should do)
 
 ```bash
-cd MotionRust-Engine
+cd MotionRust
 
 # Fastest path — the standard build, no MP4 encoder.
 cargo build --release

@@ -42,5 +42,5 @@ by `scripts/release.py` during the release workflow.
 - Public-release tooling: CI, automated semantic versioning/changelog generation,
   and cross-platform binary release workflow for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/sabine33/MotionRust-Engine/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/sabine33/MotionRust-Engine/releases/tag/v0.1.0
+[Unreleased]: https://github.com/sabine33/MotionRust/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.0

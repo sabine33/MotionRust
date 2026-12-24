@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CARGO_TOML = ROOT / "Cargo.toml"
 CARGO_LOCK = ROOT / "Cargo.lock"
 CHANGELOG = ROOT / "CHANGELOG.md"
-DEFAULT_REPO = "sabine33/MotionRust-Engine"
+DEFAULT_REPO = "sabine33/MotionRust"
 
 TYPE_GROUPS = [
     ("Added", {"feat"}),

@@ -16,7 +16,7 @@ Please **do not** open a public issue for security problems.
 
 Report vulnerabilities privately via either:
 
-- [GitHub Security Advisories](https://github.com/sabine33/MotionRust-Engine/security/advisories/new)
+- [GitHub Security Advisories](https://github.com/sabine33/MotionRust/security/advisories/new)
   (preferred), or
 - email **sabin.khanal.33@gmail.com** with a clear description, reproduction
   steps, and the affected version/commit.

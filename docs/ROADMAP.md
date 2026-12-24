@@ -62,7 +62,7 @@ change based on community feedback.
 
 ## Following along
 
-- Watch [GitHub Releases](https://github.com/sabine33/MotionRust-Engine/releases)
+- Watch [GitHub Releases](https://github.com/sabine33/MotionRust/releases)
   for every shipped version and changelog entry.
-- Open a [feature request](https://github.com/sabine33/MotionRust-Engine/issues/new/choose)
+- Open a [feature request](https://github.com/sabine33/MotionRust/issues/new/choose)
   to propose a roadmap item.
