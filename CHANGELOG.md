@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to MotionRust are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Entries are generated automatically from [Conventional Commits](https://www.conventionalcommits.org/)
+by `scripts/release.py` during the release workflow.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-24
+
+### Added
+
+- Declarative **MotionScript v2** language (YAML or JSON) with schema validation,
+  units, palettes, defaults, inheritance, components/instances, includes, project
+  variables and v1 → v2 migration.
+- Deterministic animation engine: tweens, keyframes, easing curves (including
+  cubic-bezier, steps and spring), repeats, yoyo, expressions and a full scripting
+  language (`let`, blocks, `if/else`, user functions, deterministic noise/hash).
+- Timeline engine with tracks, clips, trims, speed/reverse, loop modes, freeze
+  frames, time remapping, markers, events and nested compositions.
+- Pure-CPU 2×2 SSAA software renderer for vector shapes, SVG documents, paths,
+  gradients, patterns, strokes, text layout/typography, images, sprites and
+  sprite state machines.
+- Compositing pipeline with 14 blend modes and an effect stack (blur, glow,
+  shadows, rim light, color grade, grain, chromatic aberration, distortions and more).
+- Character rigs with bones, forward kinematics, two-bone IK, weighted meshes,
+  expression/viseme channels, sprite rigs and automatic audio-driven lip-sync.
+- 2D physics via Rapier: rigid bodies, joints, springs, particles, flocking,
+  ropes, cloth, noise fields and Catmull-Rom paths.
+- Media pipeline for video/audio clips with FFmpeg/ffprobe, ducking, mixing and
+  AAC muxing, plus an in-process pure-Rust AV1/H.264 MP4 encoder included in the
+  default build.
+- CLI commands: `check`, `frame`, `render`, `snapshot`, `keyframes`, `lint`,
+  `preview`, `docs`, `doctor`, `catalog`, `add`, `info`, `assets`, `migrate`,
+  including batch rendering and project variables.
+- Built-in block library (`blocks/`), a HyperFrames parity benchmark (`parity/`)
+  and runnable examples for graphics/typography, character physics, talking head
+  and a full-schema reference project.
+- Public-release tooling: CI, automated semantic versioning/changelog generation,
+  and cross-platform binary release workflow for Linux, macOS and Windows.
+
+[Unreleased]: https://github.com/sabine33/MotionRust-Engine/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sabine33/MotionRust-Engine/releases/tag/v0.1.0

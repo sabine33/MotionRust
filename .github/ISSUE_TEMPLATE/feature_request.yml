@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a new capability, language feature, effect, or workflow.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What are you trying to build, and what blocks you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Sketch the desired MotionScript syntax, CLI behavior, or API.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to achieve this today (e.g. scripting expressions, existing blocks).
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example / references
+      description: Links to videos, projects, or prior art that show the result you want.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I checked the documentation, examples, and existing issues.
+          required: true
