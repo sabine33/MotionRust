@@ -1,0 +1,214 @@
+name: Release
+
+# Runs after CI succeeds on main (or when triggered manually). It computes the
+# next SemVer version from Conventional Commits, updates Cargo.toml/Cargo.lock
+# and CHANGELOG.md, pushes an annotated vX.Y.Z tag, builds release binaries for
+# Linux/macOS/Windows, and publishes a GitHub Release with checksums.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump strategy (auto reads Conventional Commits)
+        type: choice
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Version, changelog and tag
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.ver.outputs.skip }}
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      changed: ${{ steps.ver.outputs.changed }}
+    steps:
+      - name: Checkout target commit with full history and tags
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Compute next version and generate changelog section
+        id: ver
+        env:
+          BUMP: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.bump || 'auto' }}
+        run: |
+          python3 scripts/release.py \
+            --bump "$BUMP" \
+            --github-output "$GITHUB_OUTPUT" \
+            --notes-file release-notes.md
+          echo "--- release outputs ---"
+          cat "$GITHUB_OUTPUT"
+          if [ -f release-notes.md ]; then
+            echo "--- release notes ---"
+            cat release-notes.md
+          fi
+
+      - name: Commit version bump and push tag
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          CHANGED: ${{ steps.ver.outputs.changed }}
+          TARGET_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+        run: |
+          if [ "$CHANGED" = "true" ]; then
+            git add Cargo.toml Cargo.lock CHANGELOG.md
+            git commit -m "chore(release): v${VERSION} [skip ci]"
+            git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
+          fi
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} already exists locally."
+          else
+            git tag -a "${TAG}" -m "MotionRust ${TAG}"
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists on origin."
+          else
+            git push origin "refs/tags/${TAG}"
+          fi
+          echo "Released tag: ${TAG} at $(git rev-parse HEAD)"
+
+      - name: Upload release notes
+        if: steps.ver.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: Build ${{ matrix.asset_base }}
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            asset_base: motionrust-linux-x86_64
+            binary: target/release/motionrust
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            asset_base: motionrust-linux-aarch64
+            binary: target/release/motionrust
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            asset_base: motionrust-macos-x86_64
+            binary: target/release/motionrust
+          - os: macos-15
+            target: aarch64-apple-darwin
+            asset_base: motionrust-macos-aarch64
+            binary: target/release/motionrust
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset_base: motionrust-windows-x86_64
+            binary: target/release/motionrust.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.asset_base }}
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package archive and SHA-256
+        run: >-
+          python3 scripts/package_release.py
+          --version "${{ needs.prepare.outputs.version }}"
+          --asset-base "${{ matrix.asset_base }}"
+          --target "${{ matrix.target }}"
+          --binary "${{ matrix.binary }}"
+          --out-dir dist
+
+      - name: Upload packaged artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.asset_base }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub Release
+    needs: [prepare, build]
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packaged binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Download release notes
+        uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: notes
+
+      - name: Generate combined checksums
+        working-directory: dist
+        run: |
+          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "MotionRust ${TAG}" \
+              --notes-file notes/release-notes.md \
+              --latest
+          fi
+          echo "Release URL: $(gh release view "$TAG" --json url -q .url)"
