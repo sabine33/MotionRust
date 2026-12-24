@@ -53,6 +53,13 @@ or `auto`. To preview locally:
 python3 scripts/release.py --bump auto --dry-run
 ```
 
+## Code signing and notarization
+
+Optional signing steps run automatically when the corresponding secrets are
+configured (macOS Developer ID + notarization, Windows Authenticode, Linux GPG).
+See [`docs/SIGNING.md`](SIGNING.md) for certificates, secret names, costs, and
+how to verify signed releases. Without secrets, release builds remain unsigned.
+
 ## Local test of the scripts
 
 ```bash
