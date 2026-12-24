@@ -1,0 +1,72 @@
+[package]
+name = "motionrust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+authors = ["Sabin Khanal <sabin.khanal.33@gmail.com>"]
+description = "A declarative, pure-Rust 2D motion-graphics and video renderer driven by YAML/JSON"
+license = "MIT"
+repository = "https://github.com/sabine33/MotionRust-Engine"
+homepage = "https://github.com/sabine33/MotionRust-Engine#readme"
+documentation = "https://github.com/sabine33/MotionRust-Engine/blob/main/docs/motionscript-guide.md"
+readme = "README.md"
+keywords = ["motion-graphics", "video", "animation", "renderer", "yaml"]
+categories = ["multimedia::video", "command-line-utilities", "graphics"]
+exclude = ["/.github", "/site", "/docs/assets", "/*.bundle", "/*.tar.gz"]
+
+[[bin]]
+name = "motionrust"
+path = "src/main.rs"
+
+[features]
+# Video (`--mp4`) encoding is part of the default build: a plain
+# `cargo build --release` produces a complete binary with in-process MP4
+# output (AV1 via rav1e, H.264 via rusty_h264). Use `--no-default-features`
+# for a PNG-only build on very slow machines.
+default = ["video"]
+video = ["dep:rav1e", "dep:mp4_muxer", "dep:crossbeam-channel", "dep:rusty_h264-encoder", "dep:rusty_h264-common", "dep:muxide"]
+
+# VideoCodec enum supports av1 and h264 on the CLI. av1 uses rav1e + mp4_muxer.
+# h264 uses rusty_h264-encoder + muxide (Annex-B -> MP4). Both are pure Rust.
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+imageproc = { version = "0.25", default-features = false }
+ab_glyph = "0.2"
+indicatif = "0.17"
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+rapier2d = "0.36.1"
+
+# Optional in-process video encoding (see the `video` feature above).
+rav1e = { version = "0.7", optional = true }
+mp4_muxer = { version = "0.1", optional = true }
+crossbeam-channel = { version = "0.5", optional = true }
+# H.264 support: pure-Rust encoder (rusty_h264-encoder) + H.264-capable
+# MP4 muxer (muxide). Only pulled in under the `video` feature.
+rusty_h264-encoder = { version = "0.7", optional = true }
+rusty_h264-common = { version = "0.7", optional = true }
+muxide = { version = "0.1", optional = true }
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+proptest = { version = "1.0" }
+
+# Build profiles tuned for faster rebuilds in development and lean release
+# binaries.
+[profile.dev]
+debug = 1
+incremental = true
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+debug = false
+incremental = false
+codegen-units = 16

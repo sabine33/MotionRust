@@ -1,0 +1,43 @@
+# Build artifacts
+/target/
+/output/
+**/output/
+/artifacts/
+
+# Local tooling and caches
+/.cargo/
+.motionrust/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment / secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Rendered video — large generated outputs
+*.mp4
+*.mov
+*.webm
+
+# Generated / third-party audio and stills (placeholders are re-included below)
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.m4a
+*.jpg
+*.jpeg
+
+# Large third-party source stills used only for local experiments
+examples/*/preview-source.png
+
+# Benchmark harness artifacts (regenerate with ./benchmark/run.sh)
+/benchmark/out/
+/benchmark/report.json
+
+# Tiny committed sample media required by the bundled examples.
+!examples/full-schema/assets/clip.mp4
+!examples/full-schema/assets/voice.wav
+!examples/talking-head/voiceover.wav
