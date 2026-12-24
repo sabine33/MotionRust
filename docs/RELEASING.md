@@ -22,9 +22,11 @@ Releases are automated. You do not edit versions or `CHANGELOG.md` by hand.
    - A build matrix compiles release binaries for:
      - Linux x86_64 (`motionrust-linux-x86_64.tar.gz`)
      - Linux arm64 (`motionrust-linux-aarch64.tar.gz`)
-     - macOS Intel (`motionrust-macos-x86_64.tar.gz`)
-     - macOS Apple Silicon (`motionrust-macos-aarch64.tar.gz`)
+     - macOS Intel (`motionrust-macos-x86_64.dmg`)
+     - macOS Apple Silicon (`motionrust-macos-aarch64.dmg`)
      - Windows x86_64 (`motionrust-windows-x86_64.zip`)
+   - Linux ships as `.tar.gz`, Windows as `.zip`, and macOS as compressed `.dmg`
+     disk images (built with `hdiutil` and containing `install.sh`).
    - Every archive includes the binary, `README.md`, `LICENSE` and
      `CHANGELOG.md`; SHA-256 files and a combined `SHA256SUMS.txt` are generated.
    - A GitHub Release is created with the generated changelog section as its

@@ -204,7 +204,10 @@ jobs:
       - name: Generate combined checksums
         working-directory: dist
         run: |
-          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
+          : > SHA256SUMS.txt
+          for f in *.tar.gz *.zip *.dmg; do
+            [ -f "$f" ] && sha256sum "$f" >> SHA256SUMS.txt
+          done
           cat SHA256SUMS.txt
 
       - name: Create or update GitHub Release
