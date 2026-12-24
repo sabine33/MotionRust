@@ -363,6 +363,14 @@ M1 adds authoring/QA foundations: project variables + batch render, scripting
 expressions, composition camera, snapshot/keyframes/lint/preview/docs/doctor,
 and the 9-component block library (`catalog` / `add`).
 
+## Release signing
+
+Unsigned downloads trigger Gatekeeper/SmartScreen warnings. The release
+workflow supports automatic code signing and notarization when signing secrets
+are configured — see [`docs/SIGNING.md`](docs/SIGNING.md) for all OSes:
+macOS Developer ID + notarization, Windows Authenticode, and Linux GPG.
+Without those secrets, releases are unsigned and OS warnings may appear.
+
 ## Releasing
 
 Releases are fully automated on every push to `main` that passes CI:

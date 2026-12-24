@@ -137,6 +137,15 @@ jobs:
             asset_base: motionrust-windows-x86_64
             binary: target/release/motionrust.exe
     runs-on: ${{ matrix.os }}
+    env:
+      # Optional signing secrets — steps skip cleanly when these are empty.
+      MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      MACOS_NOTARY_APPLE_ID: ${{ secrets.MACOS_NOTARY_APPLE_ID }}
+      MACOS_NOTARY_TEAM_ID: ${{ secrets.MACOS_NOTARY_TEAM_ID }}
+      MACOS_NOTARY_APP_PASSWORD: ${{ secrets.MACOS_NOTARY_APP_PASSWORD }}
+      WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
     steps:
       - name: Checkout release tag
         uses: actions/checkout@v4
@@ -165,6 +174,51 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
+      - name: Code sign macOS binary (Developer ID)
+        if: runner.os == 'macOS'
+        run: |
+          if [ -z "$MACOS_CERT_P12_BASE64" ]; then
+            echo "MACOS_CERT_P12_BASE64 not configured — skipping macOS codesign"
+            exit 0
+          fi
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | awk '/Developer ID Application/ {print $2; exit}')"
+          if [ -z "$IDENTITY" ]; then
+            echo "No 'Developer ID Application' identity found in imported certificate"
+            exit 1
+          fi
+          codesign --force --options runtime --timestamp --sign "$IDENTITY" target/release/motionrust
+          codesign --verify --strict --verbose=2 --options runtime target/release/motionrust
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Code sign Windows binary (Authenticode)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PFX_BASE64)) {
+            Write-Host "WINDOWS_CERT_PFX_BASE64 not configured — skipping Authenticode signing"
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "motionrust-signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw "signtool.exe not found in Windows Kits" }
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:WINDOWS_CERT_PASSWORD /tr http://timestamp.digicert.com /td SHA256 target\release\motionrust.exe
+          if ($LASTEXITCODE -ne 0) { throw "signtool sign failed with exit code $LASTEXITCODE" }
+          & $signtool.FullName verify /pa target\release\motionrust.exe
+          if ($LASTEXITCODE -ne 0) { throw "signtool verify failed with exit code $LASTEXITCODE" }
+          Remove-Item $pfx -Force
+
       - name: Package archive and SHA-256
         run: >-
           python3 scripts/package_release.py
@@ -173,6 +227,27 @@ jobs:
           --target "${{ matrix.target }}"
           --binary "${{ matrix.binary }}"
           --out-dir dist
+
+      - name: Notarize and staple macOS DMG
+        if: runner.os == 'macOS'
+        run: |
+          if [ -z "$MACOS_CERT_P12_BASE64" ] || [ -z "$MACOS_NOTARY_APPLE_ID" ] || [ -z "$MACOS_NOTARY_TEAM_ID" ] || [ -z "$MACOS_NOTARY_APP_PASSWORD" ]; then
+            echo "macOS notarization secrets not fully configured — skipping notarization"
+            exit 0
+          fi
+          for dmg in dist/*.dmg; do
+            xcrun notarytool submit "$dmg" \
+              --apple-id "$MACOS_NOTARY_APPLE_ID" \
+              --team-id "$MACOS_NOTARY_TEAM_ID" \
+              --password "$MACOS_NOTARY_APP_PASSWORD" \
+              --wait
+            xcrun stapler staple "$dmg"
+            xcrun stapler validate "$dmg"
+          done
+
+      - name: Clean up macOS signing keychain
+        if: always() && runner.os == 'macOS'
+        run: rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/app-signing.keychain-db"
 
       - name: Upload packaged artifact
         uses: actions/upload-artifact@v4
@@ -187,6 +262,10 @@ jobs:
     needs: [prepare, build]
     if: needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    env:
+      GPG_PRIVATE_KEY_BASE64: ${{ secrets.GPG_PRIVATE_KEY_BASE64 }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      GPG_PUBLIC_KEY_BASE64: ${{ secrets.GPG_PUBLIC_KEY_BASE64 }}
     steps:
       - name: Download packaged binaries
         uses: actions/download-artifact@v4
@@ -209,6 +288,25 @@ jobs:
             [ -f "$f" ] && sha256sum "$f" >> SHA256SUMS.txt
           done
           cat SHA256SUMS.txt
+
+      - name: Sign checksums with GPG
+        working-directory: dist
+        run: |
+          if [ -z "$GPG_PRIVATE_KEY_BASE64" ]; then
+            echo "GPG_PRIVATE_KEY_BASE64 not configured — skipping GPG signing"
+            exit 0
+          fi
+          echo "$GPG_PRIVATE_KEY_BASE64" | base64 --decode | gpg --batch --import
+          if [ -n "$GPG_PASSPHRASE" ]; then
+            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
+          else
+            gpg --batch --yes --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
+          fi
+          gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+          if [ -n "$GPG_PUBLIC_KEY_BASE64" ]; then
+            echo "$GPG_PUBLIC_KEY_BASE64" | base64 --decode > motionrust-release-key.asc
+          fi
 
       - name: Create or update GitHub Release
         env:
