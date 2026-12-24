@@ -238,7 +238,10 @@ impl DecoderSession {
         let mut command = Command::new("ffmpeg");
         command.args(["-hide_banner", "-loglevel", "error"]);
         if frame_index > 0 {
-            let frame_time = frame_index as f64 / probe.average_frame_rate;
+            // Seek half a frame before the target timestamp so FFmpeg's
+            // frame-discard logic cannot skip a frame on an exact boundary
+            // (e.g. -ss 0.2 on a 10 fps source).
+            let frame_time = (frame_index as f64 - 0.5).max(0.0) / probe.average_frame_rate;
             command.arg("-ss").arg(format!("{frame_time:.9}"));
         }
         let mut child = command
