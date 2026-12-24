@@ -12,7 +12,7 @@ documentation = "https://github.com/sabine33/MotionRust/blob/main/docs/motionscr
 readme = "README.md"
 keywords = ["motion-graphics", "video", "animation", "renderer", "yaml"]
 categories = ["multimedia::video", "command-line-utilities", "graphics"]
-exclude = ["/.github", "/site", "/docs/assets", "/*.bundle", "/*.tar.gz"]
+exclude = ["/.github", "/docs/assets", "/*.bundle", "/*.tar.gz"]
 
 [[bin]]
 name = "motionrust"

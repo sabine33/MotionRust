@@ -26,7 +26,7 @@ motionrust render my-video/video.yaml --output my-video/out --mp4
 
 Same file → identical pixels on every machine and every run.
 
-Website: **[motionrust.pages.dev](https://motionrust.pages.dev)** · Source: [`site/`](site/)
+Website: **[motionrust.pages.dev](https://motionrust.pages.dev)** · [Website source](https://github.com/sabine33/MotionRust-Landing-Page) · [Agent skill](https://github.com/sabine33/motionrust-skill)
 
 ---
 
@@ -43,7 +43,7 @@ its SHA-256 checksum, and installs `motionrust` to `~/.local/bin` (or
 `/usr/local/bin` if writable). Fallback if the site isn't reachable:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sabine33/MotionRust/main/site/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/sabine33/MotionRust-Landing-Page/main/site/install.sh | sh
 ```
 
 ### Prebuilt archives
@@ -151,7 +151,9 @@ motionrust render demo.yaml --output out --mp4
   default binary, no FFmpeg needed for the video path.
 - **Friendly to humans and AI agents.** Typed IR, strict validation with
   located `E0xx`/`W0xx` diagnostics, `lint`, `snapshot`, `keyframes`, live
-  `preview`, built-in `docs`, and a comprehensive [MotionScript skill](skills/motionrust-video/SKILL.md).
+  `preview`, built-in `docs`, and a comprehensive
+  [MotionScript agent skill](https://github.com/sabine33/motionrust-skill)
+  (`npx skills add sabine33/motionrust-skill`).
 - **Declarative and extensible.** Variables + batch rendering, includes,
   reusable components/blocks, scripting expressions, character rigs,
   lip-sync and 2D physics.
@@ -246,11 +248,11 @@ motionrust migrate    PROJECT.yaml [--output FILE]
 | [`docs/schema.md`](docs/schema.md) | Complete field reference, effect catalogue, diagnostics, characters, physics, media, JSON/includes. |
 | [`docs/migration.md`](docs/migration.md) | v1 → v2 migration. |
 | [`examples/full-schema/video.yaml`](examples/full-schema/video.yaml) | One strict-valid project covering the entire MotionScript schema. |
-| [`skills/motionrust-video/SKILL.md`](skills/motionrust-video/SKILL.md) | Agent skill: workflow, cheatsheet, cookbook, troubleshooting for authoring MotionRust videos. |
+| [`skills/motionrust-video/SKILL.md`](skills/motionrust-video/SKILL.md) | Agent skill: workflow, cheatsheet, cookbook, troubleshooting for authoring MotionRust videos. Also published at [motionrust-skill](https://github.com/sabine33/motionrust-skill) (`npx skills add sabine33/motionrust-skill`). |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Public roadmap and project status. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history (auto-generated on every release). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development setup, checks, commit and release conventions. |
-| [`site/`](site/) | Static website + `install.sh` hosted on Cloudflare Pages (see [`site/README.md`](site/README.md)). |
+| [MotionRust-Landing-Page](https://github.com/sabine33/MotionRust-Landing-Page) | Website source (deployed at [motionrust.pages.dev](https://motionrust.pages.dev)) and one-line `install.sh`. |
 
 ## Object model in one table
 

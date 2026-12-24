@@ -1,9 +1,0 @@
-{
-  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
-  "name": "motionrust",
-  "compatibility_date": "2026-12-24",
-  "assets": {
-    "directory": "./site",
-    "not_found_handling": "404-page"
-  }
-}
