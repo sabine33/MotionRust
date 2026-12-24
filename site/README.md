@@ -15,9 +15,26 @@ directory. No build step or third-party JS is required.
 | `_headers` | Cloudflare Pages security and cache headers. |
 | `404.html` | Custom not-found page. |
 
-## Deploying with Cloudflare Pages (GitHub Actions)
+## Option A — Cloudflare Workers Builds (dashboard, no GitHub secrets needed)
 
-The workflow `.github/workflows/cloudflare-pages.yml` deploys this folder on
+The repository root contains `wrangler.jsonc` configured to serve `site/` as
+static assets (with `404.html` handling and `_headers` support). In the
+Cloudflare dashboard:
+
+1. **Workers & Pages → Create → Connect to Git** → choose `sabine33/MotionRust`.
+2. Project name: `motionrust`
+3. Build command: **leave empty**
+4. Deploy command: `npx wrangler deploy`
+5. Preview command: clear it (or disable **Enable Preview builds**)
+6. Click **Deploy**.
+
+The site will be served at `https://motionrust.<your-subdomain>.workers.dev`,
+or at a custom domain attached under the Worker's **Settings → Domains & Routes**.
+`wrangler deploy` reads the root `wrangler.jsonc` (`assets.directory = "./site"`).
+
+## Option B — Cloudflare Pages (GitHub Actions)
+
+The workflow `.github/workflows/cloudflare-pages.yml` deploys `site/` on
 every push that touches `site/**`, and can be run manually.
 
 1. Create a Cloudflare API token at **Cloudflare dashboard → My Profile → API
