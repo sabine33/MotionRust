@@ -1203,7 +1203,7 @@ Resolution runs up to 8 levels deep. A `motionrust/v1` include is rejected
 | `motionrust keyframes PROJECT ...` | List keyframe times per composition/object/property; `--render` writes frames at each unique time. |
 | `motionrust lint PROJECT ... [--json] [--strict]` | Audit missing assets, static scenes, off-screen/overflowing objects, title-safe text, low contrast, timeline overlaps. |
 | `motionrust preview PROJECT [--port 4173] ...` | Serve a live viewer (scrubber, play/pause, view selector) with on-demand frame rendering. |
-| `motionrust docs [TOPIC]` | Print built-in docs (`schema`, `guide`, `migration`, `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`, `benchmark`). |
+| `motionrust docs [TOPIC]` | Print built-in docs (`schema`, `guide`, `migration`, `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`). |
 | `motionrust doctor [PROJECT] [--json]` | Check version, `video` feature, FFmpeg/FFprobe on PATH and project compilation. |
 | `motionrust catalog [--query Q] [--tag T] [--json]` | List built-in reusable blocks (`blocks/*.yaml`). |
 | `motionrust add BLOCK [--output FILE]` | Write a built-in block file for `includes:`. |
@@ -1250,7 +1250,7 @@ Channels: `audio.energy`, `audio.mouth_open`, `audio.mouth_wide`,
 `audio.mouth_round` (also bare: `energy`, `mouth_open`, …). The source is
 analysed with FFmpeg at render time; a missing file is `E093`.
 
-## 16. Project variables, scripting, camera & tooling (M1)
+## 16. Project variables, scripting, camera & tooling
 
 ### Variables & batch render
 
@@ -1305,7 +1305,7 @@ Component `{{param}}` substitution now also covers animation `expression:`
 strings, tween `from`/`to` values and keyframe values, so blocks can be
 parameterized by timing (`start`, `seconds`, …) via expressions.
 
-### Built-in blocks, docs & benchmark tooling
+### Built-in blocks, docs & QA tooling
 
 * `motionrust catalog [--query Q] [--tag T] [--json]` lists the 9 built-in
   component blocks (`blocks/*.yaml`: `title-card`, `lower-third`, `stat-card`,
@@ -1315,9 +1315,8 @@ parameterized by timing (`start`, `seconds`, …) via expressions.
   (`project.settings.defaults.font: "@font"` + font asset).
 * `motionrust docs [TOPIC]` prints built-in topics: `schema`, `guide`,
   `migration`, `expressions`, `variables`, `camera`, `lint`, `preview`,
-  `blocks`, `benchmark`.
+  `blocks`.
 * `motionrust doctor [PROJECT] [--json]` checks version, `video` feature,
   FFmpeg/FFprobe and project compilation.
 * `motionrust snapshot`/`keyframes`/`lint`/`preview` — see `docs/schema.md`
-  §15.3, `motionrust docs lint|preview`, and the MotionRust capability benchmark
-  in `benchmark/README.md` (`./benchmark/run.sh [--quick|--release]`).
+  §15.3 and `motionrust docs lint|preview`.

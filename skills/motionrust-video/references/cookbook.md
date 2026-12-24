@@ -873,7 +873,7 @@ motionrust render deck.yaml --batch rows.json --mp4 --output "renders/{name}.mp4
 Notes: `${name}` also works inside `expression:` strings (e.g. `* ${budget}/100`);
 `$${name}` escapes to a literal `${name}`; unknown placeholders are `E110`.
 Values are substituted as strings, so quote colors/text in YAML. Row keys win
-over `--var`. See `benchmark/projects/06-deck-slide/`.
+over `--var`. See `motionrust docs variables` for a full walkthrough.
 
 ---
 
@@ -989,7 +989,7 @@ motionrust render video.yaml --output out --mp4
   from the same deterministic renderer.
 * `snapshot`/`preview` hit the same render path as `render`; in debug builds
   blur/grain/chromatic-aberration on large canvases can be 50–100× slower than
-  release — use a release build for the full benchmark corpus (`./benchmark/run.sh`).
+  release — use a release build for full renders and effect-heavy scenes.
 * `lint` is advisory (warnings) except missing assets / missing clip
   compositions; pass `--strict` to fail on warnings in CI.
 * `motionrust docs <topic>` works offline inside the binary; `doctor` checks

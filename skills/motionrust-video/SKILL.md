@@ -51,7 +51,8 @@ placeholder assets lives at `examples/full-schema/video.yaml` in the MotionRust 
 
 For the canonical field reference the repo ships
 `docs/schema.md`; the narrative build guide is
-`docs/motionscript-guide.md`. The MotionRust capability benchmark corpus lives in `benchmark/` (`benchmark/README.md`).
+`docs/motionscript-guide.md`. The repo also ships `blocks/*.yaml` and
+`examples/*`.
 Every project command accepts repeatable `--var name=value` overrides; for
 anything new, prefer `motionrust docs <topic>` (built into the binary).
 
@@ -110,7 +111,7 @@ motionrust lint    PROJECT [--composition ID | --timeline ID] [--json] [--strict
 motionrust preview PROJECT [--composition ID | --timeline ID]
                    [--host 127.0.0.1] [--port 4173] [--var k=v ...]
 motionrust docs    [TOPIC]        # schema guide migration expressions variables
-                                  # camera lint preview blocks benchmark
+                                  # camera lint preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query TEXT] [--tag TAG] [--json]
 motionrust add     BLOCK [--output FILE]
@@ -580,14 +581,6 @@ motionrust docs variables                    # built-in docs topics
 motionrust doctor video.yaml
 ```
 
-Benchmark benchmark (motion-graphics categories, 9 passing + 3 gap prototypes):
-
-```bash
-./benchmark/run.sh --quick     # compile-check every entry
-./benchmark/run.sh --release   # check + snapshots + blank detection (use release: debug
-                            #   builds are 50-100× slower on blur/grain/large frames)
-```
-
 ---
 
 ## 10. Verify before you claim success
@@ -621,12 +614,12 @@ A non-trivial MP4 is more than a few hundred bytes and contains `moov`.
 | `references/cheatsheet.md` | grammar, units, every object/style/animation field, defaults, variables, camera, scripting, blocks, JSON shape, CLI |
 | `references/cookbook.md` | tested recipes: title card, kinetic text, light shafts, particles, sprites, morph, film timeline, physics, character, media, camera, variables/batch, blocks, review loop |
 | `references/troubleshooting.md` | diagnostic codes (`E110`/`E111` included) with fixes, lint findings, variables/batch/camera/block pitfalls, blank frames, JSON/`includes` limitation, performance |
-| `references/advanced.md` | components (animation templating), characters/rigs, physics, audio/video metadata, `audio_react`, includes, variables/batch, camera internals, tooling/benchmark, render performance |
+| `references/advanced.md` | components (animation templating), characters/rigs, physics, audio/video metadata, `audio_react`, includes, variables/batch, camera internals, tooling/QA, render performance |
 | `references/full-schema-example.yaml` | **complete single-file schema sample** (all features; strict-valid; runnable copy in `examples/full-schema/`) |
 
 Repo references (if the engine checkout is available):
 `docs/schema.md` (field reference),
 `docs/motionscript-guide.md` (build guide),
-`benchmark/README.md` (MotionRust capability benchmark & status matrix),
+`docs/ROADMAP.md` (capabilities and the Level 20 roadmap),
 `blocks/*.yaml` (9 built-in block components),
 `examples/*` (working projects).

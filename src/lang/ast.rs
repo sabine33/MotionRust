@@ -431,7 +431,7 @@ pub struct CameraAst {
     /// Roll in degrees around `target`. Default 0.
     #[serde(default)]
     pub rotation: Option<f64>,
-    /// Field of view in degrees (stored for 3D support; unused in 2D).
+    /// Field of view in degrees (reserved for the 3D camera; unused in 2D).
     #[serde(default)]
     pub fov: Option<f64>,
     /// Pan offset in canvas pixels: `[x, y]`. Camera moves right → scene

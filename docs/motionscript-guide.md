@@ -94,7 +94,7 @@ motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
 motionrust keyframes PROJECT [--json] [--render] [--output DIR]
 motionrust lint    PROJECT [--json] [--strict]
 motionrust preview PROJECT [--host 127.0.0.1] [--port 4173]
-motionrust docs    [TOPIC]       # schema guide migration expressions variables camera lint preview blocks benchmark
+motionrust docs    [TOPIC]       # schema guide migration expressions variables camera lint preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query Q] [--tag T] [--json]
 motionrust add     BLOCK [--output FILE]
@@ -113,7 +113,7 @@ motionrust migrate PROJECT.yaml [--output FILE]
 | `keyframes` | lists keyframe times per comp/object/property (absolute first cycle); `--render` snapshots unique times | find the moments that change |
 | `lint` | audits missing assets, static scenes, overflow, title-safe, contrast, clip overlaps; `--json`, `--strict` | static QA before rendering |
 | `preview` | serves a live scrubber/play viewer at `http://127.0.0.1:4173/` (blocks until killed) | interactive check |
-| `docs` | prints built-in docs topics (`variables`, `camera`, `expressions`, `lint`, `preview`, `blocks`, `benchmark`, …) | offline reference |
+| `docs` | prints built-in docs topics (`variables`, `camera`, `expressions`, `lint`, `preview`, `blocks`, …) | offline reference |
 | `doctor` | binary version, `video` feature, FFmpeg/FFprobe on PATH, optional project compile | environment check |
 | `catalog` / `add` | list/write the built-in block components (`blocks/*.yaml`) | reusable title/lower-third/caption/etc. |
 | `--var k=v` | overrides top-level `variables:` (repeatable on every project command) | template variants |
@@ -1089,7 +1089,7 @@ compositions:
       target: [480, 270]        # canvas point kept fixed; default canvas centre (alias: center)
       position: [0, 0]          # pan offset in px: camera right → scene shifts left
       rotation: 0               # roll in degrees around target
-      fov: 45                   # stored for 3D support; unused in 2D
+      fov: 45                   # reserved for the 3D camera; unused in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.15, start: 0s, duration: 4s, easing: ease-in-out}
         - {property: camera.position.x, from: 0, to: 24, start: 0s, duration: 4s, easing: ease-in-out}
@@ -1176,7 +1176,7 @@ compositions:
   1-based index) names the output, and row values win over `--var`. Output may
   be a `{key}` template or a directory; default is `<project>/output/batch/`.
 
-See `benchmark/projects/06-deck-slide/` for a working variables + rows example.
+See `motionrust docs variables` for a working variables + rows walkthrough.
 
 ---
 
@@ -1208,12 +1208,8 @@ See `benchmark/projects/06-deck-slide/` for a working variables + rows example.
   CPU renderer.
 * **`docs [topic]`** prints built-in topics; **`doctor`** checks version, video
   feature, FFmpeg/FFprobe and optional project compilation.
-* **Benchmark benchmark** (`benchmark/`): `./benchmark/run.sh --quick` compile-checks 9
-  passing motion-graphics projects + 3 gap prototypes (3D hero, Lottie,
-  map film); `./benchmark/run.sh --release` also renders snapshots and verifies
-  they are non-blank. Status matrix in `benchmark/README.md`.
 * **Build profile**: debug binaries are 50–100× slower on blur/grain/large
-  frames — use release for `snapshot`/`preview`/`render`/benchmark when effects
+  frames — use release for `snapshot`/`preview`/`render` when effects
   are involved.
 
 ---
@@ -1474,7 +1470,7 @@ layer opacity, position off-canvas. Also render a small ASCII luminance map
 * **Debug vs release matters hugely for effects.** A debug build can be
   50–100× slower than release on `gaussian_blur`, `grain`,
   `chromatic_aberration` and large canvases; always use the release binary for
-  snapshot/preview/benchmark runs of effect-heavy projects.
+  snapshot/preview/render runs of effect-heavy projects.
 
 ---
 
@@ -1673,7 +1669,6 @@ JSON specifics:
 | `character-physics/` | rigs + Rapier physics in one project |
 | `talking-head/` | skinned face, lip sync from real audio |
 | `full-schema/` (+ `docs/full-schema-example.yaml`) | **single-file, strict-valid reference covering the entire schema** (variables, includes, components, characters, physics, all object types, styles, animations, all 17 effects, camera, media metadata, all timeline clip controls) |
-| `benchmark/projects/*` (repo `benchmark/`) | launch film, explainer + camera/scripting, captions, data story, vertical clip, variables/batch deck, grade/effects, kinetic type, blocks showcase, gap prototypes |
 | `blocks/*.yaml` (repo `blocks/`) | built-in component blocks for `catalog`/`add` |
 
 ---

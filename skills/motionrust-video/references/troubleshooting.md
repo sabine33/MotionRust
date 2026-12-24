@@ -310,7 +310,7 @@ export.
 can be 50–100× slower on `gaussian_blur`, `grain`, `chromatic_aberration` and
 large canvases (a single 960×540 debug snapshot with those effects took ~4.5
 minutes vs ~1 second in release). Use a release binary for `snapshot`,
-`preview`, `render` and `benchmark/run.sh` whenever effects/1080p are involved.
+`preview` and `render` whenever effects/1080p are involved.
 To check many moments cheaply use `motionrust snapshot --at ...` (one process,
 compiled once) instead of repeated `frame` invocations.
 
@@ -455,7 +455,4 @@ Notes:
 * **`keyframes` shows 0s and 999s** for old expression-only tracks? Tracks with
   an expression and a synthetic far-future endpoint (>100s) are skipped; real
   keyframes report `delay + keyframe time` for the first cycle.
-* **Benchmark harness** — `./benchmark/run.sh --quick` for compile checks; full
-  snapshots need a release build for speed. `expected: gap` entries (3D hero,
-  Lottie, map film) are supposed to fail `check` until those features land; if
-  one starts passing, move it to `expected: pass` in `benchmark/benchmark.json`.
+

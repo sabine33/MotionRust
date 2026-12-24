@@ -2,8 +2,7 @@
 
 Characters, physics, media, components at scale, JSON/multi-file projects,
 project variables/batch rendering, the composition camera, the QA/preview/block
-tooling (M1) and the MotionRust capability benchmark (M0), plus how rendering is
-actually scheduled.
+tooling, plus how rendering is actually scheduled.
 
 > Full worked example of every section: `references/full-schema-example.yaml`
 > (`examples/full-schema/video.yaml` with assets).
@@ -678,7 +677,7 @@ verify `ffmpeg`/`ffprobe` on PATH *before* the final render.
 
 ---
 
-## 9. Project variables & batch rendering (M1)
+## 9. Project variables & batch rendering
 
 Compilation pipeline with variables:
 
@@ -721,7 +720,7 @@ Batch rendering (`render --batch rows.json`):
 * Base fields: `zoom` (>0, default 1), `target`/`center` (`[x,y]` or `[x,y,z]`,
   default `[width/2, height/2, 0]`), `position` (`[x,y]` pan px, default
   `[0,0,0]`), `rotation` (roll degrees around target, sets `rotation_deg[2]`),
-  `fov` (clamped 1..179, stored for 3D support; unused in 2D).
+  `fov` (clamped 1..179, reserved for the 3D camera; unused in 2D).
 * `animate:` entries compile into ordinary `AnimationTrack`s using
   `PropertyId::Camera*` (`camera.zoom`, `camera.fov`, `camera.position(.x/.y/.z)`,
   `camera.target(.x/.y/.z)`, `camera.rotation(.x/.y/.z)`), evaluated through
@@ -744,7 +743,7 @@ Batch rendering (`render --batch rows.json`):
 
 ---
 
-## 11. Tooling, blocks & benchmark benchmark (M0/M1)
+## 11. Tooling, blocks & QA
 
 * **`lint`** (`src/audit.rs`): besides compile diagnostics, audits missing local
   assets (errors), referenced compositions, static scenes (≥3s with no object
@@ -779,16 +778,7 @@ Batch rendering (`render --batch rows.json`):
   `lower-third`, `stat-card`, `caption-pill`, `progress-bar`, `quote-card`,
   `cta-pill`, `chapter-card`, `glow-orb`.
 * **`docs`** (`src/docs.rs`): embedded topics `schema`, `guide`, `migration`,
-  `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`, `benchmark`.
+  `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`.
 * **`doctor`**: reports version, `video` feature status, `ffmpeg`/`ffprobe` on
   PATH, and (when given a project) whether it compiles; exits 0 (JSON
   `{"ok": bool, "checks": [{status,name,detail}]}`).
-* **Benchmark benchmark** (`benchmark/`): `benchmark.json` manifest of 12 entries
-  (9 `expected: pass` categories + 3 `expected: gap` prototypes: 3D hero,
-  Lottie, map film), projects under `benchmark/projects/`, `harness.py`/`run.sh`
-  driving `check` + `snapshot` + blank detection via PIL/numpy, writing
-  `benchmark/report.json` and `benchmark/out/<id>/`. `tests/benchmark_tests.rs` verifies
-  compile for all pass entries, that gap entries still fail, and renders a fast
-  subset. Use `./benchmark/run.sh --release` for the full matrix (debug builds are
-  very slow on the grade/effects project). When a gap feature lands, move the
-  entry to `expected: pass`.

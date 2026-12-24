@@ -123,7 +123,7 @@ so write them from the project root.
     target: [640, 360]          # canvas point kept fixed (default center; alias: center)
     position: [0, 0]            # pan offset px (camera right → scene shifts left)
     rotation: 0                 # roll degrees around target
-    fov: 45                     # stored for 3D support; unused in 2D
+    fov: 45                     # reserved for the 3D camera; unused in 2D
     animate:                    # same animation entries as objects
       - {property: camera.zoom, from: 1.0, to: 1.35, start: 0s, duration: 4s, easing: ease-in-out}
       - {property: camera.position.x, from: 0, to: 120, start: 0s, duration: 4s}
@@ -743,7 +743,7 @@ fonts as assets exactly as in YAML:
 
 ---
 
-## CLI quick reference (M1 additions)
+## CLI quick reference
 
 ```bash
 # all project commands accept repeatable --var name=value
@@ -759,7 +759,7 @@ motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
 motionrust keyframes PROJECT [--json] [--render] [--output DIR]
 motionrust lint    PROJECT [--json] [--strict]
 motionrust preview PROJECT [--host 127.0.0.1] [--port 4173]
-motionrust docs    [TOPIC]   # schema guide migration expressions variables camera lint preview blocks benchmark
+motionrust docs    [TOPIC]   # schema guide migration expressions variables camera lint preview blocks
 motionrust doctor  [PROJECT] [--json]
 motionrust catalog [--query Q] [--tag T] [--json]
 motionrust add     BLOCK [--output FILE]

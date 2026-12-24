@@ -35,10 +35,3 @@ motionrust lint     examples/full-schema/video.yaml
 `--mp4` is built into the default binary. For audio muxing (`final_with_audio.mp4`)
 make sure `ffmpeg` and `ffprobe` are on your `PATH`.
 
-## More projects
-
-The [`benchmark/`](../benchmark/) directory contains twelve additional benchmark
-projects covering launch films, explainers, captions, data stories, vertical
-social clips, slide decks, grade/effects, kinetic type, block showcases and
-explicit capability-gap prototypes. Each has a README section in
-[`benchmark/README.md`](../benchmark/README.md).

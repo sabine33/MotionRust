@@ -449,7 +449,7 @@ compositions:
       target: [320, 180]          # canvas point kept fixed (alias: center)
       position: [0, 0]            # pan offset px (camera right -> scene left)
       rotation: 0                 # roll degrees around target
-      fov: 45                     # stored for 3D support; unused in 2D
+      fov: 45                     # reserved for the 3D camera; unused in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.06, start: 0s, duration: 3s, easing: ease-in-out}
         - {property: camera.position.x, from: 0, to: 8, start: 0s, duration: 3s, easing: ease-in-out}

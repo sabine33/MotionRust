@@ -33,10 +33,6 @@ __pycache__/
 # Large third-party source stills used only for local experiments
 examples/*/preview-source.png
 
-# Benchmark harness artifacts (regenerate with ./benchmark/run.sh)
-/benchmark/out/
-/benchmark/report.json
-
 # Tiny committed sample media required by the bundled examples.
 !examples/full-schema/assets/clip.mp4
 !examples/full-schema/assets/voice.wav

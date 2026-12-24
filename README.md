@@ -1,9 +1,10 @@
 # MotionRust
 
-**A declarative, pure-Rust 2D motion-graphics renderer.** Describe a video in
-one **MotionScript** YAML or JSON file — MotionRust validates it, evaluates it
-at any timestamp, and renders deterministic PNG frames or a self-contained MP4.
-No GPU, no browser, no imperative draw code, no shader compilation.
+**One file in. Cinema out. 2D today, 3D next.** MotionRust is a declarative,
+pure-Rust motion-graphics engine that turns a single **MotionScript** YAML or
+JSON file into deterministic frames and video. Validate it, scrub it to any
+timestamp, and render self-contained PNG frames or MP4 — no GPU, no browser,
+no imperative draw code, no shader compilation.
 
 [![CI](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml)
 [![Release](https://github.com/sabine33/MotionRust/actions/workflows/release.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/release.yml)
@@ -156,7 +157,7 @@ motionrust render demo.yaml --output out --mp4
   (`npx skills add sabine33/motionrust-skill`).
 - **Declarative and extensible.** Variables + batch rendering, includes,
   reusable components/blocks, scripting expressions, character rigs,
-  lip-sync and 2D physics.
+  lip-sync, 2D physics, and a 2.5D camera built for the coming 3D era.
 
 ---
 
@@ -165,7 +166,7 @@ motionrust render demo.yaml --output out --mp4
 | | |
 | :-- | :-- |
 | ![Graphics showcase](docs/assets/example-launch-film.png) | ![Kinetic typography](docs/assets/example-kinetic-type.png) |
-| **Launch / promo film** — timeline, title, stat and CTA blocks (`benchmark/projects/01-launch-film/`) | **Kinetic typography** — staggered slides, wobbles and scripted helpers (`benchmark/projects/08-kinetic-type/`) |
+| **Launch / promo film** — timeline, title, stat and CTA blocks | **Kinetic typography** — staggered slides, wobbles and scripted helpers |
 | ![Talking head](docs/assets/example-talking-head.png) | ![Character physics](docs/assets/example-character-physics.png) |
 | **Rigged talking head** — skinned face with automatic lip-sync from audio (`examples/talking-head/`) | **Character + physics** — rigs, IK, Rapier rigid bodies, ropes, cloth and particles (`examples/character-physics/`) |
 
@@ -184,33 +185,74 @@ motionrust render examples/talking-head/talking_head.yaml --timeline main --outp
 motionrust check  examples/full-schema/video.yaml
 ```
 
-See [`examples/README.md`](examples/README.md) for details on each project, and
-[`benchmark/README.md`](benchmark/README.md) for the MotionRust capability benchmark.
+See [`examples/README.md`](examples/README.md) for details on each bundled project.
 
 ---
 
-## What works today
+## Capabilities & roadmap
 
-| Capability | Status |
-| :-- | :-- |
-| MotionScript v2 language: units, palettes, defaults, inheritance, components/instances, includes, variables, v1 auto-migration | ✅ |
-| Strict/permissive validation with located diagnostics (`E0xx`/`W0xx`) | ✅ |
-| Vector shapes: rect, rounded-rect, circle, ellipse, line, polygon, star, path (SVG data), SVG documents | ✅ |
-| Solid, linear/radial gradient, checker/stripe paints; multi-pass strokes, dashes, trim-path, clip paths, morph paths | ✅ |
-| Typography: real font metrics, wrapping, tracking, rich spans, timed reveals, text-on-path, font registry + fallbacks | ✅ |
-| Images: PNG/JPEG/WebP/GIF (animated), sequences (`%0Nd`), sprite sheets + sprite state machines | ✅ |
-| Property animation: tweens, keyframes, easings (incl. cubic-bezier/steps/spring), repeats, yoyo, expressions, presets | ✅ |
-| Scripting expressions: `let`, blocks, `if/else`, user functions, deterministic `hash`/`noise`/`fbm`, math builtins | ✅ |
-| Timeline engine: tracks, clips, trims, speed, reverse, loop modes, freeze frames, time remapping, markers, events, nesting | ✅ |
-| Compositing: 14 blend modes, composition/object effect stacks (blur, glow, shadows, rim light, grade, grain, distortions) | ✅ |
-| Composition camera (zoom/pan/rotation) with animatable tracks | ✅ |
-| Characters: bones, forward kinematics, two-bone IK, weighted meshes + texture, expression/viseme channels, sprite rigs, state machines | ✅ |
-| Physics: Rapier 2D rigid bodies, joints, springs, particles, flocking, ropes, cloth, noise fields, Catmull-Rom paths | ✅ |
-| Media clips on timelines (FFmpeg/ffprobe backend), ducking, mix to WAV, AAC mux | ✅ |
-| In-process pure-Rust AV1/H.264-in-MP4 encoder (default build, no FFmpeg for the video path) | ✅ |
-| QA tooling: `lint`, `snapshot`, `keyframes`, live `preview`, `docs`, `doctor`, batch render, `--var` overrides | ✅ |
-| Block library (`catalog` / `add`) with 9 reusable components | ✅ |
-| GPU backend, 3D, plugin runtime, chart language | ❌ not planned in this repo |
+### ✅ Shipped today
+
+- [x] **MotionScript v2 language** — YAML/JSON, units, palettes, defaults,
+  inheritance, variables, includes, components/instances, v1 auto-migration,
+  strict/permissive validation with located `E0xx`/`W0xx` diagnostics.
+- [x] **Vector graphics** — rect, rounded-rect, circle, ellipse, line, polygon,
+  star, SVG paths and documents; solid, linear/radial gradient, checker and
+  stripe paints; multi-pass strokes, dashes, trim-path, clip paths, morph paths.
+- [x] **Typography** — real font metrics, wrapping, tracking, rich spans, timed
+  reveals, text-on-path, font registry and fallbacks.
+- [x] **Images & sprites** — PNG/JPEG/WebP/GIF (animated), image sequences
+  (`%0Nd`), sprite sheets and sprite state machines.
+- [x] **Animation engine** — tweens, keyframes, cubic-bezier/steps/spring
+  easings, repeats, yoyo, presets, and scripting expressions (`let`, blocks,
+  `if/else`, functions, deterministic `hash`/`noise`/`fbm`, math builtins).
+- [x] **Timeline engine** — tracks, clips, trims, speed, reverse, loop modes,
+  freeze frames, time remapping, markers, events, nested compositions.
+- [x] **Compositing** — 14 blend modes and 17 effect types (blur, glow,
+  shadows, rim light, color grade, grain, chromatic aberration, distortions…).
+- [x] **2D / 2.5D camera** — zoom, pan, roll and animatable tracks; 3D camera
+  fields are reserved for native 3D rendering.
+- [x] **Characters** — bones, FK, two-bone IK, weighted meshes + textures,
+  expression/viseme channels, sprite rigs, state machines and audio lip-sync.
+- [x] **Physics** — Rapier 2D rigid bodies, joints, springs, particles,
+  flocking, ropes, cloth, noise fields and Catmull-Rom paths.
+- [x] **Media & encoding** — FFmpeg/ffprobe media clips, ducking, WAV mix, AAC
+  muxing, plus an in-process pure-Rust AV1/H.264 MP4 encoder.
+- [x] **Authoring & QA tooling** — `lint`, `snapshot`, `keyframes`, live
+  `preview`, `docs`, `doctor`, `--var` overrides, batch rendering, and a
+  `catalog` / `add` library of 9 reusable blocks.
+- [x] **Ship anywhere** — deterministic CPU software rasterizer with 2×2 SSAA;
+  no GPU, browser, or FFmpeg required for the core video path.
+
+### 🎯 Future goals — the climb to Level 20
+
+- [ ] **Level 11 · 3D rendering core** — perspective camera, depth buffer, 3D
+  meshes, transforms, z-sorting and depth of field.
+- [ ] **Level 12 · Materials & lighting** — PBR materials, point/directional/
+  spot lights, shadows, environment maps and normal maps.
+- [ ] **Level 13 · 3D pipeline & interop** — glTF/GLB import, extruded text,
+  billboard layers, and 2D↔3D compositing in a single composition.
+- [ ] **Level 14 · 3D physics** — rigid bodies, joints, cloth and collisions in
+  three dimensions on the same deterministic physics core.
+- [ ] **Level 15 · Motion ecosystem** — Lottie/dotLottie import, map and
+  geodata overlays, and a declarative chart / data-viz language.
+- [ ] **Level 16 · Speed engineering** — SIMD rasterizer, multithreaded effect
+  chains, static-layer render cache, optional GPU backend behind a feature flag.
+- [ ] **Level 17 · Extensibility** — safe plugin runtime for custom object
+  types, effects and importers.
+- [ ] **Level 18 · Developer experience** — source spans in diagnostics,
+  `motionrust explain <code>`, searchable docs, crates.io, Docker and package
+  managers.
+- [ ] **Level 19 · Interactive studio** — instant scrubbing, live reload,
+  visual inspector, asset browser, and a browser-based editor.
+- [ ] **Level 20 · The one-file studio** — unified 2D + 3D cinematic engine
+  with characters, physics, audio, real-time preview and deterministic offline
+  rendering, all from portable MotionScript. No GPU lock-in, no browser tax,
+  human- and agent-native.
+
+**Definition of done for every level:** schema + strict validation + docs
+(`docs/` and `motionrust docs`) + a runnable example + automated tests/snapshot
+checks + release notes. 🧪
 
 ## CLI
 
@@ -368,21 +410,8 @@ compositions and stills all share one rendering path.
   include's folder; write them from the project root.
 - Unrecognised **easing names** degrade silently to `linear`; unrecognised
   **properties** are errors.
-
-## MotionRust capability (M0/M1)
-
-MotionRust's first goal is feature benchmark with Motion-graphics: anything buildable
-with Motion-graphics should be expressible as a MotionScript project. The benchmark
-benchmark lives in [`benchmark/`](benchmark/README.md); run it with:
-
-```bash
-./benchmark/run.sh            # checks + snapshots + blank detection for every entry
-./benchmark/run.sh --quick    # compile checks only
-```
-
-M1 adds authoring/QA foundations: project variables + batch render, scripting
-expressions, composition camera, snapshot/keyframes/lint/preview/docs/doctor,
-and the 9-component block library (`catalog` / `add`).
+- Native 3D rendering is not available yet — it is the Level 11 milestone on
+  the roadmap above; today's renderer is 2D/2.5D.
 
 ## Release signing
 

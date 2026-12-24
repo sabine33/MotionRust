@@ -10,7 +10,7 @@ Requirements:
 - Rust **1.90 or newer** (stable toolchain recommended)
 - `nasm` on Linux x86_64 (needed by `rav1e`'s AV1 assembly build)
 - `ffmpeg` and `ffprobe` on `PATH` only if you work with media/audio features
-- Python 3 (only for the benchmark harness and release tooling)
+- Python 3 (for release tooling)
 
 ```bash
 git clone https://github.com/sabine33/MotionRust.git
@@ -36,9 +36,6 @@ cargo run --release -- check examples/graphics-typography/video.yaml
 cargo run --release -- check examples/character-physics/video.yaml
 cargo run --release -- check examples/talking-head/talking_head.yaml
 cargo run --release -- check examples/full-schema/video.yaml
-
-# Optional: MotionRust capability corpus (compile checks only)
-./benchmark/run.sh --quick
 ```
 
 Keep changes focused, add or update tests where it makes sense, and update the

@@ -64,9 +64,9 @@ by `scripts/release.py` during the release workflow.
 - CLI commands: `check`, `frame`, `render`, `snapshot`, `keyframes`, `lint`,
   `preview`, `docs`, `doctor`, `catalog`, `add`, `info`, `assets`, `migrate`,
   including batch rendering and project variables.
-- Built-in block library (`blocks/`), a MotionRust capability benchmark (`benchmark/`)
-  and runnable examples for graphics/typography, character physics, talking head
-  and a full-schema reference project.
+- Built-in block library (`blocks/`) and runnable examples for
+  graphics/typography, character physics, talking head and a full-schema
+  reference project.
 - Public-release tooling: CI, automated semantic versioning/changelog generation,
   and cross-platform binary release workflow for Linux, macOS and Windows.
 

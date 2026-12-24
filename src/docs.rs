@@ -215,24 +215,6 @@ project's default font: declare a font asset and set
 `project.settings.defaults.font: "@font"`. See `motionrust catalog --json` for
 each block's YAML, parameters and description."##;
 
-const BENCHMARK_DOC: &str = r##"# MotionRust capability
-
-`benchmark/` holds a benchmark corpus of representative video categories tracked
-against Motion-graphics capabilities (launch film, explainer, captions, data story,
-kinetic type, vertical social, slide deck, grade/effects, variables/batch,
-block library, and known-gap prototypes such as 3D hero / Lottie).
-
-Run the harness:
-
-```bash
-./benchmark/run.sh            # checks + snapshots every benchmark project
-./benchmark/run.sh --quick    # compile-check only
-```
-
-The manifest is `benchmark/benchmark.json`; report goes to `benchmark/report.json` and
-snapshots to `benchmark/out/<id>/`. Entries marked `expected: gap` document
-capabilities MotionRust does not have yet (tracked in `benchmark/README.md`)."##;
-
 pub struct Topic {
     pub name: &'static str,
     pub summary: &'static str,
@@ -284,11 +266,6 @@ pub const TOPICS: &[Topic] = &[
         name: "blocks",
         summary: "Built-in block library",
         body: BLOCKS_DOC,
-    },
-    Topic {
-        name: "benchmark",
-        summary: "MotionRust capability benchmark",
-        body: BENCHMARK_DOC,
     },
 ];
 
