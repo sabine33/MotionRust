@@ -10,6 +10,31 @@ timeline that mixes its score. There is no footage and no bitmap artwork — onl
 `path`, `circle`, `ellipse`, `rect`, `text`, gradients, blend modes, effects
 and expressions.
 
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-lumen"><img src="../../docs/assets/showcase-lumen.jpg" alt="Lumen — gradient silk ribbons, a glowing eclipse orb and serif typography" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-lumen"><strong>▶ Lumen</strong></a> — gradient light, blend modes &amp; serif type
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-orbital"><img src="../../docs/assets/showcase-orbital.jpg" alt="Orbital — a procedural space flyby with a ringed gas giant, moon and comet" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-orbital"><strong>▶ Orbital</strong></a> — a procedural space flyby
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-afterglow"><img src="../../docs/assets/showcase-afterglow.jpg" alt="Afterglow — a synthwave sunset drive with a striped sun, palms, perspective grid and glowing sports car" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-afterglow"><strong>▶ Afterglow</strong></a> — outrun sun, scrolling grid &amp; vector car
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-wander"><img src="../../docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-wander"><strong>▶ Wander</strong></a> — a paper-cut parallax postcard
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four films at motionrust.pages.dev</a></strong> — click any poster to open its player.</p>
+
 | # | Film | Folder | What it shows |
 | :-: | :-- | :-- | :-- |
 | 01 | **Lumen** — a study in light & motion | [`lumen/`](lumen/) | Gradient "silk" bands, screen-blended atmosphere, a glossy eclipse orb with orbital rings, serif character reveals, camera push, chromatic aberration + grain, an eased bezier satellite |

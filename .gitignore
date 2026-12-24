@@ -41,3 +41,6 @@ examples/*/preview-source.png
 # Showcase films — original synthesized scores are committed so every example
 # runs as-is from a fresh clone.
 !examples/showcase/*/assets/*.wav
+
+# Showcase posters used by README, docs, skills and the website.
+!docs/assets/showcase-*.jpg

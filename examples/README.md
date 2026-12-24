@@ -1,8 +1,37 @@
 # MotionRust Examples
 
-Four self-contained, runnable MotionScript projects. Every asset they need
-(fonts, audio, placeholder media) is committed — a fresh clone can validate
-and render any of them.
+## Showcase films
+
+Four original 8-second films, each rendered from a single MotionScript file with an original synthesized score. Click a poster to watch it on [motionrust.pages.dev](https://motionrust.pages.dev/#examples); generators, YAML, fonts and scores live in [`showcase/`](showcase/).
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-lumen"><img src="../docs/assets/showcase-lumen.jpg" alt="Lumen — gradient silk ribbons, a glowing eclipse orb and serif typography" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-lumen"><strong>▶ Lumen</strong></a> — gradient light, blend modes &amp; serif type
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-orbital"><img src="../docs/assets/showcase-orbital.jpg" alt="Orbital — a procedural space flyby with a ringed gas giant, moon and comet" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-orbital"><strong>▶ Orbital</strong></a> — a procedural space flyby
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-afterglow"><img src="../docs/assets/showcase-afterglow.jpg" alt="Afterglow — a synthwave sunset drive with a striped sun, palms, perspective grid and glowing sports car" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-afterglow"><strong>▶ Afterglow</strong></a> — outrun sun, scrolling grid &amp; vector car
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-wander"><img src="../docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-wander"><strong>▶ Wander</strong></a> — a paper-cut parallax postcard
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four films at motionrust.pages.dev</a></strong></p>
+
+## Bundled feature examples
+
+Four additional self-contained, runnable MotionScript projects cover individual subsystems. Every asset they need (fonts, audio, placeholder media) is committed — a fresh clone can validate and render any of them.
 
 | Example | What it demonstrates | Start command |
 | :-- | :-- | :-- |
@@ -14,6 +43,10 @@ and render any of them.
 ## Render previews and videos
 
 ```bash
+# Showcase films (picture + original score; FFmpeg muxes audio)
+motionrust check  examples/showcase/lumen/video.yaml
+motionrust render examples/showcase/lumen/video.yaml --timeline film --output out/lumen --mp4 --codec h264
+
 # Graphics & typography (uses the "showcase" composition)
 motionrust frame  examples/graphics-typography/video.yaml --composition showcase --time 2.5s --output graphics.png
 motionrust render examples/graphics-typography/video.yaml --composition showcase --output out/graphics --mp4

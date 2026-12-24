@@ -13,7 +13,30 @@ no imperative draw code, no shader compilation.
 [![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](rust-toolchain.toml)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-informational.svg)](CHANGELOG.md)
 
-![MotionRust graphics and typography showcase](docs/assets/hero-graphics.png)
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-lumen"><img src="docs/assets/showcase-lumen.jpg" alt="Lumen — gradient silk ribbons, a glowing eclipse orb and serif typography" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-lumen"><strong>▶ Lumen</strong></a> — gradient light, blend modes &amp; serif type
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-orbital"><img src="docs/assets/showcase-orbital.jpg" alt="Orbital — a procedural space flyby with a ringed gas giant, moon and comet" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-orbital"><strong>▶ Orbital</strong></a> — a procedural space flyby
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-afterglow"><img src="docs/assets/showcase-afterglow.jpg" alt="Afterglow — a synthwave sunset drive with a striped sun, palms, perspective grid and glowing sports car" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-afterglow"><strong>▶ Afterglow</strong></a> — outrun sun, scrolling grid &amp; vector car
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-wander"><img src="docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-wander"><strong>▶ Wander</strong></a> — a paper-cut parallax postcard
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four 8-second films at motionrust.pages.dev</a></strong><br><sub>Every frame rendered from one YAML file — no GPU, no browser, no footage.</sub></p>
 
 ```bash
 motionrust render my-video/video.yaml --output my-video/out --mp4
@@ -163,29 +186,35 @@ motionrust render demo.yaml --output out --mp4
 
 ## Examples
 
-| | |
-| :-- | :-- |
-| ![Graphics showcase](docs/assets/example-launch-film.png) | ![Kinetic typography](docs/assets/example-kinetic-type.png) |
-| **Launch / promo film** — timeline, title, stat and CTA blocks | **Kinetic typography** — staggered slides, wobbles and scripted helpers |
-| ![Talking head](docs/assets/example-talking-head.png) | ![Character physics](docs/assets/example-character-physics.png) |
-| **Rigged talking head** — skinned face with automatic lip-sync from audio (`examples/talking-head/`) | **Character + physics** — rigs, IK, Rapier rigid bodies, ropes, cloth and particles (`examples/character-physics/`) |
+**Showcase films** — four original 8-second shorts, each a single MotionScript file. Click a poster above to watch them on [motionrust.pages.dev](https://motionrust.pages.dev/#examples), then read or remix the YAML in [`examples/showcase/`](examples/showcase/):
 
-Every example is self-contained and runnable from a fresh clone:
+| Film | What it shows | Source |
+| :-- | :-- | :-- |
+| **Lumen** — editorial light study | Gradient silk ribbons, screen blends, glossy eclipse orb, orbital rings, serif reveal, camera push, grain + chromatic aberration | [`examples/showcase/lumen/`](examples/showcase/lumen/) |
+| **Orbital** — procedural flyby | Twinkling starfield, banded ringed gas giant, moon, comet, HUD callouts, trig-driven orbits | [`examples/showcase/orbital/`](examples/showcase/orbital/) |
+| **Afterglow** — synthwave drive | Striped outrun sun, layered mountains, palms, scrolling perspective grid, vector sports car with glowing lamps | [`examples/showcase/afterglow/`](examples/showcase/afterglow/) |
+| **Wander** — paper-cut postcard | Four-layer parallax valley, snow caps, river, pines, hiker, balloon, Bézier paper plane with dotted trail | [`examples/showcase/wander/`](examples/showcase/wander/) |
+
+The four **bundled feature examples** cover individual subsystems and are all runnable from a fresh clone:
+
+- [`examples/graphics-typography/`](examples/graphics-typography/) — shapes, gradients, patterns, SVG, trim/morph paths, rich text, text-on-path.
+- [`examples/character-physics/`](examples/character-physics/) — rigs, IK, sprite atlas, Rapier rigid bodies, particles, flocking, rope and cloth.
+- [`examples/talking-head/`](examples/talking-head/) — skinned face with automatic lip-sync from `voiceover.wav`.
+- [`examples/full-schema/`](examples/full-schema/) — one strict-valid project touching the entire MotionScript language.
 
 ```bash
-motionrust check  examples/graphics-typography/video.yaml
+# Render a showcase film with its original score (FFmpeg muxes the audio)
+motionrust check  examples/showcase/lumen/video.yaml
+motionrust render examples/showcase/lumen/video.yaml --timeline film --output out/lumen --mp4 --codec h264
+
+# Bundled feature examples
 motionrust render examples/graphics-typography/video.yaml --composition showcase --output out/graphics --mp4
-
-motionrust check  examples/character-physics/video.yaml
 motionrust render examples/character-physics/video.yaml --output out/character-physics --mp4
-
-motionrust check  examples/talking-head/talking_head.yaml
 motionrust render examples/talking-head/talking_head.yaml --timeline main --output out/talking-head --mp4
-
 motionrust check  examples/full-schema/video.yaml
 ```
 
-See [`examples/README.md`](examples/README.md) for details on each bundled project.
+See [`examples/README.md`](examples/README.md) and [`examples/showcase/README.md`](examples/showcase/README.md) for details on every project.
 
 ---
 

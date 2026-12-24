@@ -32,6 +32,29 @@ video.yaml|json → includes merge → ${var} substitution → validate schema m
 
 Everything is deterministic: identical input → identical frames.
 
+## Showcase
+
+Four 8-second films, each built from a single MotionScript file — click a poster to watch on [motionrust.pages.dev](https://motionrust.pages.dev/#examples). Sources live in [`examples/showcase/`](https://github.com/sabine33/MotionRust/tree/main/examples/showcase) (`lumen`, `orbital`, `afterglow`, `wander`) with generators, fonts and original scores.
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-lumen"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-lumen.jpg" alt="Lumen — gradient silk ribbons, a glowing eclipse orb and serif typography" width="100%"></a>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-orbital"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-orbital.jpg" alt="Orbital — a procedural space flyby with a ringed gas giant, moon and comet" width="100%"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-afterglow"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-afterglow.jpg" alt="Afterglow — a synthwave sunset drive with a striped sun, palms, perspective grid and glowing sports car" width="100%"></a>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-wander"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a>
+    </td>
+  </tr>
+</table>
+
 **You almost never need the Rust source.** This skill plus its references
 contain the whole language. Read in this order:
 
