@@ -1,0 +1,1325 @@
+# ============================================================================
+# MotionScript FULL-SCHEMA SAMPLE — schema `motionrust/v2`
+# ============================================================================
+# This single file intentionally demonstrates EVERY part of the MotionScript
+# schema (project settings, variables, assets, fonts, includes, components,
+# characters, physics, all object types, styles, animations, effects, camera,
+# audio_react, timelines, media metadata). Read it as the canonical cheat-sheet
+# for writing a MotionScript project.
+#
+# Verify it with:
+#   motionrust check    examples/full-schema/video.yaml
+#   motionrust snapshot examples/full-schema/video.yaml --at 1.2s --output /tmp/snaps
+#   motionrust info     examples/full-schema/video.yaml
+#   motionrust lint     examples/full-schema/video.yaml   # 0 errors; advisory layout
+#                                                         # warnings are expected because
+#                                                         # galleries are packed densely
+# An identical single-file copy lives at docs/full-schema-example.yaml and in
+# the motionrust-video skill (references/full-schema-example.yaml).
+#
+# Notes for authors / LLMs:
+#   * Every key used below is valid under `validation: strict`; unknown keys
+#     are compile errors (E002).
+#   * `${name}` placeholders are project variables (top-level `variables:`),
+#     overridable with `--var name=value` or `render --batch rows.json`.
+#   * `$${name}` escapes a literal `${name}`. Unknown placeholders -> E110.
+#   * Component `{{param}}` placeholders substitute text/colors/paths AND
+#     animation expressions / tween from-to / keyframe values.
+#   * Placeholder media lives in ./assets and ./scenes next to this file.
+# ============================================================================
+
+schema: motionrust/v2
+validation: strict
+default_composition: showcase
+default_timeline: master
+
+# ---------------------------------------------------------------------------
+# PROJECT VARIABLES (${name}) — mapping form; list form also accepted:
+#   variables: [{id: accent, type: color, default: "#38bdf8"}]
+# ---------------------------------------------------------------------------
+variables:
+  accent: "#38bdf8"
+  headline: "Full Schema Showcase"
+  budget: 80
+
+# ---------------------------------------------------------------------------
+# PROJECT ROOT
+# ---------------------------------------------------------------------------
+project:
+  name: "MotionScript Full Schema Sample"
+  version: "1.0.0"
+  description: "Runnable reference covering the entire MotionScript schema"
+  author: "MotionRust"
+  tags: [reference, schema, showcase]
+  metadata:
+    aspect: "16:9"
+    purpose: "llm-reference"
+  settings:
+    width: 640
+    height: 360
+    fps: 30
+    timebase: "30"
+    duration: 6s
+    background: "#0b1020"
+    color:
+      color_space: srgb        # srgb | linear_srgb | display_p3
+      bit_depth: 8             # 8 | 10 | 16 (metadata)
+      alpha_mode: straight     # straight | premultiplied
+      palette:
+        ink: "#f8fafc"
+        accent: "#38bdf8"
+        violet: "#a78bfa"
+        pink: "#f472b6"
+        amber: "#f59e0b"
+        panel: "rgba(15, 23, 42, 0.82)"
+        muted: "#94a3b8"
+        bg0: "#060912"
+        bg1: "#111c33"
+    defaults:                  # inherited by every object (most general level)
+      font: "@ui_font"
+      font_family: "DejaVu Sans"
+      font_weight: 700
+      font_size: 22
+      color: "$ink"
+      fill: "#38bdf8"
+      opacity: 1.0
+      anchor: top-left
+      pivot: center
+
+# ---------------------------------------------------------------------------
+# INCLUDES — other MotionScript documents merged at compile time.
+# Only assets, fonts, components, compositions and timelines merge; asset src
+# paths in included files resolve against the MAIN project directory.
+# ---------------------------------------------------------------------------
+includes:
+  - path: "scenes/shared.yaml"
+    label: "shared components"
+  - path: "../../blocks/lower-third.yaml"
+    label: "built-in block library component"
+
+# ---------------------------------------------------------------------------
+# ASSETS — map form (list form {id,type,src,...} also accepted; a bare string
+# path is shorthand). `type`: image | font | video | audio | data |
+# image_sequence | auto. `metadata` values are strings.
+# ---------------------------------------------------------------------------
+assets:
+  ui_font:
+    type: font
+    src: "assets/DejaVuSans-Bold.ttf"
+    preload: true
+    metadata: {family: "DejaVu Sans"}
+  plate:
+    type: image
+    src: "assets/plate.png"
+    preload: true
+    metadata: {fit: contain}
+  alias_plate: "assets/plate.png"   # shorthand path asset (kind auto-detected)
+  badge_svg:
+    type: image                      # SVG documents are loaded as image assets
+    src: "assets/badge.svg"
+  sheet:
+    type: image
+    src: "assets/sheet.png"          # 4x2 grid of 64x64 frames
+  lips_tex:
+    type: image
+    src: "assets/lips.png"
+  frames:
+    type: image_sequence
+    src: "assets/seq/frame_%04d.png" # zero-padded numbered frames
+    sequence:
+      start: 1                       # first frame number
+      count: 4                       # number of frames
+      fps: 8                         # playback fps
+  clip:
+    type: video
+    src: "assets/clip.mp4"
+    metadata:
+      fit: contain
+      x: "0"
+      y: "0"
+      width: "100%"
+      height: "100%"
+      rotation_degrees: "0"
+      opacity: "1"
+      video_fade_in: "0.2"
+      video_fade_out: "0.2"
+      brightness: "0"
+      contrast: "0"
+      saturation: "1"
+      hue_degrees: "0"
+      audio: "false"
+  voice:
+    type: audio
+    src: "assets/voice.wav"
+    preload: true
+    metadata:
+      role: voiceover
+      volume: "0.9"
+      gain_db: "0"
+      pan: "0"
+      fade_in: "0.1"
+      fade_out: "0.2"
+      volume_keyframes: '[{"time":0,"value":0},{"time":0.2,"value":1},{"time":1.8,"value":0}]'
+      pitch_semitones: "0"
+      lowpass_hz: "18000"
+      highpass_hz: "30"
+      eq_low_gain_db: "0"
+      eq_mid_gain_db: "0"
+      eq_high_gain_db: "0"
+      compressor: "true"
+      limiter: "true"
+      reverb: "false"
+      echo_delay_ms: "0"
+      echo_decay: "0"
+      noise_reduction: "false"
+      normalize: "false"
+  note_data:
+    type: data
+    src: "assets/data.json"
+
+# ---------------------------------------------------------------------------
+# FONT REGISTRY — faces by (family, weight, style); resolves style.font_family
+# + style.font_weight. `asset:` references an asset id; `src:` is a path.
+# ---------------------------------------------------------------------------
+fonts:
+  - family: "DejaVu Sans"
+    weight: 700
+    style: normal
+    asset: ui_font
+  - family: "DejaVu Sans"
+    weight: 400
+    style: normal
+    src: "assets/DejaVuSans-Bold.ttf"
+
+# ---------------------------------------------------------------------------
+# PROJECT-LEVEL REUSABLE COMPONENTS — instantiate with `type: instance`,
+# `component: <name>`, `props: {...}`. Child ids become `<instance>::<child>`.
+# Params: typed {type, default, required} or a bare default value.
+# ---------------------------------------------------------------------------
+components:
+  stat_chip:
+    name: "Stat chip"
+    params:
+      label: {type: string, required: true}
+      value: {type: string, default: "0"}
+      tint: {default: "$accent"}
+    defaults: {font_size: 18}
+    objects:
+      - id: bg
+        type: rounded-rect
+        size: [190px, 78px]
+        corner_radius: 12
+        style:
+          fill: "$panel"
+          strokes:
+            - {color: "{{tint}}", width: 2, join: round}
+      - id: value
+        type: text
+        text: "{{value}}"
+        position: [14px, 6px]
+        size: [160px, 36px]
+        style: {font_size: 28, color: "{{tint}}"}
+      - id: label
+        type: text
+        text: "{{label}}"
+        position: [14px, 48px]
+        size: [160px, 22px]
+        style: {color: "$muted", font_size: 16}
+
+# ---------------------------------------------------------------------------
+# CHARACTER RIGS & INSTANCES
+# rig: bones, IK, clips, states, meshes (textured + deform), sprite atlas,
+#      expressions, visemes, debug_bones
+# instance: position, scale, state, clip, sprite_animation, expression, viseme,
+#      lip_sync, start_time, trigger, blend_from/blend_to/blend, controller,
+#      input, jump_at, ik_targets, follow, look_at
+# ---------------------------------------------------------------------------
+characters:
+  rigs:
+    - id: hero
+      debug_bones: false
+      bones:
+        - {id: root, length: 0, position: {x: 0, y: 0}, rotation: 0, scale: 1.0, layer: 0}
+        - {id: torso, parent: root, length: 26, position: {x: 0, y: 0}, rotation: 0, layer: 2}
+        - {id: head, parent: torso, length: 16, position: {x: 0, y: -26}, rotation: 0, layer: 3}
+        - {id: arm, parent: torso, length: 22, position: {x: 4, y: -20}, rotation: 24, layer: 4}
+        - {id: hand, parent: arm, length: 10, position: {x: 22, y: 0}, rotation: 0, layer: 4}
+        - {id: fingertip, parent: hand, length: 5, position: {x: 10, y: 0}, rotation: 0, layer: 4}
+      ik:
+        - id: reach
+          root: arm
+          mid: hand
+          end: fingertip
+          target: {x: 40, y: -30}
+          enabled: true
+      clips:
+        - id: idle
+          duration: 1.0
+          looped: true
+          expression: happy
+          tracks:
+            - bone: arm
+              keyframes:
+                - {time: 0, rotation: 24, position: {x: 4, y: -20}}
+                - {time: 0.5, rotation: 32}
+                - {time: 1, rotation: 24}
+        - id: wave
+          duration: 1.0
+          looped: true
+          tracks:
+            - bone: arm
+              keyframes:
+                - {time: 0, rotation: -40}
+                - {time: 0.5, rotation: -90}
+                - {time: 1, rotation: -40}
+      states:
+        - id: idle
+          clip: idle
+          transitions:
+            - {to: wave, at: 1.0, duration: 0.2}
+        - id: wave
+          clip: wave
+          transitions:
+            - {to: idle, trigger: settle, duration: 0.15}
+      meshes:
+        - id: mouth
+          texture: "assets/lips.png"
+          layer: 10
+          color: [205, 104, 113, 255]
+          vertices:
+            - {position: {x: -10, y: 4}, weights: [{bone: head, weight: 1}], uv: [8, 20]}
+            - {position: {x: 10, y: 4}, weights: [{bone: head, weight: 1}], uv: [56, 20]}
+            - {position: {x: 10, y: 22}, weights: [{bone: head, weight: 1}], uv: [56, 44]}
+            - {position: {x: -10, y: 22}, weights: [{bone: head, weight: 1}], uv: [8, 44]}
+          triangles: [[0, 1, 2], [0, 2, 3]]
+          deform:
+            - channel: mouth_open
+              offsets: [[2, 0, 6], [3, 0, 6]]
+      sprite:
+        src: "assets/sheet.png"
+        frame_width: 64
+        frame_height: 64
+        columns: 4
+        animations:
+          idle: {frames: [0, 1], fps: 4, looped: true}
+          walk: {frames: [4, 5, 6, 7], fps: 8, looped: true}
+      expressions:
+        happy: {mouth_open: 0.2, smile: 0.6}
+      visemes:
+        A: {mouth_open: 0.8}
+        O: {mouth_open: 0.5}
+  characters:
+    - id: presenter
+      rig: hero
+      position: {x: 560, y: 270}
+      scale: 0.9
+      state: idle
+      expression: happy
+      viseme: A
+      lip_sync:
+        src: "assets/voice.wav"   # project-relative audio analysed at render time
+        fps: 30
+        duration_seconds: 0       # 0 = full file
+        offset_seconds: 0
+        gain: 1.0
+      ik_targets:
+        reach: {x: 590, y: 250}
+      follow: {target: {x: 570, y: 270}, stiffness: 2.0}
+      look_at: {target: {x: 500, y: 170}, bone: head}
+    - id: runner
+      rig: hero
+      position: {x: 90, y: 300}
+      scale: 0.8
+      clip: wave
+      sprite_animation: walk
+      start_time: 0.25
+      trigger: settle
+      blend_from: idle
+      blend_to: wave
+      blend: 0.5
+      controller: {move_speed: 60, acceleration: 200, gravity: 700, jump_speed: 200, ground_y: 320}
+      input: {horizontal: 1, jump: false}
+      jump_at: 1.2
+
+# ---------------------------------------------------------------------------
+# PHYSICS & PROCEDURAL MOTION (project-level scene, rendered on every comp)
+# bodies, joints, springs, emitters, flocks, ropes, cloths, paths, noise_fields
+# ---------------------------------------------------------------------------
+physics:
+  fixed_dt: 0.016666667
+  substeps: 1
+  gravity: {x: 0, y: 220}
+  wind: {x: 4, y: 0}
+  turbulence: 2.0
+  seed: 1234
+  checkpoint_interval: 24
+  noise_fields:
+    - {id: gust, scale: 0.02, strength: 3.0, speed: 0.25, seed: 91}
+  bodies:
+    - id: floor
+      body_type: fixed
+      shape: {box: {half_width: 320, half_height: 8}}
+      position: {x: 320, y: 348}
+      velocity: {x: 0, y: 0}
+      mass: 1
+      restitution: 0.5
+      friction: 0.6
+      color: [40, 52, 72, 255]
+    - id: ball
+      body_type: dynamic
+      shape: {circle: {radius: 12}}
+      position: {x: 300, y: 80}
+      velocity: {x: 20, y: 0}
+      force: {x: 0, y: 0}
+      impulse: {x: 0, y: -10}
+      mass: 1
+      restitution: 0.7
+      friction: 0.5
+      color: [56, 189, 248, 255]
+    - id: peg
+      body_type: kinematic
+      shape: {circle: {radius: 8}}
+      position: {x: 260, y: 280}
+      color: [244, 114, 182, 255]
+  joints:
+    - {a: ball, b: peg, kind: revolute, anchor_a: {x: 0, y: 0}, anchor_b: {x: 0, y: 0}}
+  springs:
+    - {a: ball, b: peg, stiffness: 20, damping: 2, rest_length: 40}
+  emitters:
+    - id: sparks
+      origin: {x: 180, y: 110}
+      rate: 4
+      burst: 12
+      lifetime: 1.2
+      speed: 60
+      spread_degrees: 90
+      angle_degrees: -90
+      size: 3
+      color: [250, 204, 21, 255]
+      gravity: {x: 0, y: 80}
+      wind: {x: 6, y: 0}
+      turbulence: 4
+      collision_y: 340
+      restitution: 0.3
+  flocks:
+    - id: birds
+      count: 8
+      bounds: [20, 20, 300, 140]
+      speed: 24
+      neighbor_radius: 40
+      separation: 1.0
+      alignment: 1.0
+      cohesion: 1.0
+      seed: 7
+  ropes:
+    - id: rope
+      points: [{x: 400, y: 40}, {x: 410, y: 60}, {x: 420, y: 80}]
+      iterations: 8
+      stiffness: 0.96
+  cloths:
+    - id: flag
+      origin: {x: 460, y: 40}
+      columns: 5
+      rows: 4
+      spacing: 10
+      iterations: 6
+      pinned: [[0, 0], [0, 1]]
+  paths:
+    - id: flight_path
+      closed: false
+      points:
+        - {time: 0, position: {x: 40, y: 40}}
+        - {time: 1, position: {x: 160, y: 90}}
+        - {time: 2, position: {x: 80, y: 140}}
+
+# ===========================================================================
+# COMPOSITIONS
+# ===========================================================================
+compositions:
+  # -------------------------------------------------------------------------
+  # 1. SHOWCASE — variables, camera, audio_react, effects, components/blocks
+  # -------------------------------------------------------------------------
+  - id: showcase
+    name: "Showcase"
+    duration: 3s
+    background: "#0b1020"
+    defaults: {font_size: 20}
+    camera:
+      zoom: 1.0
+      target: [320, 180]          # canvas point kept fixed (alias: center)
+      position: [0, 0]            # pan offset px (camera right -> scene left)
+      rotation: 0                 # roll degrees around target
+      fov: 45                     # stored for 3D parity; unused in 2D
+      animate:
+        - {property: camera.zoom, from: 1.0, to: 1.06, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.position.x, from: 0, to: 8, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.position.y, from: 0, to: -4, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.target.x, from: 320, to: 330, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.target.y, from: 180, to: 176, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.rotation.z, from: -0.5, to: 0.5, start: 0s, duration: 3s, easing: ease-in-out}
+        - {property: camera.fov, from: 45, to: 50, start: 0s, duration: 3s, easing: linear}
+    audio_react:                    # exposes audio.* channels to expressions
+      src: "assets/voice.wav"
+      fps: 30
+      gain: 1.15
+      offset: 0s
+      duration: 0s                  # 0 = whole file
+    effects:                        # composition-level stack (screen-space)
+      - {type: hue_saturation, hue_degrees: 0, saturation: 1.05, brightness: 0.0}
+      - {type: vignette, amount: 0.32, radius: 0.5, softness: 0.45}
+      - {type: grain, amount: 0.02, seed: 11}
+      - type: gaussian_blur
+        radius: 0
+        animate:
+          radius:
+            - {time: 0.0, value: 0.0}
+            - {time: 1.5, value: 1.2}
+            - {time: 3.0, value: 0.0}
+    layers:
+      - id: bg
+        name: "Background"
+        order: 0
+        visible: true
+        opacity: 1.0
+        blend_mode: normal
+        locked: true
+        defaults: {opacity: 1.0}
+        objects:
+          - id: backdrop
+            type: rect
+            position: [0, 0]
+            size: [640, 360]
+            style:
+              fill: "$bg1"
+              gradient:
+                type: linear
+                from: [0px, 0px]
+                to: [640px, 360px]
+                spread: pad
+                stops:
+                  - {offset: 0.0, color: "$bg0"}
+                  - {offset: 0.55, color: "$bg1"}
+                  - {offset: 1.0, color: "#1e1b4b"}
+          - id: soft_glow
+            type: ellipse
+            anchor: center
+            position: [150, 300]
+            size: [380, 240]
+            blend_mode: screen
+            opacity: 0.55
+            style:
+              fill: "#0ea5e9"
+              gradient:
+                type: radial
+                center: [190px, 120px]
+                radius: 180px
+                spread: pad
+                stops:
+                  - {offset: 0.0, color: "#38bdf8"}
+                  - {offset: 0.6, color: "#1d4ed8"}
+                  - {offset: 1.0, color: "rgba(29, 78, 216, 0.0)"}
+      - id: content
+        name: "Content"
+        order: 1
+        visible: true
+        opacity: 1.0
+        blend_mode: normal
+        locked: false
+        objects:
+          - id: title
+            type: text
+            text: "${headline}"
+            position: [40, 34]
+            size: [560, 52]
+            style:
+              font: "@ui_font"
+              font_size: 40
+              color: "$ink"
+              letter_spacing: 0.5
+            text_reveal: {mode: words, start: 0.1s, duration: 0.7s}
+            animations:
+              - {property: opacity, from: 0, to: 1, start: 0s, duration: 0.4s, easing: ease-out}
+          - id: kicker
+            type: instance
+            component: kicker_tag           # from included scenes/shared.yaml
+            position: [40, 98]
+            props: {label: "ENTIRE SCHEMA SAMPLE"}
+          - id: stat
+            type: instance
+            component: stat_chip
+            position: [410, 34]
+            props: {label: "schema coverage", value: "100%", tint: "$accent"}
+          - id: ident
+            type: instance
+            component: lower_third          # from built-in blocks/lower-third.yaml
+            position: [40, 250]
+            props:
+              name: "MotionScript"
+              role: "Full schema example"
+              accent: "#38bdf8"
+              start: 0.4
+          - id: accent_bar
+            type: rect
+            position: [40, 322]
+            size: [240, 10]
+            style: {fill: "${accent}"}
+            animations:
+              - property: scale.x
+                start: 0s
+                duration: 999s
+                expression: |
+                  # scripting: let bindings, user fn, PRNG/noise, if/else, vars
+                  fn bump(x) = ease_out(clamp(x, 0, 1));
+                  let target = ${budget} / 100;
+                  let wobble = 0.04 * noise2(time * 2.0, hash(3) * 10.0);
+                  let t0 = 0.2;
+                  if (time < t0) { 0 } else { clamp(target * bump((time - t0) / 1.1) + wobble, 0, 1) }
+          - id: audio_dot
+            type: circle
+            anchor: center
+            position: [310, 327]
+            size: [16, 16]
+            style: {fill: "#22d3ee"}
+            animations:
+              - property: scale
+                start: 0s
+                duration: 999s
+                expression: "1 + 0.8 * audio.energy"
+              - property: x
+                start: 0s
+                duration: 999s
+                expression: "310 + 40 * sin(time * 2.0) * (0.4 + energy)"
+
+  # -------------------------------------------------------------------------
+  # 2. SHAPES GALLERY — every object type, styles, strokes, paints, modifiers,
+  #    hierarchy, blend modes, annotations and the full animation field set.
+  # -------------------------------------------------------------------------
+  - id: shapes_gallery
+    name: "Shapes & Styles Gallery"
+    duration: 4s
+    background: "#0e1322"
+    layers:
+      - id: shapes
+        order: 0
+        objects:
+          - id: rect_gradient
+            type: rect
+            position: [24, 24]
+            size: [130, 76]
+            corner_radius: 10
+            style:
+              fill: "$accent"
+              gradient:
+                type: linear
+                from: [0px, 0px]
+                to: [130px, 76px]
+                spread: reflect
+                stops:
+                  - {offset: 0.0, color: "#38bdf8"}
+                  - {offset: 0.5, color: "#a78bfa"}
+                  - {offset: 1.0, color: "#f472b6"}
+              strokes:
+                - color: "rgba(56, 189, 248, 0.35)"
+                  width: 8px
+                  join: round
+                - color: "#f8fafc"
+                  width: 2px
+                  join: round
+                  dash: [6, 3]
+                  dash_offset: 2
+                  cap: round
+                  miter_limit: 4
+                - gradient:
+                    type: linear
+                    from: [0px, 0px]
+                    to: [130px, 0px]
+                    stops:
+                      - {offset: 0.0, color: "#22d3ee"}
+                      - {offset: 1.0, color: "#f472b6"}
+                  width: 4px
+                  join: round
+            annotations: {note: "rect with multi-pass gradient strokes"}
+            animations:
+              - {preset: slide-in-left, start: 0s, duration: 0.6s, amount: 140, easing: ease-out-cubic}
+              - {property: rotation.z, from: 0, to: 8, start: 0.4s, duration: 1.2s, repeat: 2, yoyo: true, reverse: false, composition: replace, easing: ease-in-out}
+          - id: rounded_checker
+            type: rounded-rect
+            position: [176, 24]
+            size: [130, 76]
+            corner_radius: 16
+            style:
+              fill: "#111827"
+              pattern:
+                type: checker
+                cell: 10
+                color_a: "#1e293b"
+                color_b: "#38bdf8"
+            animations:
+              - {preset: pop-in, start: 0.1s, duration: 0.5s, easing: ease-out-cubic}
+              - {preset: pulse, start: 0.8s, duration: 1s, repeat: infinite, easing: ease-in-out}
+          - id: circle_radial
+            type: circle
+            anchor: center
+            position: [372, 62]
+            size: [80, 80]
+            style:
+              fill: "#f59e0b"
+              gradient:
+                type: radial
+                center: [30px, 28px]
+                radius: 60px
+                spread: repeat
+                stops:
+                  - {offset: 0.0, color: "#fde68a"}
+                  - {offset: 0.6, color: "#f59e0b"}
+                  - {offset: 1.0, color: "#b45309"}
+            effects:
+              - {type: glow, radius: 40, color: [245, 158, 11, 255], intensity: 0.8}
+            animations:
+              - {preset: spin, start: 0s, duration: 3s, repeat: infinite, easing: linear}
+          - id: ellipse_stripes
+            type: ellipse
+            position: [436, 24]
+            size: [130, 76]
+            style:
+              fill: "#1e293b"
+              pattern:
+                type: stripes
+                period: 16
+                duty: 0.5
+                angle: 25
+                color_a: "#334155"
+                color_b: "#22d3ee"
+                offset: [0px, 0px]
+            animations:
+              - {property: x, from: 436, to: 446, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+          - id: line_dashed
+            type: line
+            position: [24, 120]
+            size: [200, 24]
+            style:
+              stroke: "$amber"
+              stroke_width: 4
+              dash: [14, 8]
+              dash_offset: 4
+              cap: round
+              join: round
+              miter_limit: 4
+            animations:
+              - {property: stroke_width, from: 2, to: 4, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: x, from: 24, to: 48, start: 0s, duration: 2s, easing: ease-in-out}
+          - id: polygon_regular
+            type: polygon
+            position: [240, 116]
+            size: [74, 74]
+            sides: 6
+            style: {fill: "#34d399"}
+            animations:
+              - {property: rotation, from: 0, to: 360, start: 0s, duration: 4s, repeat: infinite, easing: linear}
+          - id: polygon_vertices
+            type: polygon
+            position: [334, 116]
+            size: [74, 74]
+            vertices: [[6, 66], [38, 4], [70, 66]]
+            style: {fill: "#a78bfa"}
+            animations:
+              - {preset: bounce-in, start: 0.2s, duration: 0.8s, easing: ease-out-cubic}
+          - id: star_obj
+            type: star
+            position: [430, 116]
+            size: [74, 74]
+            star_points: 5
+            inner_radius: 18
+            style: {fill: "#f472b6"}
+            animations:
+              - {preset: shake, start: 0.5s, duration: 0.6s, amount: 10, easing: linear}
+          - id: path_morph
+            type: path
+            position: [536, 112]
+            size: [84, 84]
+            path: "M 8 42 C 8 14, 40 6, 58 18 C 80 32, 76 66, 48 74 C 20 80, 8 66, 8 42 Z"
+            morph_path: "M 12 42 C 12 20, 36 14, 54 22 C 76 32, 72 62, 46 70 C 22 76, 12 64, 12 42 Z"
+            morph: 0.25
+            closed: true
+            fill_rule: evenodd
+            clip_path: "M 0 0 H 84 V 84 H 0 Z"
+            modifiers:
+              - {type: trim_path, start: 0.05, end: 0.95, offset: 0.02}
+            style:
+              fill: "#38bdf8"
+              stroke: "#f8fafc"
+              stroke_width: 2
+              strokes:
+                - {color: "#f8fafc", width: 1.5, cap: round, join: round}
+            animations:
+              - property: path
+                start: 0s
+                duration: 2s
+                repeat: infinite
+                yoyo: true
+                from: "M 8 42 C 8 14, 40 6, 58 18 C 80 32, 76 66, 48 74 C 20 80, 8 66, 8 42 Z"
+                to: "M 20 42 C 20 24, 44 18, 58 26 C 72 34, 70 58, 46 66 C 26 72, 20 62, 20 42 Z"
+          - id: svg_badge
+            type: svg
+            position: [24, 210]
+            size: [70, 70]
+            asset: badge_svg
+            opacity: 1.0
+            animations:
+              - {preset: fade-in, start: 0s, duration: 0.5s}
+              - {preset: fade-out, start: 3.4s, duration: 0.5s}
+          - id: rig_group
+            type: group
+            position: [120, 204]
+            size: [120, 90]
+            opacity: 1.0
+            defaults: {font_size: 12, opacity: 1.0}
+            children:
+              - id: child_panel
+                type: rounded-rect
+                position: [0, 0]
+                size: [100, 70]
+                corner_radius: 10
+                style: {fill: "rgba(15, 23, 42, 0.85)", stroke: "#334155", stroke_width: 1}
+              - id: child_dot
+                type: circle
+                anchor: center
+                position: [30, 35]
+                size: [22, 22]
+                style: {fill: "$accent"}
+                animations:
+                  - property: x
+                    start: 0s
+                    duration: 2.4s
+                    repeat: infinite
+                    yoyo: true
+                    from: 30
+                    to: 70
+                    easing: ease-in-out
+          - id: parented_ring
+            name: "Explicit parent reference"
+            type: circle
+            parent: rig_group           # explicit hierarchy via parent id (same layer)
+            layer: 5
+            anchor: center
+            position: [70, 35]
+            size: [16, 16]
+            style: {fill: "#f8fafc"}
+          - id: alias_radius_panel
+            name: "Alias & property coverage"
+            type: rounded-rect
+            position: [70, 290]
+            size: [90, 44]
+            radius: 10                 # legacy alias for corner_radius
+            layer: 3
+            opacity: 0.95
+            blend_mode: multiply
+            style: {fill: "#f59e0b"}
+            animations:
+              - {property: y, from: 290, to: 300, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: position.x, from: 70, to: 82, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: position.y, from: 290, to: 298, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: size.width, from: 90, to: 104, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: size.height, from: 44, to: 52, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - property: scale
+                start: 0s
+                duration: 1.5s
+                repeat: infinite
+                yoyo: true
+                from: [1, 1]
+                to: [1.08, 1.08]
+                easing: ease-in-out
+              - {property: rotation_deg, from: -3, to: 3, start: 0s, duration: 1.2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: alpha, from: 0.7, to: 1.0, start: 0s, duration: 1.2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: anchor.y, from: 0.0, to: 0.2, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+          - id: parentless_note
+            type: "null"             # quote YAML's null keyword so it stays a string
+            position: [0, 0]
+            size: [1, 1]
+            visible: true
+            annotations: {role: "empty transform anchor (null type)"}
+            animations:
+              - property: position
+                start: 0s
+                duration: 2s
+                keyframes:
+                  - {time: 0s, value: [0, 0], easing: ease-out}
+                  - {time: 1s, value: [20, 10], easing: linear}
+                  - {time: 2s, value: [0, 0]}
+          - id: anim_bundle
+            type: rect
+            position: [250, 208]
+            size: [90, 50]
+            style: {fill: "#38bdf8", stroke: "#f8fafc", stroke_width: 1}
+            animations:
+              - property: x
+                from: 250
+                to: 280
+                start: 0s
+                delay: 0.1s
+                duration: 1s
+                easing: cubic-bezier(0.2, 0.8, 0.2, 1)
+                repeat: 2
+                yoyo: true
+                reverse: false
+                composition: replace
+              - property: position
+                start: 0s
+                duration: 2s
+                keyframes:
+                  - {time: 0s, value: [250, 208], easing: ease-out-cubic}
+                  - {time: 1s, value: [270, 190], easing: ease-in-out}
+                  - {time: 2s, value: [250, 208], easing: linear}
+              - property: size
+                start: 0s
+                duration: 2s
+                keyframes:
+                  - {time: 0s, value: [90, 50], easing: linear}
+                  - {time: 1s, value: [120, 62], easing: ease-in-out}
+                  - {time: 2s, value: [90, 50], easing: linear}
+              - {property: width, from: 90, to: 120, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: height, from: 50, to: 62, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: scale.x, from: 1.0, to: 1.15, start: 0s, duration: 1.2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: scale.y, from: 1.0, to: 1.15, start: 0s, duration: 1.2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: scale.z, from: 1.0, to: 1.0, start: 0s, duration: 1s}
+              - {property: fill, from: "#38bdf8", to: "#a78bfa", start: 0s, duration: 2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: color, from: "#f8fafc", to: "#fde68a", start: 0s, duration: 2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: stroke, from: "#f8fafc", to: "#f472b6", start: 0s, duration: 2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: stroke_width, from: 1, to: 4, start: 0s, duration: 1.5s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: anchor.x, from: 0.0, to: 0.25, start: 0s, duration: 2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {property: rotation.z, from: -4, to: 4, start: 0s, duration: 1.6s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - property: x
+                start: 0s
+                duration: 999s
+                composition: add
+                expression: "10 * sin(time * 2.0)"
+              - property: scale.x
+                start: 0s
+                duration: 999s
+                composition: multiply
+                expression: "1 + 0.05 * sin(time * 3.0)"
+          - id: blend_screen_dot
+            type: circle
+            anchor: center
+            position: [380, 236]
+            size: [46, 46]
+            blend_mode: screen
+            style: {fill: "#22d3ee"}
+            animations:
+              - {preset: slide-in-right, start: 0.2s, duration: 0.6s, amount: 100, easing: ease-out}
+              - {preset: slide-in-up, start: 0.4s, duration: 0.6s, amount: 40, easing: ease-out}
+              - {preset: slide-in-down, start: 0.6s, duration: 0.6s, amount: 20, easing: ease-out}
+
+  # -------------------------------------------------------------------------
+  # 3. TEXT GALLERY — rich text spans, reveal modes, text on a path, styles
+  # -------------------------------------------------------------------------
+  - id: text_gallery
+    name: "Typography Gallery"
+    duration: 3s
+    background: "#0f172a"
+    layers:
+      - id: type
+        objects:
+          - id: reveal_chars
+            type: text
+            text: "Character reveal"
+            position: [30, 24]
+            size: [580, 44]
+            style: {font: "@ui_font", font_size: 34, color: "$ink", letter_spacing: 1.0}
+            text_reveal: {mode: characters, start: 0.1s, duration: 0.9s}
+          - id: reveal_lines
+            type: text
+            text: "Wrapped text that reveals line by line\nwith a wider line-height and a max width"
+            position: [30, 82]
+            size: [320, 90]
+            style:
+              font_family: "DejaVu Sans"
+              font_weight: 400
+              font_size: 20
+              color: "#cbd5e1"
+              align: left
+              wrap: true
+              max_width: 320px
+              line_height: 1.35
+              letter_spacing: 0.4
+              font_fallbacks: ["assets/DejaVuSans-Bold.ttf"]
+            text_reveal: {mode: lines, start: 0.3s, duration: 0.8s}
+          - id: rich_spans
+            type: text
+            position: [30, 196]
+            size: [560, 44]
+            spans:
+              - {text: "Mixed ", color: "#f8fafc"}
+              - {text: "colors", color: "$accent", font: "@ui_font", font_size: 28}
+              - {text: " and fonts", color: "$pink", font_size: 22}
+            style: {font_size: 26, align: center, color: "#f8fafc"}
+            animations:
+              - {property: opacity, from: 0, to: 1, start: 0s, duration: 0.5s, easing: ease-out}
+          - id: curved_text
+            type: text
+            text: "TEXT ON A CURVED PATH"
+            position: [46, 268]
+            size: [540, 40]
+            text_path: "M 0 26 Q 270 -22 540 26"
+            text_path_offset: 3px
+            style: {font_size: 18, letter_spacing: 2, color: "#a78bfa"}
+          - id: glowing_text
+            type: text
+            text: "Effects on text"
+            position: [30, 318]
+            size: [300, 30]
+            style: {font_size: 22, color: "#fde68a"}
+            effects:
+              - {type: drop_shadow, dx: 2, dy: 3, blur: 6, color: [0, 0, 0, 200], opacity: 0.7}
+            animations:
+              - {property: color, from: "#fde68a", to: "#f472b6", start: 0s, duration: 2s, repeat: infinite, yoyo: true, easing: ease-in-out}
+              - {preset: shake, start: 0.8s, duration: 0.5s, amount: 4}
+
+  # -------------------------------------------------------------------------
+  # 4. MEDIA GALLERY — image, alias/src assets, image sequence, sprite flat +
+  #    state machine, SVG via asset and src, path morph animation.
+  # -------------------------------------------------------------------------
+  - id: media_gallery
+    name: "Media Gallery"
+    duration: 4s
+    background: "#0b1220"
+    layers:
+      - id: media
+        objects:
+          - id: img_asset
+            type: image
+            asset: plate
+            position: [24, 24]
+            size: [190, 107]
+          - id: img_src
+            type: image
+            src: "assets/plate.png"
+            position: [230, 24]
+            size: [190, 107]
+            animations:
+              - {preset: pop-in, start: 0.1s, duration: 0.5s, easing: ease-out-cubic}
+          - id: img_alias
+            type: image
+            asset: alias_plate
+            position: [436, 24]
+            size: [180, 101]
+            clip_path: "M 0 12 Q 90 0 180 12 V 101 H 0 Z"
+          - id: seq_player
+            type: image
+            asset: frames
+            position: [24, 160]
+            size: [72, 72]
+          - id: sprite_flat
+            type: sprite
+            asset: sheet
+            position: [120, 160]
+            size: [72, 72]
+            frame_w: 64
+            frame_h: 64
+            columns: 4
+            animation:
+              frames: [0, 1, 2, 3]
+              fps: 8
+              loop: true
+          - id: sprite_fsm
+            type: sprite
+            asset: sheet
+            position: [212, 160]
+            size: [72, 72]
+            frame_w: 64
+            frame_h: 64
+            columns: 4
+            state: idle
+            sprite_states:
+              - {name: idle, frames: [0, 1, 2, 3], fps: 6, loop: true}
+              - {name: walk, frames: [4, 5, 6, 7], fps: 10, loop: true}
+            transitions:
+              - {from: idle, to: walk, after: 1s}
+              - {from: walk, to: idle, after: 2s}
+          - id: svg_src_obj
+            type: svg
+            src: "assets/badge.svg"
+            position: [320, 164]
+            size: [84, 84]
+          - id: path_morph_animated
+            type: path
+            position: [430, 160]
+            size: [110, 90]
+            path: "M 0 20 L 55 0 L 110 20 L 55 40 Z"
+            closed: true
+            style: {fill: "#22d3ee", stroke: "#f8fafc", stroke_width: 2}
+            animations:
+              - property: path
+                start: 0s
+                duration: 2s
+                repeat: infinite
+                yoyo: true
+                from: "M 0 20 L 55 0 L 110 20 L 55 40 Z"
+                to: "M 20 20 L 55 10 L 90 20 L 55 30 Z"
+                easing: ease-in-out
+          - id: data_preview
+            type: rounded-rect
+            position: [24, 270]
+            size: [170, 52]
+            corner_radius: 10
+            style: {fill: "$panel", stroke: "#334155", stroke_width: 1}
+            animations:
+              - property: opacity
+                start: 0s
+                duration: 1s
+                from: 0.4
+                to: 1
+                repeat: infinite
+                yoyo: true
+
+  # -------------------------------------------------------------------------
+  # 5. EFFECTS GALLERY — all remaining effect types as per-object stacks.
+  #    Every effect parameter is mandatory; colours are [r,g,b,a] arrays.
+  # -------------------------------------------------------------------------
+  - id: effects_gallery
+    name: "Effects Gallery"
+    duration: 4s
+    background: "#070b14"
+    layers:
+      - id: fx
+        objects:
+          - id: fx_blur_pixel
+            type: rounded-rect
+            position: [24, 30]
+            size: [96, 64]
+            corner_radius: 12
+            style: {fill: "#38bdf8"}
+            effects:
+              - type: gaussian_blur
+                radius: 2
+              - {type: pixelate, block_size: 4}
+          - id: fx_motion_wave
+            type: rounded-rect
+            position: [146, 30]
+            size: [96, 64]
+            corner_radius: 12
+            style: {fill: "#a78bfa"}
+            effects:
+              - {type: motion_blur, angle_degrees: 35, distance: 10, samples: 6}
+              - {type: wave_distortion, amplitude: 4, wavelength: 26, phase: 0.5, horizontal: true}
+          - id: fx_shadows
+            type: rounded-rect
+            position: [268, 30]
+            size: [96, 64]
+            corner_radius: 12
+            style: {fill: "#f472b6"}
+            effects:
+              - {type: drop_shadow, dx: 4, dy: 5, blur: 8, color: [0, 0, 0, 180], opacity: 0.6}
+              - {type: inner_shadow, dx: 2, dy: 2, blur: 4, color: [0, 0, 0, 160], opacity: 0.5}
+              - {type: soft_shadow, dx: 0, dy: 8, blur: 14, color: [0, 0, 0, 200], opacity: 0.55}
+          - id: fx_glow_rim
+            type: star
+            position: [390, 30]
+            size: [72, 72]
+            star_points: 5
+            inner_radius: 14
+            style: {fill: "#f59e0b"}
+            effects:
+              - {type: glow, radius: 30, color: [250, 204, 21, 255], intensity: 0.85}
+              - {type: rim_light, angle_degrees: -140, width: 10, color: [255, 246, 232, 255], intensity: 0.85}
+              - {type: directional_fade, angle_degrees: 90, span: 0.42, color: [30, 20, 34, 150]}
+          - id: fx_color_grade
+            type: circle
+            anchor: center
+            position: [520, 66]
+            size: [68, 68]
+            style: {fill: "#22d3ee"}
+            effects:
+              - {type: hue_saturation, hue_degrees: 20, saturation: 1.1, brightness: 0.02}
+              - {type: exposure, stops: 0.1}
+              - {type: contrast, amount: 1.1, pivot: 0.5}
+          - id: fx_distort
+            type: rounded-rect
+            position: [40, 150]
+            size: [120, 76]
+            corner_radius: 14
+            style: {fill: "#34d399"}
+            effects:
+              - {type: chromatic_aberration, amount: 1.5, angle_degrees: 0}
+              - {type: displacement_map, amount: 6, seed: 42}
+          - id: fx_vignette_grain
+            type: rect
+            position: [190, 150]
+            size: [140, 76]
+            style: {fill: "#1e293b"}
+            effects:
+              - {type: vignette, amount: 0.35, radius: 0.5, softness: 0.45}
+              - {type: grain, amount: 0.03, seed: 5}
+
+  # -------------------------------------------------------------------------
+  # 6. COMPOSITION OVERRIDES — width/height/fps/timebase/color/defaults,
+  #    composition-local assets/fonts/components, and legacy top-level objects
+  # -------------------------------------------------------------------------
+  - id: override_scene
+    name: "Composition Overrides"
+    width: 320
+    height: 180
+    fps: 24
+    timebase: "24"
+    duration: 1s
+    background: "#10101a"
+    color:
+      color_space: linear_srgb
+      bit_depth: 10
+      alpha_mode: premultiplied
+      palette: {local_accent: "#38bdf8"}
+    defaults: {font_size: 16}
+    assets:
+      local_font:
+        type: font
+        src: "assets/DejaVuSans-Bold.ttf"
+    fonts:
+      - {family: "Local Sans", weight: 700, style: normal, asset: local_font}
+    components:
+      local_pill:
+        params:
+          label: {type: string, required: true}
+        objects:
+          - {id: bg, type: rounded-rect, size: [130, 28], corner_radius: 14, style: {fill: "$local_accent"}}
+          - {id: t, type: text, text: "{{label}}", position: [10, 5], size: [120, 20], style: {font_size: 14, color: "#0b1020"}}
+    objects:                        # legacy top-level objects -> implicit layer "default"
+      - id: local_label
+        type: instance
+        component: local_pill
+        position: [20, 20]
+        props: {label: "Local component"}
+      - id: local_text
+        type: text
+        text: "Composition overrides"
+        position: [20, 70]
+        size: [280, 30]
+        style: {font_family: "Local Sans", font_weight: 700, font_size: 20, color: "$local_accent"}
+
+  # -------------------------------------------------------------------------
+  # 7. EXTERNAL COMPOSITION — declared via `file:` (scenes/external_scene.yaml)
+  # -------------------------------------------------------------------------
+  - id: external_scene
+    file: "scenes/external_scene.yaml"
+
+  # -------------------------------------------------------------------------
+  # 8. EMBEDDED TIMELINE — a composition can embed its own `timeline:` block
+  # -------------------------------------------------------------------------
+  - id: embedded_scene
+    name: "Embedded Timeline Scene"
+    duration: 2s
+    background: "#0f172a"
+    timeline:
+      id: embedded_timeline
+      duration: 2s
+      tracks:
+        - id: inner
+          order: 0
+          clips:
+            - {id: inner_ext, composition: external_scene, start: 0s, duration: 2s}
+
+# ===========================================================================
+# TIMELINES — markers, events, track/clip styling, all clip sources and timing
+# controls (start, duration/end, offset, in_point/out_point, trim_start/end,
+# speed, reverse, loop_mode/loop_count, freeze_frame/ranges, time_remap).
+# ===========================================================================
+timelines:
+  - id: interlude
+    name: "Nested Timeline Target"
+    duration: 1s
+    tracks:
+      - id: cutaway
+        order: 0
+        clips:
+          - {id: cut1, composition: text_gallery, start: 0s, duration: 1s}
+
+  - id: master
+    name: "Master Sequence"
+    timebase: "30"
+    duration: 11s
+    range: {start: 0s, end: 11s}
+    work_area: {start: 0s, end: 11s}
+    loop_mode: none                # none | loop | ping_pong | hold
+    reverse: false
+    background: "#05060a"
+    markers:
+      - {id: beat1, name: "Act 1", time: 3s, duration: 0.5s, color: "#38bdf8", metadata: {note: "shapes start"}}
+      - {id: end_marker, name: "End", time: 11s}
+    events:
+      - {id: cue_title, name: "show_title", time: 0.2s, payload: {section: "showcase", index: 1}}
+    tracks:
+      - id: picture
+        name: "Picture"
+        order: 0
+        visible: true
+        muted: false
+        locked: false
+        opacity: 1.0
+        blend_mode: normal
+        clips:
+          - {id: c_showcase, composition: showcase, start: 0s, duration: 3s}
+          - {id: c_shapes, composition: shapes_gallery, start: 3s, duration: 2s}
+          - {id: c_text, composition: text_gallery, start: 5s, duration: 2s}
+          - {id: c_media, composition: media_gallery, start: 7s, duration: 2s}
+          - {id: c_external, composition: external_scene, start: 9s, duration: 2s}
+      - id: overlay
+        name: "Overlays & media"
+        order: 1
+        opacity: 0.95
+        blend_mode: normal
+        layer: content              # default composition layer for clips on this track
+        clips:
+          - id: c_layer
+            name: "Layer clip with timing controls"
+            composition: showcase
+            layer: content
+            start: 0s
+            duration: 2s
+            offset: 0.5s
+            trim_start: 0s
+            trim_end: 0s
+            speed: 1.0
+            reverse: false
+            loop_mode: none
+            loop_count: 1
+            opacity: 0.8
+            blend_mode: screen
+            visible: true
+            order: 0
+          - id: c_nested
+            timeline: interlude
+            start: 3s
+            duration: 1s
+          - id: c_color
+            color: "rgba(56, 189, 248, 0.22)"
+            start: 5s
+            end: 6s
+            blend_mode: screen
+          - id: c_video
+            asset: clip
+            start: 7s
+            duration: 2s
+            offset: 0.25s
+            speed: 1.0
+            loop_mode: loop
+            loop_count: 1
+            freeze_frame: 0.5s
+            freeze_ranges:
+              - {at: 0.4s, duration: 0.2s, source_time: 0.5s}
+          - id: c_video_remap
+            asset: clip
+            start: 9.2s
+            duration: 1.2s
+            in_point: 0.2s
+            out_point: 1.8s
+            reverse: false
+            loop_mode: loop
+            loop_count: 1
+            time_remap:
+              - {at: 0s, source_time: 0s, easing: ease-in-out}
+              - {at: 0.6s, source_time: 1.4s, easing: linear}
+              - {at: 1.2s, source_time: 0.2s}
+      - id: audio
+        name: "Voice"
+        order: 2
+        clips:
+          - {id: c_voice, asset: voice, start: 0.2s, duration: 4s, offset: 0.2s, speed: 1.0, opacity: 1.0}

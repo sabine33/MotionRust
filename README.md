@@ -1,0 +1,385 @@
+# MotionRust
+
+**A declarative, pure-Rust 2D motion-graphics renderer.** Describe a video in
+one **MotionScript** YAML or JSON file — MotionRust validates it, evaluates it
+at any timestamp, and renders deterministic PNG frames or a self-contained MP4.
+No GPU, no browser, no imperative draw code, no shader compilation.
+
+[![CI](https://github.com/sabine33/MotionRust-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sabine33/MotionRust-Engine/actions/workflows/ci.yml)
+[![Release](https://github.com/sabine33/MotionRust-Engine/actions/workflows/release.yml/badge.svg)](https://github.com/sabine33/MotionRust-Engine/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/sabine33/MotionRust-Engine?sort=semver)](https://github.com/sabine33/MotionRust-Engine/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](rust-toolchain.toml)
+[![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-informational.svg)](CHANGELOG.md)
+
+![MotionRust graphics and typography showcase](docs/assets/hero-graphics.png)
+
+```bash
+motionrust render my-video/video.yaml --output my-video/out --mp4
+```
+
+```
+ my-video/video.yaml ─► parse (YAML|JSON) ─► includes merge ─► validate/migrate
+                     ─► typed IR (CompiledProject) ─► evaluate time t
+                     ─► software raster (2×2 SSAA) ─► RGBA ─► PNG frames / AV1·H.264 MP4
+```
+
+Same file → identical pixels on every machine and every run.
+
+---
+
+## Download
+
+Prebuilt binaries are published automatically for **Linux, macOS and Windows**
+on the [latest GitHub Release](https://github.com/sabine33/MotionRust-Engine/releases/latest):
+
+| Platform | Download |
+| :-- | :-- |
+| **Linux x86_64** | [`motionrust-linux-x86_64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-linux-x86_64.tar.gz) |
+| **Linux arm64** | [`motionrust-linux-aarch64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-linux-aarch64.tar.gz) |
+| **macOS Intel** | [`motionrust-macos-x86_64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-macos-x86_64.tar.gz) |
+| **macOS Apple Silicon** | [`motionrust-macos-aarch64.tar.gz`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-macos-aarch64.tar.gz) |
+| **Windows x86_64** | [`motionrust-windows-x86_64.zip`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/motionrust-windows-x86_64.zip) |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/sabine33/MotionRust-Engine/releases/latest/download/SHA256SUMS.txt) |
+
+Each archive contains the `motionrust` binary, `README.md`, `LICENSE` and
+`CHANGELOG.md`. Verify downloads with:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+### Install with Cargo
+
+```bash
+# Directly from GitHub
+cargo install --git https://github.com/sabine33/MotionRust-Engine --locked
+
+# Or from a local checkout
+git clone https://github.com/sabine33/MotionRust-Engine.git
+cd MotionRust-Engine
+cargo install --path . --locked
+```
+
+Or build from source without installing:
+
+```bash
+cargo build --release            # full build (includes in-process MP4 encoder)
+./target/release/motionrust --version
+```
+
+---
+
+## Quick start
+
+Copy this to `demo.yaml` (from the repository root, so the bundled font path
+resolves):
+
+```yaml
+schema: motionrust/v2
+validation: strict
+project:
+  name: "Demo"
+  settings: {width: 960, height: 540, fps: 30, duration: 4s, background: "#0b1020"}
+
+compositions:
+  - id: main
+    layers:
+      - id: content
+        objects:
+          - id: box
+            type: rounded-rect
+            position: [120, 200]
+            size: [180, 140]
+            corner_radius: 18
+            style: {fill: "#16233f", stroke: "#38bdf8", stroke_width: 2}
+            animations:
+              - {property: x, from: 120, to: 640, start: 0s, duration: 3s, easing: ease-out}
+              - {property: rotation, from: 0, to: 180, start: 0s, duration: 3s, easing: linear}
+
+          - id: title
+            type: text
+            text: "HELLO MOTIONRUST"
+            position: [120, 400]
+            text_reveal: {mode: characters, start: 0.4s, duration: 1.4s}
+            style:
+              font: "assets/DejaVuSans-Bold.ttf"
+              font_size: 56
+              color: "#f8fafc"
+              letter_spacing: 4
+    effects:
+      - {type: vignette, amount: 0.3, radius: 0.5, softness: 0.4}
+      - {type: grain, amount: 0.015, seed: 7}
+```
+
+```bash
+motionrust check  demo.yaml
+motionrust frame  demo.yaml --time 2s --output preview.png
+motionrust render demo.yaml --output out --mp4
+```
+
+---
+
+## Why MotionRust?
+
+- **Text you can diff and review.** A video project is a declarative YAML/JSON
+  file, not a binary editor project. Version it, template it, generate it.
+- **Deterministic by construction.** No wall-clock time, no unseeded
+  randomness. The same project renders identical frames everywhere.
+- **Runs anywhere.** CPU software rasterizer with 2×2 supersampling — no GPU
+  or browser required. Silent MP4 encoding (AV1 and H.264) is built into the
+  default binary, no FFmpeg needed for the video path.
+- **Friendly to humans and AI agents.** Typed IR, strict validation with
+  located `E0xx`/`W0xx` diagnostics, `lint`, `snapshot`, `keyframes`, live
+  `preview`, built-in `docs`, and a comprehensive [MotionScript skill](skills/motionrust-video/SKILL.md).
+- **Declarative and extensible.** Variables + batch rendering, includes,
+  reusable components/blocks, scripting expressions, character rigs,
+  lip-sync and 2D physics.
+
+---
+
+## Examples
+
+| | |
+| :-- | :-- |
+| ![Graphics showcase](docs/assets/example-launch-film.png) | ![Kinetic typography](docs/assets/example-kinetic-type.png) |
+| **Launch / promo film** — timeline, title, stat and CTA blocks (`parity/projects/01-launch-film/`) | **Kinetic typography** — staggered slides, wobbles and scripted helpers (`parity/projects/08-kinetic-type/`) |
+| ![Talking head](docs/assets/example-talking-head.png) | ![Character physics](docs/assets/example-character-physics.png) |
+| **Rigged talking head** — skinned face with automatic lip-sync from audio (`examples/talking-head/`) | **Character + physics** — rigs, IK, Rapier rigid bodies, ropes, cloth and particles (`examples/character-physics/`) |
+
+Every example is self-contained and runnable from a fresh clone:
+
+```bash
+motionrust check  examples/graphics-typography/video.yaml
+motionrust render examples/graphics-typography/video.yaml --composition showcase --output out/graphics --mp4
+
+motionrust check  examples/character-physics/video.yaml
+motionrust render examples/character-physics/video.yaml --output out/character-physics --mp4
+
+motionrust check  examples/talking-head/talking_head.yaml
+motionrust render examples/talking-head/talking_head.yaml --timeline main --output out/talking-head --mp4
+
+motionrust check  examples/full-schema/video.yaml
+```
+
+See [`examples/README.md`](examples/README.md) for details on each project, and
+[`parity/README.md`](parity/README.md) for the HyperFrames parity benchmark.
+
+---
+
+## What works today
+
+| Capability | Status |
+| :-- | :-- |
+| MotionScript v2 language: units, palettes, defaults, inheritance, components/instances, includes, variables, v1 auto-migration | ✅ |
+| Strict/permissive validation with located diagnostics (`E0xx`/`W0xx`) | ✅ |
+| Vector shapes: rect, rounded-rect, circle, ellipse, line, polygon, star, path (SVG data), SVG documents | ✅ |
+| Solid, linear/radial gradient, checker/stripe paints; multi-pass strokes, dashes, trim-path, clip paths, morph paths | ✅ |
+| Typography: real font metrics, wrapping, tracking, rich spans, timed reveals, text-on-path, font registry + fallbacks | ✅ |
+| Images: PNG/JPEG/WebP/GIF (animated), sequences (`%0Nd`), sprite sheets + sprite state machines | ✅ |
+| Property animation: tweens, keyframes, easings (incl. cubic-bezier/steps/spring), repeats, yoyo, expressions, presets | ✅ |
+| Scripting expressions: `let`, blocks, `if/else`, user functions, deterministic `hash`/`noise`/`fbm`, math builtins | ✅ |
+| Timeline engine: tracks, clips, trims, speed, reverse, loop modes, freeze frames, time remapping, markers, events, nesting | ✅ |
+| Compositing: 14 blend modes, composition/object effect stacks (blur, glow, shadows, rim light, grade, grain, distortions) | ✅ |
+| Composition camera (zoom/pan/rotation) with animatable tracks | ✅ |
+| Characters: bones, forward kinematics, two-bone IK, weighted meshes + texture, expression/viseme channels, sprite rigs, state machines | ✅ |
+| Physics: Rapier 2D rigid bodies, joints, springs, particles, flocking, ropes, cloth, noise fields, Catmull-Rom paths | ✅ |
+| Media clips on timelines (FFmpeg/ffprobe backend), ducking, mix to WAV, AAC mux | ✅ |
+| In-process pure-Rust AV1/H.264-in-MP4 encoder (default build, no FFmpeg for the video path) | ✅ |
+| QA tooling: `lint`, `snapshot`, `keyframes`, live `preview`, `docs`, `doctor`, batch render, `--var` overrides | ✅ |
+| Block library (`catalog` / `add`) with 9 reusable components | ✅ |
+| GPU backend, 3D, plugin runtime, chart language | ❌ not planned in this repo |
+
+## CLI
+
+```
+motionrust check      PROJECT [--strict|--permissive]
+motionrust info       PROJECT
+motionrust assets     PROJECT
+motionrust frame      PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output out.png]
+motionrust render     PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
+                      [--quality 0..10] [--speed 0..10] [--batch rows.json] [--var k=v ...]
+motionrust snapshot   PROJECT [--range 0s,4s --samples 4] [--at 1.2s] [--output DIR]
+motionrust keyframes  PROJECT
+motionrust lint       PROJECT
+motionrust preview    PROJECT
+motionrust docs       [TOPIC]
+motionrust doctor     [PROJECT] [--json]
+motionrust catalog    [QUERY] [--tag TAG] [--json]
+motionrust add        BLOCK --output FILE
+motionrust migrate    PROJECT.yaml [--output FILE]
+```
+
+- `check` → validate/compile only, prints `OK: name (N compositions, M timelines, K assets)`.
+- `frame` → one PNG/JPEG at `--time` (`seconds`, `500ms`, `1.5m`, `90f`).
+- `render` → `frame_000000.png…` into a directory; `--mp4` streams frames into
+  `final.mp4`. A timeline with audio also writes `final_with_audio.mp4`.
+- `--mp4` is included in the default build and requires even canvas dimensions.
+- Run `motionrust docs` to list built-in guides, or `motionrust docs variables`,
+  `docs expressions`, `docs camera`, etc.
+
+## Documents
+
+| File | What it is |
+| :-- | :-- |
+| [`docs/motionscript-guide.md`](docs/motionscript-guide.md) | **Start here.** Task-oriented guide: build, iterate, verify frames without eyes, gotchas list. |
+| [`docs/schema.md`](docs/schema.md) | Complete field reference, effect catalogue, diagnostics, characters, physics, media, JSON/includes. |
+| [`docs/migration.md`](docs/migration.md) | v1 → v2 migration. |
+| [`examples/full-schema/video.yaml`](examples/full-schema/video.yaml) | One strict-valid project covering the entire MotionScript schema. |
+| [`skills/motionrust-video/SKILL.md`](skills/motionrust-video/SKILL.md) | Agent skill: workflow, cheatsheet, cookbook, troubleshooting for authoring MotionRust videos. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Public roadmap and project status. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history (auto-generated on every release). |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development setup, checks, commit and release conventions. |
+
+## Object model in one table
+
+| `type` | Draws | Key fields |
+| :-- | :-- | :-- |
+| `rect` / `rectangle` / `shape` | rectangle (rounded if radius) | `size`, `corner_radius`, `radius` |
+| `rounded-rect` | rounded rectangle | `corner_radius` |
+| `circle` | circle inscribed in `size` | `radius` |
+| `ellipse` | ellipse in `size` | |
+| `line` | stroke, horizontal by default | `vertices`, `stroke` |
+| `polygon` | regular polygon or explicit vertices | `sides`, `vertices` |
+| `star` | star | `star_points`, `inner_radius` |
+| `path` | SVG path data | `path`, `vertices`, `closed`, `morph_path`, `morph` |
+| `svg` | flat shapes from an SVG document, or inline path data | `path`, `asset`/`src` |
+| `text` | glyph outlines from a real font | `text`/`spans`, `style.font*`, `text_reveal`, `text_path` |
+| `image` | raster image | `asset`/`src`, `size` |
+| `sprite` | cell from a sprite sheet | `asset`, `frame_w`, `frame_h`, `columns`, `animation` or `sprite_states` |
+| `group` | nothing; a transform container | `children`, `animations` |
+| `null` / `empty` | nothing; a transform container | |
+| `instance` | expansion of a `component` | `component`, `props` |
+
+Every object shares: `id`, `parent`, `visible`, `position`, `size`, `anchor`,
+`pivot`, `rotation`, `scale`, `opacity`, `blend_mode`, `clip_path`,
+`modifiers`, `style`, `effects`, `animations`, `children`.
+
+Coordinates are **top-left origin, +y down**. `position` places the object's
+`anchor` (default `top-left`; `center` is common). Rotation pivots on `pivot`
+(default = anchor). Children are local to the parent and inherit its animated
+transform.
+
+## Build
+
+Requirements:
+
+- Rust **1.90+** (edition 2021)
+- **FFmpeg + ffprobe on `PATH`** only for decoding video/audio media clips,
+  audio analysis/lip-sync, and muxing audio into `final_with_audio.mp4`
+- A TTF/OTF font for text. A redistributable DejaVu Sans Bold font ships at
+  `assets/DejaVuSans-Bold.ttf`.
+
+```bash
+# Default build — includes the pure-Rust AV1/H.264 MP4 encoder (`--mp4`)
+cargo build --release
+
+# PNG-only build (fastest; `--mp4` unavailable)
+cargo build --release --no-default-features
+```
+
+Development checks:
+
+```bash
+cargo fmt --all --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+```
+
+## Architecture
+
+```
+src/
+  main.rs                CLI: check / info / assets / frame / render / snapshot / lint / preview / docs / doctor / catalog / add / migrate
+  lib.rs                 public modules
+  lang/
+    ast.rs               serde AST mirroring the document
+    units.rs             Length / Angle / TimeValue / Opacity / Anchor / Color
+    migrate.rs           schema version detection + v1→v2
+    diagnostics.rs       located diagnostics, strict/permissive policy
+    compiler.rs          AST → CompiledProject, includes merge, validation
+    ir.rs                typed IR (CompiledProject/Composition/Layer/Object/…)
+  animation/             typed evaluators: interpolate, tracks, expression, engine
+  timeline/              timebase, model, evaluator (clips → scene at t)
+  graphics/              path, paint, raster (2×2 SSAA), text layout, SVG reader
+  compositing.rs         blend modes, effect chains, masks, target pool
+  character.rs           rigs, FK/IK, skinned meshes, state machines
+  physics.rs             Rapier 2D + deterministic particles/flock/rope/cloth
+  media.rs               FFmpeg/ffprobe video+audio pipelines, mixing, mux
+  lipsync.rs             audio analysis → mouth channels
+  video.rs               in-process rav1e AV1 + rusty_h264/muxide H.264 + MP4 mux
+  render.rs              evaluated state → pixels
+  audit.rs               lint / QA checks
+  blocks.rs              built-in block library
+  docs.rs                embedded documentation topics
+  preview.rs             live preview server
+```
+
+The renderer consumes **only evaluated state**. Compilation, evaluation and
+rasterization are separate stages, which is why timelines, nested
+compositions and stills all share one rendering path.
+
+## Design guarantees
+
+- **Deterministic.** No wall-clock, no unseeded randomness, seeded nodes for
+  grain/displacement/physics/flocking.
+- **Fail loudly.** Strict validation rejects unknown keys instead of ignoring
+  them; unsupported SVG elements are reported, never silently dropped.
+- **No hidden network.** Remote asset loading is off by default and not used
+  by the CLI.
+- **No GPU required.** CPU software raster, 2×2 supersampling.
+
+## Limitations worth knowing
+
+- CPU raster: 1080p long-form video takes minutes to hours. Design small,
+  render final.
+- Silent MP4 encoding is in-process (AV1 via `rav1e`, H.264 via `rusty_h264`);
+  FFmpeg/ffprobe are required for media asset decoding, lip-sync audio
+  analysis and audio muxing.
+- Character rigging and physics are powerful but schema-heavy; start from the
+  examples.
+- `includes:` fails to parse when the *main project* is JSON (YAML projects
+  with any include format work).
+- Include `src` paths resolve from the **main project's** directory, not the
+  include's folder; write them from the project root.
+- Unrecognised **easing names** degrade silently to `linear`; unrecognised
+  **properties** are errors.
+
+## HyperFrames parity (M0/M1)
+
+MotionRust's first goal is feature parity with HyperFrames: anything buildable
+with HyperFrames should be expressible as a MotionScript project. The parity
+benchmark lives in [`parity/`](parity/README.md); run it with:
+
+```bash
+./parity/run.sh            # checks + snapshots + blank detection for every entry
+./parity/run.sh --quick    # compile checks only
+```
+
+M1 adds authoring/QA foundations: project variables + batch render, scripting
+expressions, composition camera, snapshot/keyframes/lint/preview/docs/doctor,
+and the 9-component block library (`catalog` / `add`).
+
+## Releasing
+
+Releases are fully automated on every push to `main` that passes CI:
+
+1. [Conventional Commits](https://www.conventionalcommits.org/) are inspected
+   since the last tag to choose the next SemVer version.
+2. `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md` are updated, committed with
+   `[skip ci]` and tagged `vX.Y.Z`.
+3. Release binaries are built for Linux, macOS and Windows, checksummed, and
+   published to GitHub Releases.
+
+See [`docs/RELEASING.md`](docs/RELEASING.md) for details and manual triggers.
+
+## Contributing
+
+Contributions are welcome! Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) first. For security issues, follow
+[`SECURITY.md`](SECURITY.md) — please report privately.
+
+## License
+
+[MIT](LICENSE) © Sabin Khanal. The bundled DejaVu Sans font is under its own
+permissive license — see [`assets/DEJAVU-FONT-LICENSE.txt`](assets/DEJAVU-FONT-LICENSE.txt).

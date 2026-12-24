@@ -1,0 +1,689 @@
+schema: motionrust/v2
+validation: strict
+
+# A rigged, lip-synced talking head.
+#
+# COORDINATE SYSTEM (important): the `head` group sits at (360, 300), which is
+# the centre of the face. Every feature is authored in that group's local
+# space, where y grows DOWN:
+#
+#     y = -160  top of hair
+#     y =  -62  eyebrows
+#     y =  -35  eyes
+#     y =   25  nose tip
+#     y =   92  mouth centre
+#     y =  150  chin
+#
+# The character instance uses `scale: 1.0` on purpose: rig meshes are scaled
+# by the instance while composition objects are not, so mixing scales puts the
+# mouth in a different space to the eyes. Keep both at 1.0 and author real
+# pixel sizes.
+
+project:
+  name: "Rigged Talking Head"
+  description: "Skinned, lip-synced character driven by real audio analysis"
+  settings:
+    width: 720
+    height: 720
+    fps: 30
+    duration: 20s
+    background: "#0d1017"
+    color:
+      palette:
+        ink: "#f4f7fb"
+        skin_hi: "#f6e3cb"
+        skin_mid: "#dcbfa2"
+        skin_lo: "#b08a67"
+        hair_hi: "#4a3626"
+        hair_lo: "#1d130d"
+        iris: "#4a86c8"
+        lip_dark: "#5c2028"
+        lip: "#a8404a"
+        lip_hi: "#c9636c"
+        accent: "#6fa8dc"
+
+assets:
+  ui_font:
+    type: font
+    src: "../../assets/DejaVuSans-Bold.ttf"
+    preload: true
+  voiceover:
+    type: audio
+    src: "voiceover.wav"
+    preload: true
+
+fonts:
+  - family: "DejaVu Sans"
+    weight: 700
+    asset: ui_font
+
+characters:
+  rigs:
+    - id: face_rig
+      bones:
+        - { id: root, length: 0, position: { x: 0, y: 0 } }
+
+      meshes:
+        # Vertically stacked so the cavity is always visible between the lips:
+        #   upper lip  y  92..104
+        #   cavity     y 104..126   <-- dark opening
+        #   lower lip  y 126..140
+        # `mouth_open` drops the cavity floor and the lower lip, widening the
+        # opening from below (a jaw drop).
+        - id: lip_upper
+          color: [205, 104, 113, 255]
+          layer: 30
+          vertices:
+            - { position: { x: -44, y: 92 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 44, y: 92 },   weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 44, y: 105 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: -44, y: 105 }, weights: [{ bone: root, weight: 1 }] }
+          triangles: [[0, 1, 2], [0, 2, 3]]
+          deform:
+            - channel: mouth_open
+              offsets:
+                - [2, 0, -4]
+                - [3, 0, -4]
+            - channel: mouth_wide
+              offsets:
+                - [0, -6, 0]
+                - [3, -6, 0]
+                - [1, 6, 0]
+                - [2, 6, 0]
+
+        - id: mouth_cavity
+          color: [70, 22, 28, 255]
+          layer: 31
+          vertices:
+            - { position: { x: -36, y: 104 }, weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 36, y: 104 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 36, y: 126 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: -36, y: 126 }, weights: [{ bone: root, weight: 1 }] }
+          triangles: [[0, 1, 2], [0, 2, 3]]
+          deform:
+            - channel: mouth_open
+              offsets:
+                - [2, 0, 30]
+                - [3, 0, 30]
+            - channel: mouth_wide
+              offsets:
+                - [0, -8, 0]
+                - [3, -8, 0]
+                - [1, 8, 0]
+                - [2, 8, 0]
+
+        - id: lip_lower
+          color: [176, 80, 90, 255]
+          layer: 32
+          vertices:
+            - { position: { x: -42, y: 126 }, weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 42, y: 126 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: 42, y: 142 },  weights: [{ bone: root, weight: 1 }] }
+            - { position: { x: -42, y: 142 }, weights: [{ bone: root, weight: 1 }] }
+          triangles: [[0, 1, 2], [0, 2, 3]]
+          deform:
+            - channel: mouth_open
+              offsets:
+                - [0, 0, 30]
+                - [1, 0, 30]
+                - [2, 0, 30]
+                - [3, 0, 30]
+            - channel: mouth_wide
+              offsets:
+                - [0, -8, 0]
+                - [3, -8, 0]
+                - [1, 8, 0]
+                - [2, 8, 0]
+
+      expressions:
+        neutral: { mouth_open: 0.0, mouth_wide: 0.0 }
+      visemes:
+        M: { mouth_open: 0.05 }
+        AA: { mouth_open: 1.0, mouth_wide: 0.4 }
+
+  characters:
+    - id: speaker
+      rig: face_rig
+      position: { x: 360, y: 300 }
+      scale: 1.0
+      expression: neutral
+      lip_sync:
+        src: "voiceover.wav"
+        fps: 30
+        duration_seconds: 20.0
+        gain: 1.15
+
+default_composition: head
+default_timeline: main
+
+compositions:
+  - id: head
+    width: 720
+    height: 720
+    fps: 30
+    duration: 20s
+    background: "#0d1017"
+    audio_react:
+      src: "voiceover.wav"
+      fps: 30
+      duration: 20s
+      gain: 1.15
+    objects:
+      # ==================== Backdrop ====================
+      - id: back_glow
+        type: ellipse
+        anchor: center
+        position: [360, 380]
+        size: [620, 620]
+        style:
+          gradient:
+            type: radial
+            center: [310, 310]
+            radius: 330
+            stops:
+              - { offset: 0.0, color: "#1b2436" }
+              - { offset: 0.6, color: "#12172a" }
+              - { offset: 1.0, color: "#0d1017" }
+
+      # ==================== Head group ====================
+      # The face centre. Everything parented here moves with the head.
+      - id: head
+        type: group
+        position: [360, 300]
+        animations:
+          - property: rotation
+            expression: "1.4 * sin(time * 0.9)"
+            start: 0s
+            duration: 20s
+          - property: position.y
+            expression: "300 + 5 * sin(time * 1.4)"
+            start: 0s
+            duration: 20s
+
+      # ---- Shoulders (behind the head) ----
+      - id: shoulders
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 300]
+        size: [470, 210]
+        style:
+          gradient:
+            type: linear
+            from: [0, 0]
+            to: [0, 100]
+            stops:
+              - { offset: 0.0, color: "#243049" }
+              - { offset: 1.0, color: "#161d2e" }
+        effects:
+          - type: drop_shadow
+            dx: 0
+            dy: -6
+            blur: 18
+            color: [0, 0, 0, 190]
+            opacity: 0.65
+
+      - id: collar
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 232]
+        size: [150, 46]
+        style: { fill: "#2e3b58" }
+
+      # ---- Neck ----
+      - id: neck
+        type: rect
+        parent: head
+        anchor: center
+        position: [0, 208]
+        size: [92, 100]
+        style:
+          gradient:
+            type: linear
+            from: [0, 0]
+            to: [0, 90]
+            stops:
+              - { offset: 0.0, color: "$skin_lo" }
+              - { offset: 1.0, color: "$skin_mid" }
+
+      - id: neck_shadow
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 170]
+        size: [110, 36]
+        style: { fill: "#8d6d4d" }
+        opacity: 0.40
+
+      # ---- Ears ----
+      - id: ear_l
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [-138, 20]
+        size: [32, 70]
+        style: { fill: "$skin_mid" }
+      - id: ear_r
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [138, 20]
+        size: [32, 70]
+        style: { fill: "$skin_mid" }
+
+      # ---- Face ----
+      # 260 wide x 320 tall centred on the head origin, so local y -160 is the
+      # crown and +160 the chin.
+      - id: face
+        type: path
+        parent: head
+        position: [-150, -180]
+        size: [300, 360]
+        path: "M 150 0 C 232 0, 288 62, 288 150 C 288 250, 232 344, 150 360 C 68 344, 12 250, 12 150 C 12 62, 68 0, 150 0 Z"
+        effects:
+          - type: drop_shadow
+            dx: 0
+            dy: 10
+            blur: 22
+            color: [0, 0, 0, 200]
+            opacity: 0.7
+          - type: rim_light
+            angle_degrees: -140
+            width: 15
+            color: [255, 246, 232, 255]
+            intensity: 0.8
+          - type: directional_fade
+            angle_degrees: 90
+            span: 0.40
+            color: [34, 22, 36, 140]
+        style:
+          gradient:
+            type: radial
+            center: [110, 110]
+            radius: 210
+            stops:
+              - { offset: 0.0, color: "$skin_hi" }
+              - { offset: 0.55, color: "$skin_mid" }
+              - { offset: 1.0, color: "$skin_lo" }
+
+      - id: cheek_l
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [-84, 72]
+        size: [64, 44]
+        style: { fill: "#d99a92" }
+        opacity: 0.20
+      - id: cheek_r
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [84, 72]
+        size: [64, 44]
+        style: { fill: "#d99a92" }
+        opacity: 0.20
+
+      # ---- Hair ----
+      - id: hair_back
+        type: path
+        parent: head
+        position: [-165, -196]
+        size: [330, 150]
+        path: "M 12 132 C 12 34, 84 -8, 165 -8 C 246 -8, 318 34, 318 132 C 302 74, 246 44, 165 50 C 84 44, 28 74, 12 132 Z"
+        style:
+          gradient:
+            type: linear
+            from: [0, 0]
+            to: [0, 130]
+            stops:
+              - { offset: 0.0, color: "$hair_hi" }
+              - { offset: 1.0, color: "$hair_lo" }
+      - id: hair_lock_l
+        type: path
+        parent: head
+        position: [-165, -192]
+        size: [330, 320]
+        path: "M 22 60 C 2 110, 0 170, 14 222 C 34 176, 40 112, 56 74 Z"
+        style: { fill: "$hair_lo" }
+      - id: hair_lock_r
+        type: path
+        parent: head
+        position: [-165, -192]
+        size: [330, 320]
+        path: "M 308 60 C 328 110, 330 170, 316 222 C 296 176, 290 112, 274 74 Z"
+        style: { fill: "$hair_lo" }
+
+      # ---- Eyebrows (lift with the voice) ----
+      - id: brow_l
+        type: path
+        parent: head
+        position: [-150, -180]
+        size: [300, 360]
+        path: "M 42 148 C 58 128, 102 124, 142 140 L 142 160 C 102 146, 62 152, 42 164 Z"
+        style: { fill: "#4a3527" }
+        animations:
+          - property: position.y
+            expression: "-180 - 6 * max(0, audio.energy)"
+            start: 0s
+            duration: 20s
+      - id: brow_r
+        type: path
+        parent: head
+        position: [-150, -180]
+        size: [300, 360]
+        path: "M 258 148 C 242 128, 198 124, 158 140 L 158 160 C 198 146, 238 152, 258 164 Z"
+        style: { fill: "#4a3527" }
+        animations:
+          - property: position.y
+            expression: "-180 - 6 * max(0, audio.energy)"
+            start: 0s
+            duration: 20s
+
+      # ---- Eyes (y = -35) ----
+      - id: eye_white_l
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [-62, -5]
+        size: [66, 36]
+        style: { fill: "#f7f5ef" }
+      - id: eye_white_r
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [62, -5]
+        size: [66, 36]
+        style: { fill: "#f7f5ef" }
+
+      - id: iris_l
+        type: circle
+        parent: head
+        anchor: center
+        position: [-62, -5]
+        size: [30, 30]
+        style: { fill: "$iris" }
+        animations:
+          - property: position.x
+            expression: "-62 + 6 * sin(time * 0.55)"
+            start: 0s
+            duration: 20s
+      - id: iris_r
+        type: circle
+        parent: head
+        anchor: center
+        position: [62, -5]
+        size: [30, 30]
+        style: { fill: "$iris" }
+        animations:
+          - property: position.x
+            expression: "62 + 6 * sin(time * 0.55)"
+            start: 0s
+            duration: 20s
+
+      - id: pupil_l
+        type: circle
+        parent: head
+        anchor: center
+        position: [-62, -5]
+        size: [14, 14]
+        style: { fill: "#141a26" }
+        animations:
+          - property: position.x
+            expression: "-62 + 6 * sin(time * 0.55)"
+            start: 0s
+            duration: 20s
+      - id: pupil_r
+        type: circle
+        parent: head
+        anchor: center
+        position: [62, -5]
+        size: [14, 14]
+        style: { fill: "#141a26" }
+        animations:
+          - property: position.x
+            expression: "62 + 6 * sin(time * 0.55)"
+            start: 0s
+            duration: 20s
+
+      - id: glint_l
+        type: circle
+        parent: head
+        anchor: center
+        position: [-70, -13]
+        size: [7, 7]
+        style: { fill: "#ffffff" }
+      - id: glint_r
+        type: circle
+        parent: head
+        anchor: center
+        position: [54, -13]
+        size: [7, 7]
+        style: { fill: "#ffffff" }
+
+      # Eyelids close on a slow cycle.
+      - id: lid_l
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [-62, -5]
+        size: [68, 38]
+        style: { fill: "$skin_mid" }
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "max(0, min(1, 26 * (abs(sin(time * 0.62 + 1.1)) - 0.945)))"
+            start: 0s
+            duration: 20s
+      - id: lid_r
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [62, -5]
+        size: [68, 38]
+        style: { fill: "$skin_mid" }
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "max(0, min(1, 26 * (abs(sin(time * 0.62 + 1.1)) - 0.945)))"
+            start: 0s
+            duration: 20s
+
+      # ---- Nose (tip at y = 25) ----
+      - id: nose_bridge
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 52]
+        size: [22, 62]
+        style: { fill: "#e8cbb0" }
+      - id: nose_tip
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 84]
+        size: [40, 26]
+        style: { fill: "$skin_mid" }
+      - id: nose_shadow
+        type: ellipse
+        parent: head
+        anchor: center
+        position: [0, 72]
+        size: [15, 36]
+        style: { fill: "#a8835f" }
+        opacity: 0.35
+
+      # ==================== Foreground / captions ====================
+      - id: veil
+        type: rect
+        position: [0, 570]
+        size: [720, 150]
+        style:
+          gradient:
+            type: linear
+            from: [0, 0]
+            to: [0, 150]
+            stops:
+              - { offset: 0.0, color: "#0d101700" }
+              - { offset: 0.5, color: "#0d1017dd" }
+              - { offset: 1.0, color: "#0d1017" }
+
+      # Subtitles: one line at a time, timed to the voiceover.
+      - id: sub_bar
+        type: rounded-rect
+        anchor: center
+        position: [360, 590]
+        size: [90, 5]
+        corner_radius: 3
+        style: { fill: "$accent" }
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 0.4 ? 0 : (time < 19.2 ? 0.9 : max(0, (20 - time) / 0.8 * 0.9))"
+            start: 0s
+            duration: 20s
+
+      - id: sub_bg
+        type: rounded-rect
+        anchor: center
+        position: [360, 632]
+        size: [640, 92]
+        corner_radius: 14
+        style: { fill: "#060a12" }
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 0.4 ? 0 : (time < 19.2 ? 0.78 : max(0, (20 - time) / 0.8 * 0.78))"
+            start: 0s
+            duration: 20s
+
+      - id: sub1
+        type: text
+        anchor: center
+        position: [360, 632]
+        size: [610, 88]
+        text: "This face is a rigged mesh, and the mouth is driven by the voice."
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 28
+          color: "$ink"
+          align: center
+          wrap: true
+          max_width: 600
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 0.4 ? 0 : (time < 4.2 ? 1 : max(0, (5.0 - time) / 0.8))"
+            start: 0s
+            duration: 20s
+
+      - id: sub2
+        type: text
+        anchor: center
+        position: [360, 632]
+        size: [610, 88]
+        text: "Every syllable is analysed from the audio track at render time."
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 28
+          color: "$ink"
+          align: center
+          wrap: true
+          max_width: 600
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 5.0 ? 0 : (time < 9.2 ? (min(1, (time - 5.0) / 0.4)) : max(0, (10.0 - time) / 0.8))"
+            start: 0s
+            duration: 20s
+
+      - id: sub3
+        type: text
+        anchor: center
+        position: [360, 632]
+        size: [610, 88]
+        text: "No keyframes on the mouth. Change the audio, and it follows."
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 28
+          color: "$accent"
+          align: center
+          wrap: true
+          max_width: 600
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 10.0 ? 0 : (time < 14.2 ? min(1, (time - 10.0) / 0.4) : max(0, (15.0 - time) / 0.8))"
+            start: 0s
+            duration: 20s
+
+      - id: sub4
+        type: text
+        anchor: center
+        position: [360, 632]
+        size: [610, 88]
+        text: "Built entirely in MotionRust: paths, gradients and skinned meshes."
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 28
+          color: "$ink"
+          align: center
+          wrap: true
+          max_width: 600
+        opacity: 0
+        animations:
+          - property: opacity
+            expression: "time < 15.0 ? 0 : min(1, (time - 15.0) / 0.4)"
+            start: 0s
+            duration: 20s
+
+      - id: badge
+        type: rounded-rect
+        anchor: center
+        position: [360, 74]
+        size: [270, 42]
+        corner_radius: 21
+        style:
+          fill: "#101828"
+          stroke: "#2c4a6e"
+          stroke_width: 1.5
+        opacity: 0.85
+      - id: badge_text
+        type: text
+        anchor: center
+        position: [360, 74]
+        text: "LIP-SYNCED RIG"
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 15
+          color: "$accent"
+          letter_spacing: 3
+          align: center
+
+timelines:
+  - id: main
+    name: "Main"
+    fps: 30
+    duration: 20s
+    tracks:
+      - id: picture
+        name: "Picture"
+        order: 0
+        clips:
+          - id: head_clip
+            composition: head
+            start: 0s
+            duration: 20s
+      - id: voice
+        name: "Voiceover"
+        order: 1
+        clips:
+          - id: voice_clip
+            asset: voiceover
+            start: 0s
+            duration: 20s

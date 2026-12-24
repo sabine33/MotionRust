@@ -1,0 +1,229 @@
+composition:
+  id: showcase
+  name: "Graphics & Typography"
+  duration: 6s
+  background: "#0b1020"
+  defaults:
+    font: "@heading_font"
+
+layers:
+  - id: stage
+    name: "Stage"
+    objects:
+      # Panel: rounded rectangle, diagonal linear gradient, dashed stroke.
+      - id: panel
+        type: rounded-rect
+        position: [24px, 24px]
+        size: [592px, 432px]
+        corner_radius: 18px
+        style:
+          gradient:
+            type: linear
+            from: [0px, 0px]
+            to: [592px, 432px]
+            stops:
+              - offset: 0.0
+                color: "#16233f"
+              - offset: 1.0
+                color: "#0e1626"
+          stroke: "$sky"
+          stroke_width: 2px
+          dash: [10px, 6px]
+
+      # Heading with letter spacing and a character reveal. The font is
+      # resolved through the project's `fonts:` registry by family + weight.
+      - id: heading
+        type: text
+        text: "GRAPHICS"
+        position: [48px, 46px]
+        text_reveal:
+          mode: characters
+          start: 0.2
+          duration: 1.2
+        style:
+          font_family: "DejaVu Sans"
+          font_weight: 700
+          font_size: 44
+          color: "$ink"
+          letter_spacing: 4
+
+      # SVG document object: the ring + star badge loaded from assets/badge.svg,
+      # filled with a diagonal gradient using the even-odd fill rule.
+      - id: badge
+        type: svg
+        asset: badge_svg
+        position: [356px, 46px]
+        size: [68px, 68px]
+        fill_rule: evenodd
+        style:
+          gradient:
+            type: linear
+            from: [0px, 0px]
+            to: [68px, 68px]
+            stops:
+              - offset: 0.0
+                color: "$sky"
+              - offset: 1.0
+                color: "$violet"
+
+      # Rich-text spans: one accent-colored phrase inside a sentence.
+      - id: subheading
+        type: text
+        position: [48px, 108px]
+        spans:
+          - text: "Shapes, gradients & "
+          - text: "live type"
+            color: "$sky"
+          - text: "."
+        style:
+          font_size: 21
+          color: "$ink"
+
+      # Radial-gradient ellipse (the "sun").
+      - id: sun
+        type: ellipse
+        position: [466px, 36px]
+        size: [126px, 92px]
+        style:
+          gradient:
+            type: radial
+            center: [63px, 46px]
+            radius: 66px
+            stops:
+              - offset: 0.0
+                color: "#ffd166"
+              - offset: 1.0
+                color: "#f4845f"
+
+      # Hexagon outline gently rocking (rotation about its center anchor).
+      - id: hex
+        type: polygon
+        anchor: center
+        position: [102px, 240px]
+        size: [104px, 104px]
+        sides: 6
+        style:
+          fill: "rgba(56, 189, 248, 0.22)"
+          # Multi-pass stroke: a wide translucent halo under a crisp outline.
+          strokes:
+            - color: "rgba(56, 189, 248, 0.35)"
+              width: 9px
+              join: round
+            - color: "$sky"
+              width: 2.5px
+              join: round
+        animations:
+          - property: rotation
+            from: -12
+            to: 12
+            start: 0
+            duration: 3
+            easing: ease-in-out
+            repeat: infinite
+            yoyo: true
+
+      # Five-pointed star with a slow counter-rotation.
+      - id: star
+        type: star
+        anchor: center
+        position: [244px, 244px]
+        size: [104px, 104px]
+        star_points: 5
+        inner_radius: 21px
+        style:
+          fill: "$amber"
+          stroke: "#7c2d12"
+          stroke_width: 2px
+        animations:
+          - property: rotation
+            from: 0
+            to: 360
+            start: 0
+            duration: 6
+            easing: linear
+            repeat: infinite
+
+      # Freeform cubic path: dashed stroke, round caps/joins, trimmed ends.
+      - id: wave
+        type: path
+        position: [40px, 262px]
+        path: "M 0 20 C 120 -14, 240 56, 360 20 S 560 -14, 560 20"
+        modifiers:
+          - type: trim_path
+            start: 0.06
+            end: 0.94
+        style:
+          stroke: "$amber"
+          stroke_width: 4px
+          dash: [14px, 8px]
+          cap: round
+          join: round
+
+      # Wrapped paragraph (max width comes from the object's size).
+      - id: paragraph
+        type: text
+        text: "MotionRust lays out paragraphs with word wrapping, alignment, tracking and line height, measuring every glyph with the same font metrics it renders with."
+        position: [48px, 336px]
+        size: [340px, 84px]
+        style:
+          font_size: 15
+          color: "#cbd5e1"
+          line_height: 1.4
+          wrap: true
+
+      # Text set along a quadratic curve (text_path in local coordinates).
+      - id: curved
+        type: text
+        text: "TEXT ON A CURVE"
+        position: [40px, 432px]
+        text_path: "M 0 14 Q 135 -10 270 14"
+        text_path_offset: 3px
+        style:
+          font_size: 19
+          color: "$amber"
+          letter_spacing: 2
+
+      # Rectangle clipped by a diagonal clip path (top-left corner cut).
+      - id: clipped-bar
+        type: rect
+        position: [330px, 408px]
+        size: [252px, 40px]
+        clip_path: "M 0 40 L 64 0 L 252 0 L 252 40 Z"
+        style:
+          fill: "#2d8cff"
+
+      # Static path morph: an organic blob halfway to a rounded square.
+      - id: morph-blob
+        type: path
+        position: [470px, 176px]
+        size: [130px, 96px]
+        path: "M 65 2 C 100 2 128 30 128 56 C 128 86 96 94 64 94 C 32 94 2 84 2 52 C 2 26 30 2 65 2 Z"
+        morph_path: "M 10 8 L 120 8 L 120 88 L 10 88 Z"
+        morph: 0.45
+        style:
+          fill: "$violet"
+
+      # Procedural pattern fills.
+      - id: checker-swatch
+        type: rect
+        position: [424px, 348px]
+        size: [84px, 48px]
+        style:
+          pattern:
+            type: checker
+            cell: 12
+            color_a: "#f8fafc"
+            color_b: "#334155"
+
+      - id: stripes-swatch
+        type: rect
+        position: [520px, 348px]
+        size: [72px, 48px]
+        style:
+          pattern:
+            type: stripes
+            period: 12
+            duty: 0.5
+            angle: 25
+            color_a: "#f59e0b"
+            color_b: "#7c2d12"

@@ -1,0 +1,26 @@
+# Included file (merged into the main project). Only assets, fonts, components,
+# compositions and timelines merge. `${accent}` is a main-project variable and
+# is substituted after includes are merged.
+schema: motionrust/v2
+components:
+  kicker_tag:
+    name: "Kicker tag"
+    params:
+      label: {type: string, required: true}
+      tint: {default: "${accent}"}
+    defaults: {font_size: 16}
+    objects:
+      - id: pill
+        type: rounded-rect
+        size: [180px, 30px]
+        corner_radius: 15
+        style:
+          fill: "rgba(15, 23, 42, 0.86)"
+          strokes:
+            - {color: "{{tint}}", width: 2}
+      - id: text
+        type: text
+        text: "{{label}}"
+        position: [12px, 6px]
+        size: [160px, 20px]
+        style: {font_size: 16, color: "{{tint}}"}

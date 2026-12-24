@@ -1,0 +1,28 @@
+# External composition file (referenced with `file:` in the main project).
+schema: motionrust/v2
+composition:
+  id: external_scene
+  name: "External Scene"
+  duration: 2s
+  background: "#111827"
+assets:
+  ext_font:
+    type: font
+    src: "../assets/DejaVuSans-Bold.ttf"
+layers:
+  - id: content
+    objects:
+      - id: ext_title
+        type: text
+        text: "External composition file"
+        position: [40, 40]
+        size: [560, 40]
+        style: {font: "@ext_font", font_size: 24, color: "#f8fafc"}
+      - id: ext_box
+        type: rounded-rect
+        position: [40, 100]
+        size: [120, 60]
+        corner_radius: 14
+        style: {fill: "#38bdf8"}
+        animations:
+          - {property: x, from: 40, to: 460, start: 0s, duration: 2s, easing: ease-in-out}
