@@ -1,0 +1,67 @@
+schema: motionrust/v2
+components:
+  stat_card:
+    params:
+      value: {default: "98%"}
+      label: {default: "customer satisfaction"}
+      accent: {default: "#22d3ee"}
+      panel: {default: "rgba(15, 23, 42, 0.78)"}
+      text_color: {default: "#f8fafc"}
+      muted_color: {default: "#94a3b8"}
+      start: {default: 0}
+    objects:
+      - id: panel
+        type: rounded-rect
+        position: [0, 0]
+        size: [360, 220]
+        corner_radius: 22
+        style: {fill: "{{panel}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.4, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "24 * (1 - ease_out(clamp((time - {{start}})/0.55, 0, 1)))"
+      - id: underline
+        type: rect
+        position: [36, 130]
+        size: [64, 6]
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.2)/0.4, 0, 1)"
+      - id: value
+        type: text
+        text: "{{value}}"
+        position: [36, 36]
+        size: [300, 100]
+        style:
+          font_size: 88
+          color: "{{text_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.1)/0.45, 0, 1)"
+          - property: y
+            start: 0s
+            duration: 999s
+            expression: "36 + 24 * (1 - ease_out(clamp((time - {{start}} - 0.1)/0.55, 0, 1)))"
+      - id: label
+        type: text
+        text: "{{label}}"
+        position: [36, 150]
+        size: [300, 36]
+        style:
+          font_size: 24
+          color: "{{muted_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.25)/0.4, 0, 1)"

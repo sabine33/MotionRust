@@ -1,0 +1,67 @@
+schema: motionrust/v2
+components:
+  lower_third:
+    params:
+      name: {default: "Alex Sharma"}
+      role: {default: "Host & Producer"}
+      accent: {default: "#38bdf8"}
+      panel: {default: "rgba(9, 14, 26, 0.82)"}
+      text_color: {default: "#f8fafc"}
+      muted_color: {default: "#a8b3c7"}
+      start: {default: 0}
+    objects:
+      - id: panel
+        type: rounded-rect
+        position: [0, 0]
+        size: [620, 116]
+        corner_radius: 18
+        style: {fill: "{{panel}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.35, 0, 1)"
+          - property: x
+            start: 0s
+            duration: 999s
+            expression: "-40 * (1 - ease_out(clamp((time - {{start}})/0.5, 0, 1)))"
+      - id: accent
+        type: rect
+        position: [0, 0]
+        size: [10, 116]
+        style: {fill: "{{accent}}"}
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}})/0.35, 0, 1)"
+          - property: x
+            start: 0s
+            duration: 999s
+            expression: "-40 * (1 - ease_out(clamp((time - {{start}})/0.5, 0, 1)))"
+      - id: name
+        type: text
+        text: "{{name}}"
+        position: [36, 22]
+        size: [540, 48]
+        style:
+          font_size: 42
+          color: "{{text_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.15)/0.4, 0, 1)"
+      - id: role
+        type: text
+        text: "{{role}}"
+        position: [36, 72]
+        size: [540, 32]
+        style:
+          font_size: 24
+          color: "{{muted_color}}"
+        animations:
+          - property: opacity
+            start: 0s
+            duration: 999s
+            expression: "clamp((time - {{start}} - 0.25)/0.4, 0, 1)"
