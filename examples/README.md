@@ -2,7 +2,7 @@
 
 ## Showcase films
 
-Four original 8-second films, each rendered from a single MotionScript file with an original synthesized score. Click a poster to watch it on [motionrust.pages.dev](https://motionrust.pages.dev/#examples); generators, YAML, fonts and scores live in [`showcase/`](showcase/).
+Five original films, each rendered from a single MotionScript file: four 8-second 2D shorts with original synthesized scores in [`showcase/`](showcase/), plus the 10-second native 3D **Solar System** in [`3d-solar-system/`](3d-solar-system/). Click a poster to watch them on [motionrust.pages.dev](https://motionrust.pages.dev/#examples).
 
 <table width="100%">
   <tr>
@@ -25,20 +25,27 @@ Four original 8-second films, each rendered from a single MotionScript file with
       <a href="https://motionrust.pages.dev/#film-wander"><strong>▶ Wander</strong></a> — a paper-cut parallax postcard
     </td>
   </tr>
+  <tr>
+    <td colspan="2" width="100%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-solar-system"><img src="../docs/assets/showcase-solar-system.jpg" alt="The Solar System — a native 3D orrery with the Sun, eight planets, moons, Saturn's rings and orbit guides" width="62%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-solar-system"><strong>▶ The Solar System</strong></a> — native CPU 3D: procedural planets, point-light Sun, Saturn's rings, starfield, bloom
+    </td>
+  </tr>
 </table>
 
-<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four films at motionrust.pages.dev</a></strong></p>
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all five films at motionrust.pages.dev</a></strong></p>
 
 ## Bundled feature examples
 
-Four additional self-contained, runnable MotionScript projects cover individual subsystems. Every asset they need (fonts, audio, placeholder media) is committed — a fresh clone can validate and render any of them.
+Five additional self-contained, runnable MotionScript projects cover individual subsystems. Every asset they need (fonts, audio, placeholder media) is committed — a fresh clone can validate and render any of them.
 
 | Example | What it demonstrates | Start command |
 | :-- | :-- | :-- |
 | [`graphics-typography`](graphics-typography/) | Shapes, gradients, patterns, SVG, paths, trim/morph, strokes, rich text, text-on-path, font registry | `motionrust check examples/graphics-typography/video.yaml` |
 | [`character-physics`](character-physics/) | Character rigs, IK, sprite atlas, Rapier rigid bodies/joints, particles, flocking, rope, cloth | `motionrust check examples/character-physics/video.yaml` |
 | [`talking-head`](talking-head/) | Skinned face built from paths/meshes, automatic lip-sync from `voiceover.wav`, audio-reactive eyebrows, subtitles | `motionrust check examples/talking-head/talking_head.yaml` |
-| [`full-schema`](full-schema/) | A single strict-valid project touching the **entire** `motionrust/v1` schema | `motionrust check examples/full-schema/video.yaml` |
+| [`full-schema`](full-schema/) | A single strict-valid project touching the **entire** `motionrust/v1` schema (including native 3D) | `motionrust check examples/full-schema/video.yaml` |
+| [`3d-solar-system`](3d-solar-system/) | Native CPU 3D: procedural Sun, eight planets, moons, Saturn's rings, orbit guides, starfield, bloom; four compositions | `motionrust check examples/3d-solar-system/video.yaml` |
 
 ## Render previews and videos
 

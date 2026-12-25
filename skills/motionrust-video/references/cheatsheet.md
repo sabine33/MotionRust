@@ -118,12 +118,15 @@ so write them from the project root.
   background: "#000000"
   color: {palette: {local: "#f00"}}
   defaults: {font_size: 40}
-  camera:                       # optional 2D composition camera
-    zoom: 1.1                   # > 1 magnifies (default 1)
+  camera:                       # optional 2D composition camera (or perspective 3D)
+    projection: 2d              # 2d (default) | perspective (native 3D pass)
+    zoom: 1.1                   # > 1 magnifies (default 1; 2D)
     target: [640, 360]          # canvas point kept fixed (default center; alias: center)
-    position: [0, 0]            # pan offset px (camera right → scene shifts left)
-    rotation: 0                 # roll degrees around target
-    fov: 45                     # reserved for the 3D camera; unused in 2D
+    position: [0, 0]            # pan offset px (2D); [x,y,z] world position in 3D
+    rotation: 0                 # roll degrees around target (2D); [rx,ry,rz] in 3D
+    fov: 45                     # used by the perspective 3D camera; ignored in 2D
+    # 3D-only camera keys: near, far, sky (none|stars|space), sky_density,
+    # sky_seed, sky_nebula, bloom, bloom_threshold, bloom_radius, exposure, ssaa
     animate:                    # same animation entries as objects
       - {property: camera.zoom, from: 1.0, to: 1.35, start: 0s, duration: 4s, easing: ease-in-out}
       - {property: camera.position.x, from: 0, to: 120, start: 0s, duration: 4s}
@@ -478,6 +481,51 @@ Constants: `pi tau e`. Operators: `+ - * / % ^ ! == != < <= > >= && || ?:`
   to keyframes like any other expression error.
 
 ---
+
+
+## Native 3D (Phase 1)
+
+```yaml
+camera: {projection: perspective, fov: 45, position: [0, 120, 420], target: [0, 0, 0],
+         sky: space, bloom: 0.9, exposure: 1.05, ssaa: 1}
+layers:
+  - id: scene
+    objects:
+      - {id: sun_light, type: light, position: [0, 0, 0],
+         light: {kind: point, color: "#fff0d2", intensity: 2.5, range: 0}}
+      - {id: ambient, type: light, light: {kind: ambient, intensity: 0.18}}
+      - id: planet
+        type: mesh
+        position: [0, 0, 0]         # [x, y, z]; also scale [x,y,z], rotation [rx,ry,rz]
+        mesh:
+          primitive: sphere         # sphere|box|plane|torus|ring|cylinder|cone|disc
+          radius: 8                 # box: size [w,h,d]; ring: inner_radius/outer_radius
+          segments: 48              # ring: 64-256; also rings: 24
+          material:
+            pattern: earth          # solid|noise|bands|earth|mars|rock|sun|rings
+            color: "#0d3f8f"        # palette base colours (color2, color3, spot_color)
+            atmosphere: "#4ea3ff"
+            atmosphere_strength: 1.0
+            roughness: 0.5
+            specular: 0.4
+            seed: 4
+        animations:                 # position.x/y/z, rotation.x/y/z, scale.x/y/z
+          - {property: position.x, expression: "90 * cos(0.5 * time)", start: 0s, duration: 10s}
+          - {property: position.z, expression: "90 * sin(0.5 * time)", start: 0s, duration: 10s}
+          - {property: rotation.y, expression: "24 * time", start: 0s, duration: 10s}
+```
+
+- Inline mesh: `mesh.vertices: [[x,y,z],…]`, `mesh.faces: [[i,j,k],…]`, optional
+  `mesh.uvs`, `mesh.flat_shading` (default true).
+- Material extras: `emissive`, `emissive_strength`, `opacity`,
+  `double_sided`, `spot_lat`/`spot_lon`/`spot_radius` (oval storm on `bands`),
+  `bands`, `turbulence`, `scale`, `texture_width`/`texture_height`.
+- Light kinds: `point` (default, uses object 3D position; `range: 0` = no
+  falloff), `directional` (`direction: [x,y,z]`), `ambient`.
+- 3D errors: `E112` bad camera projection/fov/near/far/bloom/exposure;
+  `E113` invalid mesh/light or missing `mesh:`/`light:` block.
+- Coordinates: +Y up, right-handed, world units = pixels. The 3D pass renders
+  behind 2D overlays in the same composition. See `motionrust docs 3d`.
 
 ## Effects
 

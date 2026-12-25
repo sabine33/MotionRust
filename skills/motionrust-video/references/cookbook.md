@@ -724,7 +724,9 @@ compositions:
 ```
 
 * Zoom > 1 magnifies about `target`; `position` pans (in screen pixels);
-  `rotation` rolls around `target`; `fov` is accepted (stored, unused in 2D).
+  `rotation` rolls around `target`; `fov` is used by the perspective 3D
+  camera and ignored in 2D. Add `projection: perspective` for native 3D
+  (see §31).
 * `animate:` entries use the normal animation DSL (`from/to`, `keyframes`,
   `expression`, `start/delay/duration`, `easing`, `repeat`, `yoyo`, `reverse`).
   Properties: `camera.zoom`, `camera.fov`, `camera.position(.x/.y)`,
@@ -994,3 +996,76 @@ motionrust render video.yaml --output out --mp4
   compositions; pass `--strict` to fail on warnings in CI.
 * `motionrust docs <topic>` works offline inside the binary; `doctor` checks
   the `video` feature and FFmpeg/FFprobe availability.
+
+---
+
+## 31. Native 3D scene (mesh + procedural material + light + 3D camera)
+
+Use `camera.projection: perspective` and `type: mesh` / `type: light` objects.
+The 3D pass renders behind 2D text overlays; 3D transforms/animations accept
+`position.x/y/z`, `rotation.x/y/z`, `scale.x/y/z`.
+
+```yaml
+schema: motionrust/v1
+validation: strict
+project:
+  name: "3D orb"
+  settings: {width: 960, height: 540, fps: 30, duration: 4s, background: "#01020a"}
+compositions:
+  - id: main
+    duration: 4s
+    camera:
+      projection: perspective
+      fov: 42
+      position: [0, 80, 320]
+      target: [0, 0, 0]
+      sky: stars
+      bloom: 0.8
+      bloom_threshold: 0.78
+      exposure: 1.05
+      animate:
+        - {property: camera.position.x, expression: "280 * cos(0.18 * time)", start: 0s, duration: 4s}
+        - {property: camera.position.z, expression: "280 * sin(0.18 * time)", start: 0s, duration: 4s}
+    layers:
+      - id: scene
+        objects:
+          - {id: ambient, type: light, light: {kind: ambient, color: "#5a74b8", intensity: 0.2}}
+          - {id: key, type: light, position: [0, 60, 60],
+             light: {kind: point, color: "#fff0d2", intensity: 2.4, range: 0}}
+          - id: sun
+            type: mesh
+            mesh: {primitive: sphere, radius: 18, segments: 32, rings: 16,
+                   material: {pattern: sun, emissive_strength: 1.6}}
+          - id: earth
+            type: mesh
+            mesh:
+              primitive: sphere
+              radius: 10
+              segments: 48
+              rings: 24
+              material:
+                pattern: earth
+                color: "#0d3f8f"
+                color2: "#2f8a4a"
+                color3: "#f2f8ff"
+                atmosphere: "#57a8ff"
+                atmosphere_strength: 1.0
+                roughness: 0.48
+                specular: 0.45
+            animations:
+              - {property: position.x, expression: "70 * cos(0.7 * time)", start: 0s, duration: 4s}
+              - {property: position.z, expression: "70 * sin(0.7 * time)", start: 0s, duration: 4s}
+              - {property: rotation.y, expression: "35 * time", start: 0s, duration: 4s}
+```
+
+Check/render:
+
+```bash
+motionrust check scene3d.yaml
+motionrust frame scene3d.yaml --composition main --time 2s --output orb.png
+motionrust render scene3d.yaml --composition main --output out3d --mp4 --codec h264
+```
+
+Verify conventions: `motionrust docs 3d`; full solar-system source:
+`examples/3d-solar-system/video.yaml`. Invalid camera values are `E112`;
+invalid/missing mesh or light blocks are `E113`.

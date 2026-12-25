@@ -8,13 +8,15 @@ description: >-
   physics scene, or when working with a `video.yaml` / `video.json` /
   `*.motion.yaml` project, the `motionrust` CLI, timelines, compositions,
   sprite sheets, rigs, Rapier physics scenes, project variables/batch
-  renders, the composition camera, snapshot/lint/keyframes/preview, or the
+  renders, the composition camera, native 3D scenes (mesh, light, perspective
+  camera, procedural materials), snapshot/lint/keyframes/preview, or the
   built-in block library (catalog/add), or rendering PNG frames / MP4 from
   MotionRust. Trigger on "motionrust", "motionscript", "motionrust/v1",
   "motionrust render", "render a video from YAML", "animate this in Rust",
   "motionrust preview", "motionrust lint", "project variables", "render
-  --batch", "block library", or a request to fix diagnostic codes like
-  E002 / E050 / E090 / E110 / E111.
+  --batch", "block library", "3D scene", "mesh", "perspective camera", or a
+  request to fix diagnostic codes like E002 / E050 / E090 / E110 / E111 /
+  E112 / E113.
 ---
 
 # MotionRust video creation
@@ -27,6 +29,7 @@ GPU path, no browser, and no imperative draw code.
 ```
 video.yaml|json → includes merge → ${var} substitution → validate schema motionrust/v1
                 → CompiledProject → evaluate(t) → RGBA raster (2×2 SSAA)
+                → optional native 3D pass (z-buffer, lights, sky, bloom)
                 → camera view → effects → PNG frames | AV1-MP4
 ```
 
@@ -34,7 +37,7 @@ Everything is deterministic: identical input → identical frames.
 
 ## Showcase
 
-Four 8-second films, each built from a single MotionScript file — click a poster to watch on [motionrust.pages.dev](https://motionrust.pages.dev/#examples). Sources live in [`examples/showcase/`](https://github.com/sabine33/MotionRust/tree/main/examples/showcase) (`lumen`, `orbital`, `afterglow`, `wander`) with generators, fonts and original scores.
+Five films, each built from a single MotionScript file — four 8-second 2D shorts in [`examples/showcase/`](https://github.com/sabine33/MotionRust/tree/main/examples/showcase) (`lumen`, `orbital`, `afterglow`, `wander`) with generators, fonts and original scores, plus the 10-second native 3D **The Solar System** in [`examples/3d-solar-system/`](https://github.com/sabine33/MotionRust/tree/main/examples/3d-solar-system). Click a poster to watch on [motionrust.pages.dev](https://motionrust.pages.dev/#examples).
 
 <table width="100%">
   <tr>
@@ -51,6 +54,11 @@ Four 8-second films, each built from a single MotionScript file — click a post
     </td>
     <td width="50%" valign="top" align="center">
       <a href="https://motionrust.pages.dev/#film-wander"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" width="100%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-solar-system"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-solar-system.jpg" alt="The Solar System — native 3D orrery with the Sun, eight planets, moons, Saturn's rings and orbit guides" width="62%"></a>
     </td>
   </tr>
 </table>
@@ -94,9 +102,10 @@ cargo build --release --no-default-features # PNG-only build (fast)
 
 Binary: `target/release/motionrust`.
 
-The four bundled examples (`examples/graphics-typography`,
-`examples/character-physics`, `examples/talking-head`, `examples/full-schema`)
-are self-contained: their fonts, audio and placeholder media are committed.
+The five bundled examples (`examples/graphics-typography`,
+`examples/character-physics`, `examples/talking-head`, `examples/full-schema`,
+`examples/3d-solar-system`) are self-contained: their fonts, audio and
+placeholder media are committed.
 
 Decide up front whether you need `--mp4`:
 
@@ -535,7 +544,7 @@ motionrust render video.yaml --batch rows.json --mp4 --output "renders/{name}.mp
 # rows.json: [{"name":"a","headline":"Hello","accent":"#38bdf8"}, ...]
 ```
 
-### Composition camera (2D)
+### Composition camera (2D + perspective 3D)
 
 ```yaml
 compositions:
@@ -545,7 +554,7 @@ compositions:
       target: [640, 360]       # canvas point kept fixed (default center; alias: center)
       position: [0, 0]         # pan offset px (camera right → scene shifts left)
       rotation: 0              # roll degrees around target
-      fov: 45
+      fov: 45                  # used by the 3D perspective camera; ignored in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.35, start: 0s, duration: 4s, easing: ease-in-out}
         - {property: camera.position.x, from: 0, to: 120, start: 0s, duration: 5s, expression: "60 * sin(time)"}
@@ -558,6 +567,37 @@ Animatable camera properties: `camera.zoom`, `camera.fov`,
 composition and to composition clips inside timelines; identity cameras are a
 zero-cost no-op. Invalid zoom is `E111`. Declare the camera on the composition,
 not inside a component instance.
+
+**Native 3D (Phase 1 / Level 11 core):** add `projection: perspective` and a
+3D camera (`position: [x,y,z]`, `target: [x,y,z]`, `rotation: [rx,ry,rz]`,
+`near`, `far`, `sky: none|stars|space`, `bloom`, `exposure`, `ssaa`), then add
+`type: mesh` objects (procedural `sphere`/`box`/`plane`/`torus`/`ring`/
+`cylinder`/`cone`/`disc` or inline `vertices`/`faces`, with a procedural
+`material.pattern`: `solid`, `noise`, `bands`, `earth`, `mars`, `rock`, `sun`,
+`rings`) and `type: light` objects (`point`, `directional`, `ambient`). Mesh
+transforms and animations accept 3 components (`position.x/y/z`,
+`rotation.x/y/z`, `scale.x/y/z`). The 3D pass renders behind 2D overlays; 2D
+objects are not depth-tested against 3D geometry. See `motionrust docs 3d`,
+`docs/3d.md` and `examples/3d-solar-system/` for a complete solar system.
+
+```yaml
+camera:
+  projection: perspective
+  fov: 42
+  position: [0, 220, 520]
+  target: [0, 0, 0]
+  sky: space
+  bloom: 0.9
+layers:
+  - id: scene
+    objects:
+      - {id: key, type: light, position: [0, 0, 0],
+         light: {kind: point, color: "#fff0d2", intensity: 2.5}}
+      - id: sun
+        type: mesh
+        mesh: {primitive: sphere, radius: 24,
+               material: {pattern: sun, emissive_strength: 1.6}}
+```
 
 ### Built-in blocks
 
@@ -633,14 +673,15 @@ A non-trivial MP4 is more than a few hundred bytes and contains `moov`.
 
 | File | Contents |
 | :-- | :-- |
-| `references/cheatsheet.md` | grammar, units, every object/style/animation field, defaults, variables, camera, scripting, blocks, JSON shape, CLI |
+| `references/cheatsheet.md` | grammar, units, every object/style/animation field, defaults, variables, camera, native 3D mesh/light/material, scripting, blocks, JSON shape, CLI |
 | `references/cookbook.md` | tested recipes: title card, kinetic text, light shafts, particles, sprites, morph, film timeline, physics, character, media, camera, variables/batch, blocks, review loop |
-| `references/troubleshooting.md` | diagnostic codes (`E110`/`E111` included) with fixes, lint findings, variables/batch/camera/block pitfalls, blank frames, JSON/`includes` limitation, performance |
+| `references/troubleshooting.md` | diagnostic codes (`E110`–`E113` included) with fixes, lint findings, variables/batch/camera/3D/block pitfalls, blank frames, JSON/`includes` limitation, performance |
 | `references/advanced.md` | components (animation templating), characters/rigs, physics, audio/video metadata, `audio_react`, includes, variables/batch, camera internals, tooling/QA, render performance |
 | `references/full-schema-example.yaml` | **complete single-file schema sample** (all features; strict-valid; runnable copy in `examples/full-schema/`) |
 
 Repo references (if the engine checkout is available):
 `docs/schema.md` (field reference),
+`docs/3d.md` (native 3D renderer guide),
 `docs/motionscript-guide.md` (build guide),
 `docs/ROADMAP.md` (capabilities and the Level 20 roadmap),
 `blocks/*.yaml` (9 built-in block components),

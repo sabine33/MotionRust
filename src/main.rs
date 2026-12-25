@@ -29,7 +29,7 @@ use motionrust::timeline::TimelineEvaluator;
 #[command(
     name = "motionrust",
     version,
-    about = "MotionRust Engine — declarative 2D motion graphics renderer"
+    about = "MotionRust Engine — declarative 2D & native 3D motion graphics renderer"
 )]
 struct Cli {
     #[command(subcommand)]

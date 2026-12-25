@@ -1,6 +1,6 @@
 # MotionRust Roadmap
 
-**One file in. Cinema out. 2D today, 3D next.** MotionRust is building the
+**One file in. Cinema out. 2D and native 3D.** MotionRust is building the
 one-file motion studio: a complete, declarative, pure-Rust motion-graphics and
 video engine where any 2D or 3D explainer, promo, title sequence, data story,
 character scene or social clip is expressible in a single MotionScript project
@@ -22,8 +22,11 @@ change based on community feedback.
   sequences, sprites and sprite state machines, pure-CPU 2×2 SSAA rasterizer.
 - [x] **Compositing** — 14 blend modes and 17 effect types (blur, glow,
   shadows, rim light, color grading, grain, distortions, …).
-- [x] **2D / 2.5D camera** — zoom, pan, roll and animatable tracks; 3D camera
-  fields are reserved for native 3D rendering.
+- [x] **2D / 2.5D camera** — zoom, pan, roll and animatable tracks.
+- [x] **Native 3D rendering (Phase 1)** — perspective camera, z-buffered mesh
+  rasterizer, procedural primitives and inline meshes, 3D transforms and
+  animation, procedural material patterns, point/directional/ambient lights,
+  transparent rings, starfield/nebula sky, bloom and filmic tone mapping.
 - [x] **Characters** — bone hierarchies, FK, two-bone IK, skinned meshes, sprite
   rigs, expressions/visemes and automatic audio-driven lip-sync.
 - [x] **Physics** — Rapier 2D rigid bodies/joints/springs plus deterministic
@@ -41,10 +44,12 @@ change based on community feedback.
 Every level ships with schema + strict validation + docs + a runnable example +
 automated tests/snapshot checks + release notes.
 
-- [ ] **Level 11 · 3D rendering core** — perspective camera, depth buffer, 3D
-  meshes, transforms, z-sorting and depth of field.
-- [ ] **Level 12 · Materials & lighting** — PBR materials, point/directional/
-  spot lights, shadows, environment maps and normal maps.
+- [ ] **Level 11 · 3D rendering core** — Phase 1 shipped: perspective camera,
+  depth buffer, 3D meshes, transforms and transparent back-to-front sorting;
+  depth of field and further 3D core work remain.
+- [ ] **Level 12 · Materials & lighting** — Phase 1 ships procedural material
+  patterns, point/directional/ambient lights and atmospheric rim glow; PBR
+  textures, spot lights, shadows, environment maps and normal maps remain.
 - [ ] **Level 13 · 3D pipeline & interop** — glTF/GLB import, extruded text,
   billboard layers, and 2D↔3D compositing in one composition.
 - [ ] **Level 14 · 3D physics** — rigid bodies, joints, cloth and collisions in

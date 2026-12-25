@@ -1878,9 +1878,33 @@ fn compile_camera(
         }
     };
 
+    let projection = match ast.projection.as_deref() {
+        Some(p) => match CameraProjection::parse(p) {
+            Ok(v) => v,
+            Err(msg) => {
+                report.push(Diagnostic::error(
+                    "E112",
+                    msg,
+                    loc.clone().with_property("camera.projection"),
+                ));
+                CameraProjection::TwoD
+            }
+        },
+        None => CameraProjection::TwoD,
+    };
+
+    // 3D perspective defaults match `CameraState::default()` (eye on +Z
+    // looking at the origin); 2D keeps the legacy canvas-centred target.
+    let (default_pos, default_target) = match projection {
+        CameraProjection::Perspective => ([0.0, 0.0, 1000.0], [0.0, 0.0, 0.0]),
+        CameraProjection::TwoD => (
+            [0.0, 0.0, 0.0],
+            [width as f64 / 2.0, height as f64 / 2.0, 0.0],
+        ),
+    };
     let mut base = crate::animation::CameraState {
-        position: [0.0, 0.0, 0.0],
-        target: [width as f64 / 2.0, height as f64 / 2.0, 0.0],
+        position: default_pos,
+        target: default_target,
         rotation_deg: [0.0, 0.0, 0.0],
         zoom: 1.0,
         fov_deg: 45.0,
@@ -1903,10 +1927,109 @@ fn compile_camera(
         }
     }
     if let Some(r) = ast.rotation {
-        base.rotation_deg[2] = r;
+        base.rotation_deg = r.to_degrees_array();
     }
     if let Some(f) = ast.fov {
-        base.fov_deg = f.clamp(1.0, 179.0);
+        if !f.is_finite() || !(1.0..179.0).contains(&f) {
+            report.push(Diagnostic::error(
+                "E112",
+                format!("camera.fov must be between 1 and 179 degrees, got {f}"),
+                loc.clone().with_property("camera.fov"),
+            ));
+        } else {
+            base.fov_deg = f;
+        }
+    }
+
+    // Native 3D pass settings (clip planes, procedural sky, bloom, SSAA).
+    let mut settings3d = crate::three_d::Camera3dSettings::default();
+    if let Some(v) = ast.near {
+        if !v.is_finite() || v <= 0.0 {
+            report.push(Diagnostic::error(
+                "E112",
+                format!("camera.near must be positive, got {v}"),
+                loc.clone().with_property("camera.near"),
+            ));
+        } else {
+            settings3d.near = v as f32;
+        }
+    }
+    if let Some(v) = ast.far {
+        if !v.is_finite() || v <= 0.0 {
+            report.push(Diagnostic::error(
+                "E112",
+                format!("camera.far must be positive, got {v}"),
+                loc.clone().with_property("camera.far"),
+            ));
+        } else {
+            settings3d.far = v as f32;
+        }
+    }
+    if let Some(s) = ast.sky.as_deref() {
+        match crate::three_d::SkyKind::parse(s) {
+            Ok(k) => settings3d.sky = k,
+            Err(msg) => report.push(Diagnostic::error(
+                "E112",
+                msg,
+                loc.clone().with_property("camera.sky"),
+            )),
+        }
+    }
+    if let Some(v) = ast.sky_density {
+        if v.is_finite() && v >= 0.0 {
+            settings3d.sky_density = v as f32;
+        } else {
+            report.push(Diagnostic::error(
+                "E112",
+                "camera.sky_density must be non-negative and finite".to_string(),
+                loc.clone().with_property("camera.sky_density"),
+            ));
+        }
+    }
+    if let Some(v) = ast.sky_seed {
+        if v.is_finite() {
+            settings3d.sky_seed = v.abs() as u32;
+        }
+    }
+    if let Some(v) = ast.sky_nebula {
+        if v.is_finite() {
+            settings3d.sky_nebula = v.clamp(0.0, 2.0) as f32;
+        }
+    }
+    if let Some(v) = ast.bloom {
+        if v.is_finite() && v >= 0.0 {
+            settings3d.bloom = v as f32;
+        } else {
+            report.push(Diagnostic::error(
+                "E112",
+                "camera.bloom must be non-negative and finite".to_string(),
+                loc.clone().with_property("camera.bloom"),
+            ));
+        }
+    }
+    if let Some(v) = ast.bloom_threshold {
+        if v.is_finite() && v >= 0.0 {
+            settings3d.bloom_threshold = v as f32;
+        }
+    }
+    if let Some(v) = ast.bloom_radius {
+        if v.is_finite() && v > 0.0 {
+            settings3d.bloom_radius = v as f32;
+        }
+    }
+    if let Some(v) = ast.exposure {
+        if v.is_finite() && v >= 0.0 {
+            settings3d.exposure = v as f32;
+        } else {
+            report.push(Diagnostic::error(
+                "E112",
+                "camera.exposure must be non-negative and finite".to_string(),
+                loc.clone().with_property("camera.exposure"),
+            ));
+        }
+    }
+    if let Some(v) = ast.ssaa {
+        settings3d.ssaa = v.clamp(1, 3);
     }
 
     let mut tracks = Vec::new();
@@ -2015,7 +2138,12 @@ fn compile_camera(
         });
     }
 
-    Some(CompiledCamera { base, tracks })
+    Some(CompiledCamera {
+        base,
+        tracks,
+        projection,
+        settings3d,
+    })
 }
 
 /// Extract top-level `variables:` (mapping or list form), merge overrides, strip
@@ -2629,7 +2757,7 @@ fn compile_single_object(
                     format!("unknown object type '{}' on object '{}'", ast.kind, ast.id),
                     obj_loc.clone().with_property("type"),
                 )
-                .with_hint("Supported types: rect, rounded-rect, circle, ellipse, line, polygon, star, path, svg, text, image, group, null."),
+                .with_hint("Supported types: rect, rounded-rect, circle, ellipse, line, polygon, star, path, svg, text, image, group, null, mesh, light."),
             );
             ObjectKind::Custom(ast.kind.clone())
         }
@@ -2644,8 +2772,8 @@ fn compile_single_object(
 
     let pos = ast
         .position
-        .map(|p| p.resolve(ref_w, ref_h))
-        .unwrap_or([0.0, 0.0]);
+        .map(|p| p.resolve3(ref_w, ref_h, 1.0))
+        .unwrap_or([0.0, 0.0, 0.0]);
 
     let default_size = match kind {
         ObjectKind::Group | ObjectKind::Null => [0.0, 0.0],
@@ -2673,7 +2801,11 @@ fn compile_single_object(
         .map(|r| r.resolve(size[0].min(size[1]).max(1.0)) as f32);
 
     let scale = ast.scale.unwrap_or_default();
-    let rotation_deg = ast.rotation.map(|a| a.to_degrees() as f32).unwrap_or(0.0);
+    let rotation_xyz = ast
+        .rotation
+        .map(|r| r.to_degrees_array())
+        .unwrap_or([0.0, 0.0, 0.0]);
+    let rotation_deg = rotation_xyz[2] as f32;
 
     let default_opacity = item
         .defaults
@@ -2702,16 +2834,36 @@ fn compile_single_object(
     let pivot = pivot_spec.resolve(size[0], size[1]);
 
     let visible = ast.visible.unwrap_or(true);
-    let (parent_world_pos, parent_scale, parent_rot, parent_opacity, parent_visible) = match parent
-    {
+    let (
+        parent_world_pos,
+        parent_scale,
+        parent_rot,
+        parent_opacity,
+        parent_visible,
+        parent_world_z,
+        parent_scale_z,
+        parent_rot_xyz,
+    ) = match parent {
         Some(p) => (
             p.transform.world_position,
             p.transform.world_scale,
             p.transform.world_rotation_deg,
             p.transform.effective_opacity,
             p.effective_visible,
+            p.transform.world_position_z,
+            p.transform.world_scale_z,
+            p.transform.world_rotation_xyz_deg,
         ),
-        None => ([0.0, 0.0], [1.0, 1.0], 0.0, layer_opacity, layer_visible),
+        None => (
+            [0.0, 0.0],
+            [1.0, 1.0],
+            0.0,
+            layer_opacity,
+            layer_visible,
+            0.0,
+            1.0,
+            [0.0, 0.0, 0.0],
+        ),
     };
 
     let world_position = [
@@ -2722,16 +2874,34 @@ fn compile_single_object(
         parent_scale[0] * (scale.x as f32),
         parent_scale[1] * (scale.y as f32),
     ];
+    let world_position_z = parent_world_z + (pos[2] as f32) * parent_scale_z;
+    let world_scale_z = parent_scale_z * (scale.z as f32);
+    let local_rotation_xyz = [
+        rotation_xyz[0] as f32,
+        rotation_xyz[1] as f32,
+        rotation_xyz[2] as f32,
+    ];
+    let world_rotation_xyz = [
+        parent_rot_xyz[0] + local_rotation_xyz[0],
+        parent_rot_xyz[1] + local_rotation_xyz[1],
+        parent_rot_xyz[2] + local_rotation_xyz[2],
+    ];
 
     let transform = CompiledTransform {
         position: [pos[0] as f32, pos[1] as f32],
         world_position,
+        position_z: pos[2] as f32,
+        world_position_z,
         size: [size[0] as f32, size[1] as f32],
         radius,
         scale: [scale.x as f32, scale.y as f32],
         world_scale,
+        scale_z: scale.z as f32,
+        world_scale_z,
         rotation_deg,
         world_rotation_deg: parent_rot + rotation_deg,
+        rotation_xyz_deg: local_rotation_xyz,
+        world_rotation_xyz_deg: world_rotation_xyz,
         opacity,
         effective_opacity: (parent_opacity * opacity).clamp(0.0, 1.0),
         anchor: [anchor[0] as f32, anchor[1] as f32],
@@ -3509,6 +3679,104 @@ fn compile_single_object(
         None => EffectChain::new(Vec::new()),
     };
 
+    // --- Native 3D mesh / light compilation (three_d) ---
+    let mut compiled_mesh: Option<std::sync::Arc<crate::three_d::CompiledMesh>> = None;
+    let mut compiled_light: Option<std::sync::Arc<crate::three_d::CompiledLight>> = None;
+    if kind == ObjectKind::Mesh {
+        match &ast.mesh {
+            Some(mesh_ast) => {
+                check_extra_fields(
+                    &mesh_ast.extra,
+                    mode,
+                    obj_loc.clone().with_property("mesh"),
+                    report,
+                );
+                if let Some(mat) = &mesh_ast.material {
+                    check_extra_fields(
+                        &mat.extra,
+                        mode,
+                        obj_loc.clone().with_property("mesh.material"),
+                        report,
+                    );
+                }
+                match crate::three_d::compile_mesh(mesh_ast, fill, palette) {
+                    Ok(m) => compiled_mesh = Some(std::sync::Arc::new(m)),
+                    Err(msg) => report.push(Diagnostic::mode_based(
+                        mode,
+                        "E113",
+                        format!("invalid mesh on object '{}': {msg}", ast.id),
+                        obj_loc.clone().with_property("mesh"),
+                    )),
+                }
+            }
+            None => report.push(Diagnostic::mode_based(
+                mode,
+                "E113",
+                format!("mesh object '{}' requires a `mesh:` block", ast.id),
+                obj_loc.clone().with_property("mesh"),
+            )),
+        }
+    } else if let Some(mesh_ast) = &ast.mesh {
+        check_extra_fields(
+            &mesh_ast.extra,
+            mode,
+            obj_loc.clone().with_property("mesh"),
+            report,
+        );
+        report.push(Diagnostic::mode_based(
+            mode,
+            "E113",
+            format!(
+                "`mesh` has no effect on object '{}' of type '{}'; use type: mesh",
+                ast.id, ast.kind
+            ),
+            obj_loc.clone().with_property("mesh"),
+        ));
+    }
+    if kind == ObjectKind::Light {
+        match &ast.light {
+            Some(light_ast) => {
+                check_extra_fields(
+                    &light_ast.extra,
+                    mode,
+                    obj_loc.clone().with_property("light"),
+                    report,
+                );
+                match crate::three_d::compile_light(light_ast, palette) {
+                    Ok(l) => compiled_light = Some(std::sync::Arc::new(l)),
+                    Err(msg) => report.push(Diagnostic::mode_based(
+                        mode,
+                        "E113",
+                        format!("invalid light on object '{}': {msg}", ast.id),
+                        obj_loc.clone().with_property("light"),
+                    )),
+                }
+            }
+            None => report.push(Diagnostic::mode_based(
+                mode,
+                "E113",
+                format!("light object '{}' requires a `light:` block", ast.id),
+                obj_loc.clone().with_property("light"),
+            )),
+        }
+    } else if let Some(light_ast) = &ast.light {
+        check_extra_fields(
+            &light_ast.extra,
+            mode,
+            obj_loc.clone().with_property("light"),
+            report,
+        );
+        report.push(Diagnostic::mode_based(
+            mode,
+            "E113",
+            format!(
+                "`light` has no effect on object '{}' of type '{}'; use type: light",
+                ast.id, ast.kind
+            ),
+            obj_loc.clone().with_property("light"),
+        ));
+    }
+
     CompiledObject {
         id: ast.id.clone(),
         kind,
@@ -3567,6 +3835,8 @@ fn compile_single_object(
         animations,
         animation_tracks,
         effects,
+        mesh: compiled_mesh,
+        light: compiled_light,
     }
 }
 

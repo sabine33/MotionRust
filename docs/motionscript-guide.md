@@ -1071,7 +1071,7 @@ characters:
 
 ---
 
-## 14b. Composition camera (2D pan / zoom / roll)
+## 14b. Composition camera (2D pan / zoom / roll + perspective 3D)
 
 MotionScript has a real **composition camera** (`compositions[].camera`). It
 applies a post-scene view transform to the rendered composition and to
@@ -1086,7 +1086,7 @@ compositions:
       target: [480, 270]        # canvas point kept fixed; default canvas centre (alias: center)
       position: [0, 0]          # pan offset in px: camera right → scene shifts left
       rotation: 0               # roll in degrees around target
-      fov: 45                   # reserved for the 3D camera; unused in 2D
+      fov: 45                   # used by the perspective 3D camera; unused in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.15, start: 0s, duration: 4s, easing: ease-in-out}
         - {property: camera.position.x, from: 0, to: 24, start: 0s, duration: 4s, easing: ease-in-out}
@@ -1121,6 +1121,50 @@ Manual alternatives still work when a lens transform is not what you want:
 
 A group's `scale` still scales child sizes but not offsets; it is not a camera
 zoom.
+
+For native 3D scenes set `camera.projection: perspective` and use 3D `mesh` /
+`light` objects — see §14c.
+
+---
+
+## 14c. Native 3D scenes (Phase 1)
+
+Add `projection: perspective` to the composition camera to opt into the CPU 3D
+pass. Meshes are `type: mesh` objects (procedural `sphere`, `box`, `plane`,
+`torus`, `ring`, `cylinder`, `cone`, `disc`, or inline `vertices`/`faces`),
+lights are `type: light` objects (`point`, `directional`, `ambient`), and
+transforms accept three components (`position: [x,y,z]`, `scale: [sx,sy,sz]`,
+`rotation: [rx,ry,rz]`) with `position.z`, `rotation.x/y/z`, `scale.z`
+animatable through tweens, keyframes or `expression:`.
+
+```yaml
+compositions:
+  - id: space
+    camera:
+      projection: perspective
+      fov: 42
+      position: [0, 220, 520]
+      target: [0, 0, 0]
+      sky: space
+      bloom: 0.9
+      exposure: 1.05
+    layers:
+      - id: scene
+        objects:
+          - {id: sun_light, type: light, position: [0, 0, 0],
+             light: {kind: point, color: "#fff0d2", intensity: 2.5}}
+          - id: sun
+            type: mesh
+            mesh:
+              primitive: sphere
+              radius: 24
+              material: {pattern: sun, emissive_strength: 1.6}
+```
+
+In a composition the 3D pass renders behind 2D overlay objects (titles,
+captions, effects). See `docs/3d.md` / `motionrust docs 3d` for the full
+material, light, camera and sky reference, and
+`examples/3d-solar-system/video.yaml` for a complete procedural solar system.
 
 ---
 

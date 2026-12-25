@@ -1,10 +1,11 @@
 # MotionRust
 
-**One file in. Cinema out. 2D today, 3D next.** MotionRust is a declarative,
-pure-Rust motion-graphics engine that turns a single **MotionScript** YAML or
-JSON file into deterministic frames and video. Validate it, scrub it to any
-timestamp, and render self-contained PNG frames or MP4 — no GPU, no browser,
-no imperative draw code, no shader compilation.
+**One file in. Cinema out. 2D and native 3D.** MotionRust is a declarative,
+pure-Rust motion-graphics and video engine that turns a single **MotionScript**
+YAML or JSON file into deterministic frames and video — 2D motion graphics and
+z-buffered 3D scenes alike. Validate it, scrub it to any timestamp, and render
+self-contained PNG frames or MP4 — no GPU, no browser, no imperative draw
+code, no shader compilation.
 
 [![CI](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/ci.yml)
 [![Release](https://github.com/sabine33/MotionRust/actions/workflows/release.yml/badge.svg)](https://github.com/sabine33/MotionRust/actions/workflows/release.yml)
@@ -34,9 +35,15 @@ no imperative draw code, no shader compilation.
       <a href="https://motionrust.pages.dev/#film-wander"><strong>▶ Wander</strong></a> — a paper-cut parallax postcard
     </td>
   </tr>
+  <tr>
+    <td colspan="2" width="100%" valign="top" align="center">
+      <a href="https://motionrust.pages.dev/#film-solar-system"><img src="docs/assets/showcase-solar-system.jpg" alt="The Solar System — a native 3D orrery with the Sun, eight banded planets, moons, Saturn's rings and orbit guides" width="62%"></a><br>
+      <a href="https://motionrust.pages.dev/#film-solar-system"><strong>▶ The Solar System</strong></a> — native CPU 3D: procedural planets, point-light Sun, Saturn's rings, starfield, bloom
+    </td>
+  </tr>
 </table>
 
-<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four 8-second films at motionrust.pages.dev</a></strong><br><sub>Every frame rendered from one YAML file — no GPU, no browser, no footage.</sub></p>
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all five films at motionrust.pages.dev</a></strong><br><sub>Four 8-second 2D shorts plus a 10-second native 3D solar system — every frame rendered from one YAML file, no GPU, no browser, no footage.</sub></p>
 
 ```bash
 motionrust render my-video/video.yaml --output my-video/out --mp4
@@ -45,7 +52,8 @@ motionrust render my-video/video.yaml --output my-video/out --mp4
 ```
  my-video/video.yaml ─► parse (YAML|JSON) ─► includes merge ─► validate
                      ─► typed IR (CompiledProject) ─► evaluate time t
-                     ─► software raster (2×2 SSAA) ─► RGBA ─► PNG frames / AV1·H.264 MP4
+                     ─► 2D raster (2×2 SSAA) + native 3D pass (z-buffer, PBR-lite, bloom)
+                     ─► RGBA ─► PNG frames / AV1·H.264 MP4
 ```
 
 Same file → identical pixels on every machine and every run.
@@ -180,13 +188,14 @@ motionrust render demo.yaml --output out --mp4
   (`npx skills add sabine33/motionrust-skill`).
 - **Declarative and extensible.** Variables + batch rendering, includes,
   reusable components/blocks, scripting expressions, character rigs,
-  lip-sync, 2D physics, and a 2.5D camera built for the coming 3D era.
+  lip-sync, 2D physics, 2D/2.5D cameras and a native CPU 3D renderer
+  (`camera.projection: perspective`, `type: mesh`, `type: light`).
 
 ---
 
 ## Examples
 
-**Showcase films** — four original 8-second shorts, each a single MotionScript file. Click a poster above to watch them on [motionrust.pages.dev](https://motionrust.pages.dev/#examples), then read or remix the YAML in [`examples/showcase/`](examples/showcase/):
+**Showcase films** — five original shorts, each a single MotionScript file: four 8-second 2D films in [`examples/showcase/`](examples/showcase/) and a 10-second native 3D solar system in [`examples/3d-solar-system/`](examples/3d-solar-system/). Click a poster above to watch them on [motionrust.pages.dev](https://motionrust.pages.dev/#examples), then read or remix the YAML:
 
 | Film | What it shows | Source |
 | :-- | :-- | :-- |
@@ -194,13 +203,15 @@ motionrust render demo.yaml --output out --mp4
 | **Orbital** — procedural flyby | Twinkling starfield, banded ringed gas giant, moon, comet, HUD callouts, trig-driven orbits | [`examples/showcase/orbital/`](examples/showcase/orbital/) |
 | **Afterglow** — synthwave drive | Striped outrun sun, layered mountains, palms, scrolling perspective grid, vector sports car with glowing lamps | [`examples/showcase/afterglow/`](examples/showcase/afterglow/) |
 | **Wander** — paper-cut postcard | Four-layer parallax valley, snow caps, river, pines, hiker, balloon, Bézier paper plane with dotted trail | [`examples/showcase/wander/`](examples/showcase/wander/) |
+| **The Solar System** — native 3D orrery | Perspective camera, z-buffered spheres, procedural Sun/Earth/gas giants, Saturn's tilted rings, orbit guides, Earth's Moon + Galilean moons, starfield/nebula, bloom + filmic tone mapping | [`examples/3d-solar-system/`](examples/3d-solar-system/) |
 
-The four **bundled feature examples** cover individual subsystems and are all runnable from a fresh clone:
+The five **bundled feature examples** cover individual subsystems and are all runnable from a fresh clone:
 
 - [`examples/graphics-typography/`](examples/graphics-typography/) — shapes, gradients, patterns, SVG, trim/morph paths, rich text, text-on-path.
 - [`examples/character-physics/`](examples/character-physics/) — rigs, IK, sprite atlas, Rapier rigid bodies, particles, flocking, rope and cloth.
 - [`examples/talking-head/`](examples/talking-head/) — skinned face with automatic lip-sync from `voiceover.wav`.
 - [`examples/full-schema/`](examples/full-schema/) — one strict-valid project touching the entire MotionScript language.
+- [`examples/3d-solar-system/`](examples/3d-solar-system/) — native CPU 3D: procedural Sun, eight planets, moons, Saturn's rings, orbit guides, starfield and close-up scenes.
 
 ```bash
 # Render a showcase film with its original score (FFmpeg muxes the audio)
@@ -211,6 +222,7 @@ motionrust render examples/showcase/lumen/video.yaml --timeline film --output ou
 motionrust render examples/graphics-typography/video.yaml --composition showcase --output out/graphics --mp4
 motionrust render examples/character-physics/video.yaml --output out/character-physics --mp4
 motionrust render examples/talking-head/talking_head.yaml --timeline main --output out/talking-head --mp4
+motionrust render examples/3d-solar-system/video.yaml --composition solar_system --output out/solar-system --mp4 --codec h264
 motionrust check  examples/full-schema/video.yaml
 ```
 
@@ -240,8 +252,16 @@ See [`examples/README.md`](examples/README.md) and [`examples/showcase/README.md
   freeze frames, time remapping, markers, events, nested compositions.
 - [x] **Compositing** — 14 blend modes and 17 effect types (blur, glow,
   shadows, rim light, color grade, grain, chromatic aberration, distortions…).
-- [x] **2D / 2.5D camera** — zoom, pan, roll and animatable tracks; 3D camera
-  fields are reserved for native 3D rendering.
+- [x] **2D / 2.5D camera** — zoom, pan, roll and animatable tracks.
+- [x] **Native 3D rendering (Phase 1)** — opt-in `camera.projection: perspective`
+  with FOV and near/far clipping; z-buffered CPU triangle rasterizer; procedural
+  mesh primitives (`sphere`, `box`, `plane`, `torus`, `ring`, `cylinder`,
+  `cone`, `disc`) and inline vertex/face meshes; 3D transforms and animation
+  (`position`/`rotation`/`scale` triples); procedural material patterns
+  (`earth`, `bands` with storm spots, `mars`, `rock`, `sun`, `rings`, `noise`);
+  point/directional/ambient lights; two-sided transparent ring pass;
+  atmospheric limb glow; procedural starfield/nebula sky; bloom, ACES tone
+  mapping and SSAA (`motionrust docs 3d`).
 - [x] **Characters** — bones, FK, two-bone IK, weighted meshes + textures,
   expression/viseme channels, sprite rigs, state machines and audio lip-sync.
 - [x] **Physics** — Rapier 2D rigid bodies, joints, springs, particles,
@@ -256,10 +276,12 @@ See [`examples/README.md`](examples/README.md) and [`examples/showcase/README.md
 
 ### 🚧 In progress & planned — the climb to Level 20
 
-- [ ] **Level 11 · 3D rendering core** — perspective camera, depth buffer, 3D
-  meshes, transforms, z-sorting and depth of field.
-- [ ] **Level 12 · Materials & lighting** — PBR materials, point/directional/
-  spot lights, shadows, environment maps and normal maps.
+- [ ] **Level 11 · 3D rendering core** — Phase 1 shipped: perspective camera,
+  depth buffer, 3D meshes, transforms and transparent back-to-front sorting;
+  depth of field and further 3D core work remain.
+- [ ] **Level 12 · Materials & lighting** — Phase 1 ships procedural material
+  patterns, point/directional/ambient lights and atmospheric rim glow; PBR
+  textures, spot lights, shadows, environment maps and normal maps remain.
 - [ ] **Level 13 · 3D pipeline & interop** — glTF/GLB import, extruded text,
   billboard layers, and 2D↔3D compositing in a single composition.
 - [ ] **Level 14 · 3D physics** — rigid bodies, joints, cloth and collisions in
@@ -309,14 +331,15 @@ motionrust add        BLOCK --output FILE
   `final.mp4`. A timeline with audio also writes `final_with_audio.mp4`.
 - `--mp4` is included in the default build and requires even canvas dimensions.
 - Run `motionrust docs` to list built-in guides, or `motionrust docs variables`,
-  `docs expressions`, `docs camera`, etc.
+  `docs expressions`, `docs camera`, `docs 3d`, etc.
 
 ## Documents
 
 | File | What it is |
 | :-- | :-- |
 | [`docs/motionscript-guide.md`](docs/motionscript-guide.md) | **Start here.** Task-oriented guide: build, iterate, verify frames without eyes, gotchas list. |
-| [`docs/schema.md`](docs/schema.md) | Complete field reference, effect catalogue, diagnostics, characters, physics, media, JSON/includes. |
+| [`docs/schema.md`](docs/schema.md) | Complete field reference, effect catalogue, diagnostics, characters, physics, 3D, media, JSON/includes. |
+| [`docs/3d.md`](docs/3d.md) | Native 3D renderer guide: mesh primitives, materials, lights, perspective camera, sky/bloom and limits (`motionrust docs 3d`). |
 | [`examples/full-schema/video.yaml`](examples/full-schema/video.yaml) | One strict-valid project covering the entire MotionScript schema. |
 | [`skills/motionrust-video/SKILL.md`](skills/motionrust-video/SKILL.md) | Agent skill: workflow, cheatsheet, cookbook, troubleshooting for authoring MotionRust videos. Also published at [motionrust-skill](https://github.com/sabine33/motionrust-skill) (`npx skills add sabine33/motionrust-skill`). |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Public roadmap and project status. |
@@ -399,6 +422,9 @@ src/
   compositing.rs         blend modes, effect chains, masks, target pool
   character.rs           rigs, FK/IK, skinned meshes, state machines
   physics.rs             Rapier 2D + deterministic particles/flock/rope/cloth
+  three_d/               native CPU 3D: mesh primitives, procedural textures,
+                         perspective camera, z-buffer rasterizer, lights, sky,
+                         bloom + tone mapping
   media.rs               FFmpeg/ffprobe video+audio pipelines, mixing, mux
   lipsync.rs             audio analysis → mouth channels
   video.rs               in-process rav1e AV1 + rusty_h264/muxide H.264 + MP4 mux
@@ -421,7 +447,8 @@ compositions and stills all share one rendering path.
   them; unsupported SVG elements are reported, never silently dropped.
 - **No hidden network.** Remote asset loading is off by default and not used
   by the CLI.
-- **No GPU required.** CPU software raster, 2×2 supersampling.
+- **No GPU required.** CPU software raster, 2×2 supersampling, and a native
+  z-buffered 3D pass behind `camera.projection: perspective`.
 
 ## Limitations worth knowing
 
@@ -438,8 +465,12 @@ compositions and stills all share one rendering path.
   include's folder; write them from the project root.
 - Unrecognised **easing names** degrade silently to `linear`; unrecognised
   **properties** are errors.
-- Native 3D rendering is not available yet — it is the Level 11 milestone on
-  the roadmap above; today's renderer is 2D/2.5D.
+- Native 3D rendering (Phase 1 / Level 11 core) is available via
+  `camera.projection: perspective` and `type: mesh` / `type: light` objects
+  (`motionrust docs 3d`). It covers perspective camera, z-buffered meshes,
+  procedural materials, lights, rings, sky, bloom and tone mapping; shadows,
+  glTF import, extruded text and 3D physics are later milestones on the
+  roadmap above.
 
 ## Release signing
 

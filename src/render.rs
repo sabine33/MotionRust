@@ -117,6 +117,16 @@ pub fn render_composition_image(
 ) -> Result<RgbaImage> {
     let objects = evaluate_compiled_composition(comp, time);
     let mut canvas = RgbaImage::from_pixel(comp.width, comp.height, to_rgba(comp.background));
+    // Native 3D pass (meshes + lights) renders behind 2D overlay objects in
+    // the same composition, using the shared pipeline's evaluated state.
+    render_3d_objects(
+        &mut canvas,
+        &objects,
+        comp.camera.as_ref(),
+        comp.fps,
+        time,
+        comp.background,
+    )?;
     for obj in &objects {
         if !obj.visible {
             continue;
@@ -163,12 +173,107 @@ pub fn render_composition_image(
         .render_cached(&mut canvas, time, comp.fps, &mut physics_cache)
         .map_err(|e| anyhow!("rendering physics scene: {e}"))?;
     if let Some(cam) = &comp.camera {
-        let state = cam.evaluate(time, comp.fps);
-        if !CompiledCamera::is_identity(&state) {
-            canvas = apply_camera_view(&canvas, &state, to_rgba(comp.background));
+        if !cam.is_perspective() {
+            let state = cam.evaluate(time, comp.fps);
+            if !CompiledCamera::is_identity(&state) {
+                canvas = apply_camera_view(&canvas, &state, to_rgba(comp.background));
+            }
         }
     }
     Ok(canvas)
+}
+
+/// Render the native 3D pass for any visible mesh/light objects in `objects`.
+/// Returns `true` when a 3D pass was rendered (and `canvas` replaced).
+pub(crate) fn render_3d_objects(
+    canvas: &mut RgbaImage,
+    objects: &[EvaluatedObjectState],
+    camera: Option<&CompiledCamera>,
+    fps: f64,
+    time: f64,
+    background: RgbaColor,
+) -> Result<bool> {
+    use crate::three_d::{Camera3dSettings, LightInstance, MeshInstance, SceneCamera, Transform3};
+
+    let has_mesh = objects
+        .iter()
+        .any(|o| o.visible && o.mesh.is_some() && o.kind == ObjectKind::Mesh);
+    if !has_mesh {
+        return Ok(false);
+    }
+    let meshes: Vec<MeshInstance<'_>> = objects
+        .iter()
+        .filter(|o| o.visible && o.mesh.is_some() && o.kind == ObjectKind::Mesh)
+        .map(|o| MeshInstance {
+            mesh: o.mesh.as_deref().expect("checked is_some"),
+            transform: Transform3 {
+                position: [o.position[0], o.position[1], o.z],
+                rotation_deg: [o.rotation_x_deg, o.rotation_y_deg, o.rotation_deg],
+                scale: [o.scale[0], o.scale[1], o.scale_z],
+            },
+            opacity: o.opacity,
+        })
+        .collect();
+    let lights: Vec<LightInstance<'_>> = objects
+        .iter()
+        .filter(|o| o.visible && o.light.is_some() && o.kind == ObjectKind::Light)
+        .map(|o| LightInstance {
+            light: o.light.as_deref().expect("checked is_some"),
+            position: [o.position[0], o.position[1], o.z],
+            direction: o
+                .light
+                .as_deref()
+                .map(|l| l.direction)
+                .unwrap_or([0.0, -1.0, 0.0]),
+        })
+        .collect();
+
+    let (state, settings): (crate::animation::CameraState, Camera3dSettings) = match camera {
+        Some(cam) if cam.is_perspective() => (cam.evaluate(time, fps), cam.settings3d.clone()),
+        _ => (
+            crate::animation::CameraState::default(),
+            Camera3dSettings::default(),
+        ),
+    };
+    let scene_camera = SceneCamera {
+        position: [
+            state.position[0] as f32,
+            state.position[1] as f32,
+            state.position[2] as f32,
+        ],
+        target: [
+            state.target[0] as f32,
+            state.target[1] as f32,
+            state.target[2] as f32,
+        ],
+        rotation_deg: [
+            state.rotation_deg[0] as f32,
+            state.rotation_deg[1] as f32,
+            state.rotation_deg[2] as f32,
+        ],
+        fov_deg: state.fov_deg as f32,
+        near: settings.near,
+        far: settings.far,
+        sky: settings.sky,
+        sky_density: settings.sky_density,
+        sky_seed: settings.sky_seed,
+        sky_nebula: settings.sky_nebula,
+        bloom: settings.bloom,
+        bloom_threshold: settings.bloom_threshold,
+        bloom_radius: settings.bloom_radius,
+        exposure: settings.exposure,
+        ssaa: settings.ssaa,
+    };
+    let image = crate::three_d::render_scene(
+        canvas.width(),
+        canvas.height(),
+        &meshes,
+        &lights,
+        &scene_camera,
+        background,
+    );
+    *canvas = image;
+    Ok(true)
 }
 
 pub fn render_timeline_at(
@@ -302,6 +407,26 @@ fn render_evaluated_timeline_image_with_pool(
                 )?;
                 composite(&mut clip_target, &nested_frame, CompositeParams::default());
             } else {
+                let (source_camera, source_fps) = match &clip.source {
+                    crate::timeline::ClipSource::Composition { id } => project
+                        .composition(Some(id))
+                        .map(|c| (c.camera.as_ref(), c.fps))
+                        .unwrap_or((None, project.settings.fps)),
+                    _ => (None, project.settings.fps),
+                };
+                render_3d_objects(
+                    &mut clip_target,
+                    &clip.objects,
+                    source_camera,
+                    source_fps,
+                    clip.time_map.source_time_seconds,
+                    RgbaColor {
+                        r: 0,
+                        g: 0,
+                        b: 0,
+                        a: 0,
+                    },
+                )?;
                 for obj in &clip.objects {
                     if !obj.visible {
                         continue;
@@ -335,11 +460,13 @@ fn render_evaluated_timeline_image_with_pool(
             if let crate::timeline::ClipSource::Composition { id } = &clip.source {
                 if let Some(source_comp) = project.composition(Some(id)) {
                     if let Some(cam) = &source_comp.camera {
-                        let state =
-                            cam.evaluate(clip.time_map.source_time_seconds, source_comp.fps);
-                        if !CompiledCamera::is_identity(&state) {
-                            clip_target =
-                                apply_camera_view(&clip_target, &state, Rgba([0, 0, 0, 0]));
+                        if !cam.is_perspective() {
+                            let state =
+                                cam.evaluate(clip.time_map.source_time_seconds, source_comp.fps);
+                            if !CompiledCamera::is_identity(&state) {
+                                clip_target =
+                                    apply_camera_view(&clip_target, &state, Rgba([0, 0, 0, 0]));
+                            }
                         }
                     }
                     source_comp
@@ -370,6 +497,14 @@ fn render_evaluated_timeline_image_with_pool(
 
     // Composition-only evaluation has no tracks. Keep its established flat path.
     if state.tracks.is_empty() {
+        render_3d_objects(
+            &mut canvas,
+            &state.scene_objects,
+            project.composition(None).and_then(|c| c.camera.as_ref()),
+            project.settings.fps,
+            state.effective_time_seconds,
+            bg,
+        )?;
         for obj in &state.scene_objects {
             if obj.visible {
                 draw_evaluated_object(&mut canvas, obj, cache)?;
@@ -412,6 +547,7 @@ fn draw_evaluated_object(
 ) -> Result<()> {
     match &obj.kind {
         ObjectKind::Group | ObjectKind::Null | ObjectKind::Custom(_) => Ok(()),
+        ObjectKind::Mesh | ObjectKind::Light => Ok(()),
         ObjectKind::Text => draw_text_object(canvas, obj),
         ObjectKind::Image | ObjectKind::Sprite => draw_image_object(canvas, obj, cache),
         _ => {

@@ -70,6 +70,8 @@ missing-file issues become warnings (`warning[E002]: ...`).
 | `E101` | warning: include redefines an id | rename in one of the files |
 | `E110` | variable error: unknown `${name}` placeholder, non-scalar variable, or non-mapping/list `variables:` | declare under top-level `variables:`, pass `--var name=value`, or escape with `$${name}` |
 | `E111` | invalid camera: `zoom <= 0` or non-camera property in `camera.animate` | `zoom` > 0; animate only `camera.zoom/fov/position/target/rotation` |
+| `E112` | invalid 3D camera setting (`projection`, `fov`, `near`, `far`, `sky`, `bloom`, `exposure`) | `projection: 2d|perspective`; `fov` 1..179; positive `near`/`far`; `sky: none|stars|space` |
+| `E113` | invalid or missing 3D `mesh:` / `light:` block | use a supported primitive or inline `vertices`+`faces`; give `type: mesh`/`type: light` a matching block |
 | `W001` | unknown `validation:` value | `strict` or `permissive` |
 | `W089` | both `text` and `spans` | spans win; remove `text` |
 
@@ -422,6 +424,11 @@ Notes:
 * If you need per-element motion rather than a lens, use `expression:` on
   positions/scales (cookbook §24 Option B); a group's `scale` is still not a
   camera.
+* **3D scenes** use `camera.projection: perspective` plus `type: mesh` /
+  `type: light` objects. 3D objects render in the native pass behind 2D
+  overlays (they are not depth-tested against 2D objects); `mesh`/`light`
+  blocks on other object types are `E113`. `fov` is ignored by the 2D camera.
+  See `motionrust docs 3d` and cookbook §31.
 
 ---
 

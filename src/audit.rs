@@ -129,7 +129,11 @@ pub fn contrast_ratio(a: RgbaColor, b: RgbaColor) -> f64 {
 fn is_drawable(obj: &CompiledObject) -> bool {
     !matches!(
         obj.kind,
-        ObjectKind::Group | ObjectKind::Null | ObjectKind::Custom(_)
+        ObjectKind::Group
+            | ObjectKind::Null
+            | ObjectKind::Custom(_)
+            | ObjectKind::Mesh
+            | ObjectKind::Light
     )
 }
 

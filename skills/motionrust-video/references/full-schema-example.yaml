@@ -3,8 +3,8 @@
 # ============================================================================
 # This single file intentionally demonstrates EVERY part of the MotionScript
 # schema (project settings, variables, assets, fonts, includes, components,
-# characters, physics, all object types, styles, animations, effects, camera,
-# audio_react, timelines, media metadata). Read it as the canonical cheat-sheet
+# characters, physics, all 2D object types, native 3D mesh/light/camera,
+# styles, animations, effects, camera, audio_react, timelines, media metadata). Read it as the canonical cheat-sheet
 # for writing a MotionScript project.
 #
 # Verify it with:
@@ -449,7 +449,7 @@ compositions:
       target: [320, 180]          # canvas point kept fixed (alias: center)
       position: [0, 0]            # pan offset px (camera right -> scene left)
       rotation: 0                 # roll degrees around target
-      fov: 45                     # reserved for the 3D camera; unused in 2D
+      fov: 45                     # used by the 3D perspective camera; unused in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.06, start: 0s, duration: 3s, easing: ease-in-out}
         - {property: camera.position.x, from: 0, to: 8, start: 0s, duration: 3s, easing: ease-in-out}
@@ -1220,6 +1220,96 @@ compositions:
           order: 0
           clips:
             - {id: inner_ext, composition: external_scene, start: 0s, duration: 2s}
+
+  # -------------------------------------------------------------------------
+  # 9. NATIVE 3D — perspective camera, mesh primitives, procedural materials,
+  #    lights, 3D transforms/animations, sky, bloom (see `motionrust docs 3d`)
+  # -------------------------------------------------------------------------
+  - id: native_3d
+    name: "Native 3D Sample"
+    duration: 2s
+    background: "#01020a"
+    camera:
+      projection: perspective       # 2d (default) | perspective
+      fov: 45
+      position: [0, 120, 420]
+      target: [0, 0, 0]
+      rotation: [0, 0, 0]
+      near: 1
+      far: 5000
+      sky: stars                    # none | stars | space
+      sky_density: 1.0
+      sky_seed: 7
+      sky_nebula: 0.3
+      bloom: 0.6
+      bloom_threshold: 0.8
+      bloom_radius: 20
+      exposure: 1.0
+      ssaa: 1
+      animate:
+        - {property: camera.position.x, expression: "300 * cos(0.3 * time)", start: 0s, duration: 2s}
+        - {property: camera.position.z, expression: "300 * sin(0.3 * time)", start: 0s, duration: 2s}
+    layers:
+      - id: scene3d
+        objects:
+          - id: ambient3d
+            type: light
+            light: {kind: ambient, color: "#5a74b8", intensity: 0.2}
+          - id: key3d
+            type: light
+            position: [0, 40, 80]
+            light: {kind: point, color: "#fff0d2", intensity: 2.0, range: 0}
+          - id: sun3d
+            type: mesh
+            position: [0, 0, 0]
+            scale: [1, 1, 1]
+            mesh:
+              primitive: sphere
+              radius: 20
+              segments: 24
+              rings: 12
+              material:
+                pattern: sun
+                emissive_strength: 1.5
+                seed: 3
+          - id: orb3d
+            type: mesh
+            position: [0, 0, 0]
+            rotation: [10, 20, 30]
+            mesh:
+              primitive: sphere
+              radius: 8
+              segments: 24
+              rings: 12
+              material:
+                pattern: earth
+                color: "#0d3f8f"
+                color2: "#2f8a4a"
+                color3: "#f2f8ff"
+                atmosphere: "#4ea3ff"
+                atmosphere_strength: 1.0
+                roughness: 0.5
+                specular: 0.4
+                seed: 4
+            animations:
+              - {property: position.x, expression: "70 * cos(0.8 * time)", start: 0s, duration: 2s}
+              - {property: position.z, expression: "70 * sin(0.8 * time)", start: 0s, duration: 2s}
+              - {property: rotation.y, expression: "40 * time", start: 0s, duration: 2s}
+          - id: halo3d
+            type: mesh
+            rotation: [20, 0, 10]
+            mesh:
+              primitive: torus
+              radius: 26
+              tube_radius: 0.6
+              segments: 48
+              rings: 12
+              material:
+                color: "#6f8fd0"
+                emissive: "#6f8fd0"
+                emissive_strength: 0.4
+                opacity: 0.4
+
 
 # ===========================================================================
 # TIMELINES — markers, events, track/clip styling, all clip sources and timing

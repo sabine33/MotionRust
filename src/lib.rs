@@ -13,6 +13,7 @@ pub mod timeline;
 
 pub mod character;
 pub mod physics;
+pub mod three_d;
 
 pub mod media;
 

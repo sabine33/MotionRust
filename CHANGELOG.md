@@ -9,6 +9,27 @@ by `scripts/release.py` during the release workflow.
 
 ## [Unreleased]
 
+### Added
+
+- **Native 3D renderer (Phase 1 / Level 11 core)** in `src/three_d/`: pure-CPU
+  perspective camera, near-plane clipping, z-buffered triangle rasterizer,
+  procedural sky (starfield + nebula), PBR-lite shading with point /
+  directional / ambient lights, atmospheric limb glow, transparent ring pass,
+  bloom, ACES tone mapping and SSAA.
+- **MotionScript 3D schema**: `type: mesh` (`sphere`, `box`, `plane`, `torus`,
+  `ring`, `cylinder`, `cone`, `disc`, or inline `vertices`/`faces`) with
+  procedural `material` patterns (`solid`, `noise`, `bands`, `earth`, `mars`,
+  `rock`, `sun`, `rings`, oval storm spots, emission, atmosphere),
+  `type: light`, 3D object transforms (`position`/`scale`/`rotation` triples,
+  animatable `position.z`, `rotation.x/y/z`, `scale.z`) and camera fields
+  (`projection: perspective`, `fov`, `near`/`far`, `sky`, `bloom`, `exposure`,
+  `ssaa`). New strict diagnostics `E112`/`E113`.
+- `examples/3d-solar-system/` — a procedural 3D solar system with four
+  compositions (`solar_system`, `earth_moon`, `jupiter`, `saturn`) covering
+  planets, moons, Saturn's rings, orbit guides, starfield and overlays.
+- New dependencies: `glam` (3D math) and `noise` (deterministic procedural
+  textures); both MIT/Apache-2.0.
+
 ## [0.1.4] - 2026-12-24
 
 ### Fixed

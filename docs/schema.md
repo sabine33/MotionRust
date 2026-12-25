@@ -1282,19 +1282,25 @@ hash hash2 rand noise2 fbm`; `min`/`max` accept 2+ arguments. See
 compositions:
   - id: main
     camera:
+      projection: 2d           # 2d (default) | perspective (native 3D pass)
       zoom: 1.1
-      target: [480, 270]       # alias: center
-      position: [0, 0]         # pan offset px (camera right -> scene left)
-      rotation: 0              # roll degrees around target
-      fov: 45
+      target: [480, 270]       # alias: center (2D); [x,y,z] in 3D
+      position: [0, 0]         # pan offset px (2D); [x,y,z] in 3D
+      rotation: 0              # roll degrees around target (2D); [rx,ry,rz] in 3D
+      fov: 45                  # used by the perspective 3D camera; ignored in 2D
       animate:
         - {property: camera.zoom, from: 1.0, to: 1.3, start: 0s, duration: 4s, easing: ease-in-out}
 ```
 
-The camera applies a post-scene view transform to the rendered composition and
-to composition clips in timelines. Animatable: `camera.zoom`, `camera.fov`,
-`camera.position(.x/.y/.z)`, `camera.target(.x/.y/.z)`, `camera.rotation(.x/.y/.z)`.
-Identity cameras are a zero-cost no-op. Invalid zoom is `E111`.
+With the default `projection: 2d`, the camera applies a post-scene view
+transform to the rendered composition and to composition clips in timelines.
+Animatable: `camera.zoom`, `camera.fov`, `camera.position(.x/.y/.z)`,
+`camera.target(.x/.y/.z)`, `camera.rotation(.x/.y/.z)`. Identity cameras are a
+zero-cost no-op. Invalid zoom is `E111`. With `projection: perspective`, the
+evaluated camera drives the native 3D pass (see §17); additional 3D fields are
+`near`, `far`, `sky`, `sky_density`, `sky_seed`, `sky_nebula`, `bloom`,
+`bloom_threshold`, `bloom_radius`, `exposure` and `ssaa`. Invalid 3D camera
+values are `E112`.
 
 ### Scripting/components note
 
@@ -1311,8 +1317,34 @@ parameterized by timing (`start`, `seconds`, …) via expressions.
   `includes:`. Text blocks require a project font
   (`project.settings.defaults.font: "@font"` + font asset).
 * `motionrust docs [TOPIC]` prints built-in topics: `schema`, `guide`,
-  `expressions`, `variables`, `camera`, `lint`, `preview`, `blocks`.
+  `expressions`, `variables`, `camera`, `3d`, `lint`, `preview`, `blocks`.
 * `motionrust doctor [PROJECT] [--json]` checks version, `video` feature,
   FFmpeg/FFprobe and project compilation.
 * `motionrust snapshot`/`keyframes`/`lint`/`preview` — see `docs/schema.md`
   §15.3 and `motionrust docs lint|preview`.
+
+## 17. Native 3D rendering (Phase 1)
+
+`camera.projection: perspective` enables the native CPU 3D pass in
+`src/three_d/`. It adds three opt-in schema pieces while keeping
+`motionrust/v1` strict validation:
+
+* `objects[].type: mesh` with a `mesh:` block: `primitive` (`sphere`, `box`,
+  `plane`, `torus`, `ring`, `cylinder`, `cone`, `disc`) + dimensions, or inline
+  `vertices`/`faces`/`uvs`; `mesh.material` selects a procedural `pattern`
+  (`solid`, `noise`, `bands`, `earth`, `mars`, `rock`, `sun`, `rings`) with
+  palette, storm spot, emission, roughness/specular, atmosphere and texture
+  resolution fields.
+* `objects[].type: light` with a `light:` block: `kind` (`point`, `directional`,
+  `ambient`), `color`, `intensity`, `range`, `direction`.
+* `camera`: `projection` (`2d` | `perspective`), `fov` (3D), `near`, `far`,
+  `sky` (`none` | `stars` | `space`), `sky_density`, `sky_seed`, `sky_nebula`,
+  `bloom`, `bloom_threshold`, `bloom_radius`, `exposure`, `ssaa`.
+
+3D object transforms accept 3 components: `position: [x, y, z]`,
+`scale: [sx, sy, sz]`, `rotation: [rx, ry, rz]`. Animations use
+`position.x/y/z`, `rotation.x/y/z`, `scale.x/y/z` with the standard tween,
+keyframe and `expression:` track forms. See `motionrust docs 3d` or
+`docs/3d.md` for the full guide and `examples/3d-solar-system/` for a complete
+procedural solar-system project. Invalid camera values are `E112`; invalid
+mesh/light blocks are `E113`.

@@ -1,9 +1,11 @@
-# MotionRust Showcase — four 8-second films, one YAML file each
+# MotionRust Showcase — four 8-second films, one YAML file each (+ native 3D)
 
 Four original shorts built to exercise the upper end of MotionScript: procedural
 typography, layered compositing, math-driven motion, camera moves, vector
-illustration and a synthesized score. They are what powers the showcase strip
-on [motionrust.pages.dev](https://motionrust.pages.dev/#examples).
+illustration and a synthesized score. They power the showcase strip on
+[motionrust.pages.dev](https://motionrust.pages.dev/#examples) alongside the
+10-second native CPU 3D **Solar System** film in
+[`../3d-solar-system/`](../3d-solar-system/).
 
 Every film is a single 1280×720, 30 fps, 8-second composition plus a `film`
 timeline that mixes its score. There is no footage and no bitmap artwork — only
@@ -33,7 +35,7 @@ and expressions.
   </tr>
 </table>
 
-<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all four films at motionrust.pages.dev</a></strong> — click any poster to open its player.</p>
+<p align="center"><strong><a href="https://motionrust.pages.dev/#examples">▶ Watch all five films at motionrust.pages.dev</a></strong> — click any poster to open its player.</p>
 
 | # | Film | Folder | What it shows |
 | :-: | :-- | :-- | :-- |
@@ -41,6 +43,7 @@ and expressions.
 | 02 | **Orbital** — a procedural flyby | [`orbital/`](orbital/) | 160 twinkling stars, nebula glows, mapped orbits, a banded ringed gas giant cut from circle geometry, a moon and comet driven by trig expressions, HUD callouts, layered gradient scrims |
 | 03 | **Afterglow** — outrun the ordinary | [`afterglow/`](afterglow/) | A striped outrun sun, layered mountain ranges, cut-out palms, a 25-line perspective grid scrolling on `fract()`, a hand-built rear-view sports car with glowing tail lamps, chromatic display type |
 | 04 | **Wander** — a paper-cut postcard | [`wander/`](wander/) | A sunlit four-depth parallax valley: snow-capped ranges, sage hill, river, 17 pines, hatching hiker, hot-air balloon, clouds, birds, and a paper plane flying a two-segment Bézier with a dotted trail |
+| 05 | **The Solar System** — native 3D orrery (10s, silent) | [`../3d-solar-system/`](../3d-solar-system/) | Perspective 3D camera, z-buffered procedural planets, Sun, moons, Saturn rings, orbit guides, starfield/nebula, bloom, ACES tone mapping and 2D overlays |
 
 ## Render any film
 

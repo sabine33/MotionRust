@@ -58,6 +58,7 @@ jobs:
           ./target/release/motionrust check examples/character-physics/video.yaml
           ./target/release/motionrust check examples/talking-head/talking_head.yaml
           ./target/release/motionrust check examples/full-schema/video.yaml
+          ./target/release/motionrust check examples/3d-solar-system/video.yaml
 
       - name: Render preview frames
         run: |
@@ -65,6 +66,7 @@ jobs:
           ./target/release/motionrust frame examples/graphics-typography/video.yaml --composition showcase --time 2.5s --output artifacts/graphics-showcase.png
           ./target/release/motionrust frame examples/character-physics/video.yaml --time 2.8s --output artifacts/character-physics.png
           ./target/release/motionrust frame examples/talking-head/talking_head.yaml --timeline main --time 3.0s --output artifacts/talking-head.png
+          ./target/release/motionrust frame examples/3d-solar-system/video.yaml --composition solar_system --time 2.5s --output artifacts/solar-system-3d.png
 
       - name: Upload preview frames
         uses: actions/upload-artifact@v7

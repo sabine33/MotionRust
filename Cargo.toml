@@ -4,7 +4,7 @@ version = "0.1.4"
 edition = "2021"
 rust-version = "1.90"
 authors = ["Sabin Khanal <sabin.khanal.33@gmail.com>"]
-description = "A declarative, pure-Rust motion-graphics and video engine - 2D today, 3D next"
+description = "A declarative, pure-Rust motion-graphics and video engine — 2D and native CPU 3D"
 license = "MIT"
 repository = "https://github.com/sabine33/MotionRust"
 homepage = "https://github.com/sabine33/MotionRust#readme"
@@ -37,6 +37,10 @@ imageproc = { version = "0.25", default-features = false }
 ab_glyph = "0.2"
 indicatif = "0.17"
 rayon = "1.10"
+# 3D math (vectors/matrices/quaternions) and deterministic procedural noise for
+# the native software 3D renderer in `src/three_d/`.
+glam = "0.34"
+noise = "0.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"

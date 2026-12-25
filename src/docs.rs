@@ -2,6 +2,7 @@
 
 const SCHEMA_DOC: &str = include_str!("../docs/schema.md");
 const GUIDE_DOC: &str = include_str!("../docs/motionscript-guide.md");
+const THREE_D_DOC: &str = include_str!("../docs/3d.md");
 
 const VARIABLES_DOC: &str = r##"# Project variables & batch render
 
@@ -245,6 +246,11 @@ pub const TOPICS: &[Topic] = &[
         name: "camera",
         summary: "2D composition camera",
         body: CAMERA_DOC,
+    },
+    Topic {
+        name: "3d",
+        summary: "Native 3D renderer: meshes, materials, lights, perspective camera",
+        body: THREE_D_DOC,
     },
     Topic {
         name: "lint",

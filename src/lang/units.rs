@@ -127,16 +127,29 @@ impl<'de> Deserialize<'de> for Length {
     }
 }
 
-/// A 2D coordinate/position supporting `[x, y]` or `{ x, y }`.
+/// A 2D/3D coordinate supporting `[x, y]`, `[x, y, z]`, or `{ x, y, z? }`.
+/// Existing 2D code keeps using `x`/`y`; 3D objects use the optional `z`
+/// (default `0px`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Coord2 {
     pub x: Length,
     pub y: Length,
+    pub z: Length,
 }
 
 impl Coord2 {
     pub fn resolve(&self, width: f64, height: f64) -> [f64; 2] {
         [self.x.resolve(width), self.y.resolve(height)]
+    }
+
+    /// Resolve all three axes. `z` is in world pixels (percentages resolve
+    /// against `depth_ref`).
+    pub fn resolve3(&self, width: f64, height: f64, depth_ref: f64) -> [f64; 3] {
+        [
+            self.x.resolve(width),
+            self.y.resolve(height),
+            self.z.resolve(depth_ref),
+        ]
     }
 }
 
@@ -148,12 +161,27 @@ impl<'de> Deserialize<'de> for Coord2 {
         #[derive(Deserialize)]
         #[serde(untagged)]
         enum Helper {
-            Arr([Length; 2]),
-            Obj { x: Length, y: Length },
+            Arr2([Length; 2]),
+            Arr3([Length; 3]),
+            Obj {
+                x: Length,
+                y: Length,
+                #[serde(default)]
+                z: Option<Length>,
+            },
         }
         match Helper::deserialize(deserializer)? {
-            Helper::Arr([x, y]) => Ok(Coord2 { x, y }),
-            Helper::Obj { x, y } => Ok(Coord2 { x, y }),
+            Helper::Arr2([x, y]) => Ok(Coord2 {
+                x,
+                y,
+                z: Length::Px(0.0),
+            }),
+            Helper::Arr3([x, y, z]) => Ok(Coord2 { x, y, z }),
+            Helper::Obj { x, y, z } => Ok(Coord2 {
+                x,
+                y,
+                z: z.unwrap_or(Length::Px(0.0)),
+            }),
         }
     }
 }
@@ -197,16 +225,23 @@ impl<'de> Deserialize<'de> for Size2 {
     }
 }
 
-/// Scale factor supporting uniform scalar, percentage string, `[sx, sy]`, or `{ x, y }`.
+/// Scale factor supporting uniform scalar, percentage string, `[sx, sy]`,
+/// `[sx, sy, sz]`, or `{ x, y, z? }`. 2D code keeps using `x`/`y`; `z`
+/// defaults to `1.0` (or the uniform scalar when a scalar is given).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Scale2 {
     pub x: f64,
     pub y: f64,
+    pub z: f64,
 }
 
 impl Default for Scale2 {
     fn default() -> Self {
-        Self { x: 1.0, y: 1.0 }
+        Self {
+            x: 1.0,
+            y: 1.0,
+            z: 1.0,
+        }
     }
 }
 
@@ -270,13 +305,81 @@ impl<'de> Deserialize<'de> for Scale2 {
         #[serde(untagged)]
         enum Helper {
             Uniform(ScaleScalar),
-            Arr([ScaleScalar; 2]),
-            Obj { x: ScaleScalar, y: ScaleScalar },
+            Arr2([ScaleScalar; 2]),
+            Arr3([ScaleScalar; 3]),
+            Obj {
+                x: ScaleScalar,
+                y: ScaleScalar,
+                #[serde(default)]
+                z: Option<ScaleScalar>,
+            },
         }
         match Helper::deserialize(deserializer)? {
-            Helper::Uniform(s) => Ok(Scale2 { x: s.0, y: s.0 }),
-            Helper::Arr([x, y]) => Ok(Scale2 { x: x.0, y: y.0 }),
-            Helper::Obj { x, y } => Ok(Scale2 { x: x.0, y: y.0 }),
+            Helper::Uniform(s) => Ok(Scale2 {
+                x: s.0,
+                y: s.0,
+                z: s.0,
+            }),
+            Helper::Arr2([x, y]) => Ok(Scale2 {
+                x: x.0,
+                y: y.0,
+                z: 1.0,
+            }),
+            Helper::Arr3([x, y, z]) => Ok(Scale2 {
+                x: x.0,
+                y: y.0,
+                z: z.0,
+            }),
+            Helper::Obj { x, y, z } => Ok(Scale2 {
+                x: x.0,
+                y: y.0,
+                z: z.map(|v| v.0).unwrap_or(1.0),
+            }),
+        }
+    }
+}
+
+/// 3D rotation helper accepting either a scalar angle (Z rotation, fully
+/// backwards compatible with 2D `rotation: 30`) or `[rx, ry, rz]`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rotation3 {
+    pub x: Angle,
+    pub y: Angle,
+    pub z: Angle,
+}
+
+impl Rotation3 {
+    pub fn from_z(z: Angle) -> Self {
+        Self {
+            x: Angle::Degrees(0.0),
+            y: Angle::Degrees(0.0),
+            z,
+        }
+    }
+
+    pub fn to_degrees_array(&self) -> [f64; 3] {
+        [
+            self.x.to_degrees(),
+            self.y.to_degrees(),
+            self.z.to_degrees(),
+        ]
+    }
+}
+
+impl<'de> Deserialize<'de> for Rotation3 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Helper {
+            Scalar(Angle),
+            Arr([Angle; 3]),
+        }
+        match Helper::deserialize(deserializer)? {
+            Helper::Scalar(a) => Ok(Rotation3::from_z(a)),
+            Helper::Arr([x, y, z]) => Ok(Rotation3 { x, y, z }),
         }
     }
 }

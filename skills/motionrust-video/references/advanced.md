@@ -714,14 +714,18 @@ Batch rendering (`render --batch rows.json`):
 
 ---
 
-## 10. Composition camera internals (2D)
+## 10. Composition camera internals (2D + perspective 3D)
 
-`compositions[].camera` compiles to `CompiledCamera { base: CameraState, tracks }`:
+`compositions[].camera` compiles to `CompiledCamera { base: CameraState, tracks, projection, settings3d }`:
 
 * Base fields: `zoom` (>0, default 1), `target`/`center` (`[x,y]` or `[x,y,z]`,
   default `[width/2, height/2, 0]`), `position` (`[x,y]` pan px, default
   `[0,0,0]`), `rotation` (roll degrees around target, sets `rotation_deg[2]`),
-  `fov` (clamped 1..179, reserved for the 3D camera; unused in 2D).
+  `fov` (clamped 1..179; used by the perspective 3D camera, unused in 2D),
+  `projection` (`2d` default, or `perspective`). Perspective defaults to
+  `position: [0,0,1000]`, `target: [0,0,0]`; `settings3d` stores `near`, `far`,
+  `sky`, `sky_density`, `sky_seed`, `sky_nebula`, `bloom`, `bloom_threshold`,
+  `bloom_radius`, `exposure` and `ssaa`.
 * `animate:` entries compile into ordinary `AnimationTrack`s using
   `PropertyId::Camera*` (`camera.zoom`, `camera.fov`, `camera.position(.x/.y/.z)`,
   `camera.target(.x/.y/.z)`, `camera.rotation(.x/.y/.z)`), evaluated through
@@ -733,12 +737,15 @@ Batch rendering (`render --batch rows.json`):
   Samples landing outside the frame take the fill colour (composition
   background for standalone frames, transparent for timeline clip targets).
   Identity cameras (`zoom=1`, no pan/roll) skip resampling entirely.
-* Where applied: `render_composition_image` applies the camera after objects,
-  characters and physics are drawn (so it transforms the whole scene), before
-  returning the image. In timelines, each clip whose source is a composition
-  applies that composition's camera to the clip target before the composition
-  effect stack and compositing — evaluated at the clip's
-  `time_map.source_time_seconds`.
+* Where applied: for 2D projection, `render_composition_image` applies the
+  camera after objects, characters and physics are drawn (so it transforms the
+  whole scene), before returning the image. For `projection: perspective`, the
+  evaluated camera feeds the native 3D pass (`src/three_d/`): z-buffered
+  triangle rasterizer, procedural sky, PBR-lite shading, transparent rings,
+  bloom and ACES tone mapping; the 2D post-process camera is skipped. The 3D
+  pass runs before 2D overlay objects, so titles/captions sit on top. In
+  timelines, each clip whose source is a composition evaluates that camera at
+  the clip's `time_map.source_time_seconds`. See `docs/3d.md`.
 * The camera is a composition-level block; component instances cannot declare
   one.
 

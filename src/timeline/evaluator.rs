@@ -51,10 +51,15 @@ pub struct EvaluatedObjectState {
     pub name: Option<String>,
     pub visible: bool,
     pub position: [f32; 2],
+    /// World Z coordinate for native 3D objects.
+    pub z: f32,
     pub size: [f32; 2],
     pub radius: Option<f32>,
     pub scale: [f32; 2],
+    pub scale_z: f32,
     pub rotation_deg: f32,
+    pub rotation_x_deg: f32,
+    pub rotation_y_deg: f32,
     pub opacity: f32,
     pub fill: Option<RgbaColor>,
     pub color: Option<RgbaColor>,
@@ -97,6 +102,10 @@ pub struct EvaluatedObjectState {
     pub blend_mode: BlendMode,
     pub source_time_seconds: f64,
     pub source_frame: i64,
+    /// Native 3D mesh (for `type: mesh` objects).
+    pub mesh: Option<std::sync::Arc<crate::three_d::CompiledMesh>>,
+    /// Native 3D light parameters (for `type: light` objects).
+    pub light: Option<std::sync::Arc<crate::three_d::CompiledLight>>,
 }
 
 /// Evaluated state of an active clip at a specific timestamp.
@@ -653,13 +662,17 @@ impl<'a> TimelineEvaluator<'a> {
                         name: Some(clip.name.clone()),
                         visible: clip_visible,
                         position: [0.0, 0.0],
+                        z: 0.0,
                         size: [
                             self.project.settings.width as f32,
                             self.project.settings.height as f32,
                         ],
                         radius: None,
                         scale: [1.0, 1.0],
+                        scale_z: 1.0,
                         rotation_deg: 0.0,
+                        rotation_x_deg: 0.0,
+                        rotation_y_deg: 0.0,
                         opacity: clip_opacity,
                         fill: None,
                         color: None,
@@ -698,6 +711,8 @@ impl<'a> TimelineEvaluator<'a> {
                         blend_mode,
                         source_time_seconds: time_map.source_time_seconds,
                         source_frame: time_map.source_frame,
+                        mesh: None,
+                        light: None,
                     });
                 }
             }
@@ -709,13 +724,17 @@ impl<'a> TimelineEvaluator<'a> {
                     name: Some(clip.name.clone()),
                     visible: clip_visible,
                     position: [0.0, 0.0],
+                    z: 0.0,
                     size: [
                         self.project.settings.width as f32,
                         self.project.settings.height as f32,
                     ],
                     radius: None,
                     scale: [1.0, 1.0],
+                    scale_z: 1.0,
                     rotation_deg: 0.0,
+                    rotation_x_deg: 0.0,
+                    rotation_y_deg: 0.0,
                     opacity: clip_opacity,
                     fill: Some(*color),
                     color: Some(*color),
@@ -751,6 +770,8 @@ impl<'a> TimelineEvaluator<'a> {
                     blend_mode,
                     source_time_seconds: time_map.source_time_seconds,
                     source_frame: time_map.source_frame,
+                    mesh: None,
+                    light: None,
                 });
             }
         }
@@ -950,6 +971,8 @@ fn apply_parent_delta(
     let move_y = parent.position[1] - static_world[1];
     child.position[0] += move_x;
     child.position[1] += move_y;
+    let move_z = parent.z - parent_compiled.transform.world_position_z;
+    child.z += move_z;
 
     let rot_delta = parent.rotation_deg - parent_compiled.transform.world_rotation_deg;
     if rot_delta.abs() > 1e-6 {
@@ -979,11 +1002,15 @@ fn eval_object(
     audio: Option<&crate::animation::AudioChannels>,
 ) -> EvaluatedObjectState {
     let [mut x, mut y] = obj.transform.world_position;
+    let mut z = obj.transform.world_position_z;
     let mut size = obj.transform.size;
     let mut opacity = obj.transform.effective_opacity;
     let mut scale_x = obj.transform.world_scale[0].max(0.0);
     let mut scale_y = obj.transform.world_scale[1].max(0.0);
+    let mut scale_z = obj.transform.world_scale_z.max(0.0);
     let mut rotation = obj.transform.world_rotation_deg;
+    let mut rotation_x = obj.transform.world_rotation_xyz_deg[0];
+    let mut rotation_y = obj.transform.world_rotation_xyz_deg[1];
     let mut fill = obj.style.fill;
     let mut color = obj.style.color;
     let mut stroke = obj.style.stroke;
@@ -999,6 +1026,8 @@ fn eval_object(
         (obj.transform.world_scale[0] / obj.transform.scale[0].max(1e-6)).max(1e-6),
         (obj.transform.world_scale[1] / obj.transform.scale[1].max(1e-6)).max(1e-6),
     ];
+    let parent_world_scale_z =
+        (obj.transform.world_scale_z / obj.transform.scale_z.max(1e-6)).max(1e-6);
 
     let has_track = |id: &PropertyId| obj.animation_tracks.iter().any(|t| &t.property == id);
 
@@ -1030,14 +1059,14 @@ fn eval_object(
                 [
                     obj.transform.position[0] as f64,
                     obj.transform.position[1] as f64,
-                    0.0,
+                    obj.transform.position_z as f64,
                 ]
             } else {
-                [x as f64, y as f64, 0.0]
+                [x as f64, y as f64, obj.transform.world_position_z as f64]
             },
             size: [size[0] as f64, size[1] as f64],
-            scale: [scale_x as f64, scale_y as f64, 1.0],
-            rotation_deg: [0.0, 0.0, rotation as f64],
+            scale: [scale_x as f64, scale_y as f64, scale_z as f64],
+            rotation_deg: [rotation_x as f64, rotation_y as f64, rotation as f64],
             opacity: opacity as f64,
             fill,
             color,
@@ -1065,14 +1094,20 @@ fn eval_object(
                 + (eval.position[0] as f32 - obj.transform.position[0]) * parent_world_scale[0];
             y = obj.transform.world_position[1]
                 + (eval.position[1] as f32 - obj.transform.position[1]) * parent_world_scale[1];
+            z = obj.transform.world_position_z
+                + (eval.position[2] as f32 - obj.transform.position_z) * parent_world_scale_z;
         } else {
             x = eval.position[0] as f32;
             y = eval.position[1] as f32;
+            z = eval.position[2] as f32;
         }
         size = [eval.size[0] as f32, eval.size[1] as f32];
         scale_x = eval.scale[0].max(0.0) as f32;
         scale_y = eval.scale[1].max(0.0) as f32;
+        scale_z = eval.scale[2].max(0.0) as f32;
         rotation = eval.rotation_deg[2] as f32;
+        rotation_x = eval.rotation_deg[0] as f32;
+        rotation_y = eval.rotation_deg[1] as f32;
         opacity = eval.opacity.clamp(0.0, 1.0) as f32;
         if has_track(&PropertyId::AnchorX)
             || has_track(&PropertyId::AnchorY)
@@ -1147,14 +1182,19 @@ fn eval_object(
                         value
                     }
                 }
+                "z" | "position.z" => z = value,
                 "opacity" => opacity = value.clamp(0.0, 1.0),
                 "scale" => {
                     scale_x = value.max(0.0);
                     scale_y = value.max(0.0);
+                    scale_z = value.max(0.0);
                 }
                 "scale.x" => scale_x = value.max(0.0),
                 "scale.y" => scale_y = value.max(0.0),
-                "rotation" | "rotation_deg" => rotation = value,
+                "scale.z" => scale_z = value.max(0.0),
+                "rotation" | "rotation_deg" | "rotation.z" => rotation = value,
+                "rotation.x" => rotation_x = value,
+                "rotation.y" => rotation_y = value,
                 _ => {}
             }
         }
@@ -1174,10 +1214,14 @@ fn eval_object(
         name: obj.name.clone(),
         visible: parent_visible && obj.effective_visible,
         position: [x, y],
+        z,
         size,
         radius: obj.transform.radius,
         scale: [scale_x, scale_y],
+        scale_z,
         rotation_deg: rotation,
+        rotation_x_deg: rotation_x,
+        rotation_y_deg: rotation_y,
         opacity: final_opacity,
         fill,
         color,
@@ -1218,6 +1262,8 @@ fn eval_object(
         },
         source_time_seconds: time,
         source_frame,
+        mesh: obj.mesh.clone(),
+        light: obj.light.clone(),
     }
 }
 

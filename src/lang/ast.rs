@@ -1,7 +1,9 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-use super::units::{AnchorPoint, Angle, Coord2, Length, OpacityValue, Scale2, Size2, TimeValue};
+use super::units::{
+    AnchorPoint, Coord2, Length, OpacityValue, Rotation3, Scale2, Size2, TimeValue,
+};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProjectAst {
@@ -424,26 +426,56 @@ pub struct CameraAst {
     /// Zoom factor; > 1 magnifies. Default 1.
     #[serde(default)]
     pub zoom: Option<f64>,
-    /// Roll in degrees around `target`. Default 0.
+    /// Roll in degrees around `target`, or `[rx, ry, rz]` for a 3D camera.
     #[serde(default)]
-    pub rotation: Option<f64>,
-    /// Field of view in degrees (reserved for the 3D camera; unused in 2D).
+    pub rotation: Option<Rotation3>,
+    /// Field of view in degrees (used by the perspective 3D camera).
     #[serde(default)]
     pub fov: Option<f64>,
-    /// Pan offset in canvas pixels: `[x, y]`. Camera moves right → scene
-    /// shifts left. Positive y pans downward.
+    /// `2d` (default) or `perspective` (native 3D camera, Level 11).
+    #[serde(default)]
+    pub projection: Option<String>,
+    /// Near/far clipping planes for the perspective camera (world pixels).
+    #[serde(default)]
+    pub near: Option<f64>,
+    #[serde(default)]
+    pub far: Option<f64>,
+    /// Position in world space: 2D pan `[x, y]`, or `[x, y, z]` for 3D.
     #[serde(default)]
     pub position: Option<AnimValueAst>,
-    /// Canvas-space point the camera zooms about / rotates around.
+    /// World-space point the camera looks at / zooms about.
     #[serde(default)]
     pub target: Option<AnimValueAst>,
     /// Alias for `target` (the point kept fixed on screen).
     #[serde(default)]
     pub center: Option<AnimValueAst>,
-    /// Animation tracks for `camera.zoom`, `camera.position(.x/.y)`,
-    /// `camera.target(.x/.y)`, `camera.rotation(.z)`, `camera.fov`.
+    /// Animation tracks for `camera.zoom`, `camera.position(.x/.y/.z)`,
+    /// `camera.target(.x/.y/.z)`, `camera.rotation(.x/.y/.z)`, `camera.fov`.
     #[serde(default)]
     pub animate: Vec<AnimationAst>,
+    /// Procedural sky behind 3D geometry: `stars`, `space`, or `none`.
+    #[serde(default)]
+    pub sky: Option<String>,
+    /// Starfield density multiplier (default 1.0).
+    #[serde(default)]
+    pub sky_density: Option<f64>,
+    #[serde(default)]
+    pub sky_seed: Option<f64>,
+    /// Nebula haze strength (0..1, default 0.35 for `space`/`stars`).
+    #[serde(default)]
+    pub sky_nebula: Option<f64>,
+    /// Post-processing on the 3D pass: bloom strength, threshold, blur radius,
+    /// exposure multiplier and supersampling factor (1 or 2).
+    #[serde(default)]
+    pub bloom: Option<f64>,
+    #[serde(default)]
+    pub bloom_threshold: Option<f64>,
+    #[serde(default)]
+    pub bloom_radius: Option<f64>,
+    #[serde(default)]
+    pub exposure: Option<f64>,
+    #[serde(default)]
+    pub ssaa: Option<u32>,
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_yaml::Value>,
 }
@@ -568,8 +600,15 @@ pub struct ObjectAst {
     pub spans: Vec<TextSpanAst>,
     #[serde(default)]
     pub scale: Option<Scale2>,
+    /// Scalar angle (Z rotation) or `[rx, ry, rz]` Euler angles in degrees.
     #[serde(default)]
-    pub rotation: Option<Angle>,
+    pub rotation: Option<Rotation3>,
+    /// Native 3D mesh geometry + material (for `type: mesh`).
+    #[serde(default)]
+    pub mesh: Option<MeshAst>,
+    /// Light source settings (for `type: light`).
+    #[serde(default)]
+    pub light: Option<LightAst>,
     #[serde(default)]
     pub opacity: Option<OpacityValue>,
     #[serde(default)]
@@ -594,6 +633,134 @@ pub struct ObjectAst {
     pub blend_mode: Option<String>,
     #[serde(default)]
     pub annotations: BTreeMap<String, serde_yaml::Value>,
+    #[serde(flatten)]
+    pub extra: BTreeMap<String, serde_yaml::Value>,
+}
+
+/// Native 3D mesh geometry (`objects[].mesh` for `type: mesh`).
+///
+/// Either pick a procedural `primitive` (`sphere`, `box`, `plane`, `torus`,
+/// `ring`, `cylinder`, `cone`, `disc`) or provide inline `vertices` + `faces`.
+/// Geometry is compiled once into world-unit triangles; material shading is
+/// evaluated in the native CPU 3D pass (`src/three_d/`).
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct MeshAst {
+    #[serde(default)]
+    pub primitive: Option<String>,
+    #[serde(default)]
+    pub radius: Option<f64>,
+    #[serde(default)]
+    pub inner_radius: Option<f64>,
+    #[serde(default)]
+    pub outer_radius: Option<f64>,
+    #[serde(default)]
+    pub tube_radius: Option<f64>,
+    /// Box/plane dimensions `[x, y, z]`.
+    #[serde(default)]
+    pub size: Option<[f64; 3]>,
+    #[serde(default)]
+    pub width: Option<f64>,
+    #[serde(default)]
+    pub height: Option<f64>,
+    #[serde(default)]
+    pub depth: Option<f64>,
+    /// Longitude / around-axis subdivision count.
+    #[serde(default)]
+    pub segments: Option<u32>,
+    /// Latitude / tube subdivision count.
+    #[serde(default)]
+    pub rings: Option<u32>,
+    /// Inline mesh vertices in local 3D coordinates.
+    #[serde(default)]
+    pub vertices: Vec<[f64; 3]>,
+    /// Inline mesh faces (triangles or convex polygons, CCW winding).
+    #[serde(default)]
+    pub faces: Vec<Vec<usize>>,
+    /// Optional per-vertex UV coordinates for inline meshes.
+    #[serde(default)]
+    pub uvs: Vec<[f64; 2]>,
+    /// Face normals stay flat (default true for boxes/inline meshes).
+    #[serde(default)]
+    pub flat_shading: Option<bool>,
+    #[serde(default)]
+    pub material: Option<MaterialAst>,
+    #[serde(flatten)]
+    pub extra: BTreeMap<String, serde_yaml::Value>,
+}
+
+/// Procedural PBR-lite material for native 3D meshes.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct MaterialAst {
+    /// Texture preset: solid, noise, bands, earth, gas, rock, moon, mars,
+    /// sun, rings.
+    #[serde(default)]
+    pub pattern: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub color2: Option<String>,
+    #[serde(default)]
+    pub color3: Option<String>,
+    #[serde(default)]
+    pub spot_color: Option<String>,
+    #[serde(default)]
+    pub spot_lat: Option<f64>,
+    #[serde(default)]
+    pub spot_lon: Option<f64>,
+    #[serde(default)]
+    pub spot_radius: Option<f64>,
+    /// Procedural noise frequency.
+    #[serde(default)]
+    pub scale: Option<f64>,
+    /// Latitude band frequency for gas giants.
+    #[serde(default)]
+    pub bands: Option<f64>,
+    #[serde(default)]
+    pub turbulence: Option<f64>,
+    #[serde(default)]
+    pub seed: Option<f64>,
+    /// Emission colour (linear multiplier) and strength.
+    #[serde(default)]
+    pub emissive: Option<String>,
+    #[serde(default)]
+    pub emissive_strength: Option<f64>,
+    #[serde(default)]
+    pub roughness: Option<f64>,
+    #[serde(default)]
+    pub specular: Option<f64>,
+    #[serde(default)]
+    pub opacity: Option<f64>,
+    #[serde(default)]
+    pub atmosphere: Option<String>,
+    #[serde(default)]
+    pub atmosphere_strength: Option<f64>,
+    #[serde(default)]
+    pub double_sided: Option<bool>,
+    #[serde(default)]
+    pub texture_width: Option<u32>,
+    #[serde(default)]
+    pub texture_height: Option<u32>,
+    #[serde(flatten)]
+    pub extra: BTreeMap<String, serde_yaml::Value>,
+}
+
+/// Light source object (`objects[].light` for `type: light`).
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct LightAst {
+    /// `point` (default), `directional`, or `ambient`.
+    #[serde(default)]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub intensity: Option<f64>,
+    /// Point-light falloff distance; 0 disables distance attenuation.
+    #[serde(default)]
+    pub range: Option<f64>,
+    /// Direction light travels for `directional` lights (default from position
+    /// toward the origin).
+    #[serde(default)]
+    pub direction: Option<[f64; 3]>,
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_yaml::Value>,
 }

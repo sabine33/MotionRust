@@ -306,12 +306,45 @@ pub struct CompiledComposition {
     pub timeline: Option<CompiledTimeline>,
 }
 
-/// A compiled 2D composition camera: static base state plus animation tracks
+/// Camera projection mode. `TwoD` keeps the original pan/zoom/roll view
+/// transform; `Perspective` activates the native 3D camera (`src/three_d/`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CameraProjection {
+    #[default]
+    TwoD,
+    Perspective,
+}
+
+impl CameraProjection {
+    pub fn parse(s: &str) -> Result<Self, String> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "2d" | "flat" | "ortho" | "orthographic" => Ok(Self::TwoD),
+            "3d" | "perspective" | "persp" => Ok(Self::Perspective),
+            other => Err(format!(
+                "unsupported camera projection '{other}'; expected 2d or perspective"
+            )),
+        }
+    }
+}
+
+/// A compiled composition camera: static base state plus animation tracks
 /// evaluated through the universal animation engine.
 #[derive(Debug, Clone)]
 pub struct CompiledCamera {
     pub base: crate::animation::CameraState,
     pub tracks: Vec<AnimationTrack>,
+    /// `Perspective` routes the camera through the 3D renderer; `TwoD` keeps
+    /// the legacy 2D post-process view transform.
+    pub projection: CameraProjection,
+    /// Post/clip settings for the native 3D pass (also used with default
+    /// values when a composition contains 3D objects but no 3D camera).
+    pub settings3d: crate::three_d::Camera3dSettings,
+}
+
+impl CompiledCamera {
+    pub fn is_perspective(&self) -> bool {
+        self.projection == CameraProjection::Perspective
+    }
 }
 
 impl CompiledCamera {
@@ -453,6 +486,10 @@ pub enum ObjectKind {
     Null,
     Path,
     Svg,
+    /// Native 3D mesh rendered by `src/three_d/`.
+    Mesh,
+    /// Light source consumed by the 3D renderer.
+    Light,
     Custom(String),
 }
 
@@ -473,6 +510,8 @@ impl ObjectKind {
             "null" | "empty" => Some(ObjectKind::Null),
             "path" => Some(ObjectKind::Path),
             "svg" => Some(ObjectKind::Svg),
+            "mesh" | "sphere" | "model" => Some(ObjectKind::Mesh),
+            "light" => Some(ObjectKind::Light),
             _ => None,
         }
     }
@@ -482,12 +521,20 @@ impl ObjectKind {
 pub struct CompiledTransform {
     pub position: [f32; 2],
     pub world_position: [f32; 2],
+    /// Depth / Z coordinate for native 3D objects (world pixels).
+    pub position_z: f32,
+    pub world_position_z: f32,
     pub size: [f32; 2],
     pub radius: Option<f32>,
     pub scale: [f32; 2],
     pub world_scale: [f32; 2],
+    pub scale_z: f32,
+    pub world_scale_z: f32,
     pub rotation_deg: f32,
     pub world_rotation_deg: f32,
+    /// Euler XYZ rotation in degrees for 3D objects (Z mirrors rotation_deg).
+    pub rotation_xyz_deg: [f32; 3],
+    pub world_rotation_xyz_deg: [f32; 3],
     pub opacity: f32,
     pub effective_opacity: f32,
     pub anchor: [f32; 2],
@@ -569,4 +616,8 @@ pub struct CompiledObject {
     pub animation_tracks: Vec<AnimationTrack>,
     /// Ordered per-object effects, applied to the object's isolated layer.
     pub effects: crate::compositing::EffectChain,
+    /// Compiled 3D mesh geometry + material for `type: mesh` objects.
+    pub mesh: Option<Arc<crate::three_d::CompiledMesh>>,
+    /// Compiled light parameters for `type: light` objects.
+    pub light: Option<Arc<crate::three_d::CompiledLight>>,
 }
