@@ -139,7 +139,7 @@ pub fn render_scene(
 ) -> RgbaImage {
     let width = width.max(1);
     let height = height.max(1);
-    let ssaa = camera.ssaa.clamp(1, 3) as u32;
+    let ssaa = camera.ssaa.clamp(1, 3);
     let rw = width * ssaa;
     let rh = height * ssaa;
 
@@ -561,8 +561,8 @@ pub fn render_scene(
 
     // Optional bloom: extract bright pixels, blur at half resolution, add.
     if camera.bloom > 0.0 {
-        let hw = (out_w + 1) / 2;
-        let hh = (out_h + 1) / 2;
+        let hw = out_w.div_ceil(2);
+        let hh = out_h.div_ceil(2);
         let mut bright = vec![[0.0f32; 3]; hw * hh];
         let threshold = camera.bloom_threshold.max(0.0);
         for y in 0..hh {

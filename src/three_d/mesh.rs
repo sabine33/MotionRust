@@ -17,7 +17,7 @@ pub struct MeshGeometry {
 }
 
 /// Geometry parameters collected from `objects[].mesh`.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct PrimitiveParams {
     pub radius: Option<f64>,
     pub inner_radius: Option<f64>,
@@ -29,23 +29,6 @@ pub struct PrimitiveParams {
     pub depth: Option<f64>,
     pub segments: Option<u32>,
     pub rings: Option<u32>,
-}
-
-impl Default for PrimitiveParams {
-    fn default() -> Self {
-        Self {
-            radius: None,
-            inner_radius: None,
-            outer_radius: None,
-            tube_radius: None,
-            size: None,
-            width: None,
-            height: None,
-            depth: None,
-            segments: None,
-            rings: None,
-        }
-    }
 }
 
 #[inline]
