@@ -153,6 +153,7 @@ Findings have a severity (`error`, `warning`, `info`), a code, a target and a
 | `sweep_static` | warning | A composition >= 3s has no visible motion |
 | `empty_scene` | warning | A composition has no visible drawable objects |
 | `object_offscreen` | warning | An object's box is fully outside the canvas |
+| `text_no_font` | warning | Text has no font and will not be drawn |
 | `text_overflow` | warning | A text box overflows the canvas |
 | `text_outside_safe_area` | warning | Text extends outside the 80% title-safe box |
 | `low_contrast` | warning | Text-only scene text fails WCAG contrast (4.5:1, or 3:1 for >=32px) |

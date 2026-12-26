@@ -9,8 +9,9 @@ use super::ir::*;
 use super::units::{AnchorPoint, Coord2, OpacityValue, RgbaColor};
 use super::{is_supported_schema, SCHEMA};
 use crate::animation::{
-    AnimationPreset, AnimationTrack, CompositionMode, InterpolationMode, Keyframe, PlaybackConfig,
-    PropertyId, PropertyValue, RepeatCount,
+    eval_expression_str, AnimationPreset, AnimationTrack, AudioChannels, CompositionMode,
+    ExpressionContext, InterpolationMode, Keyframe, PlaybackConfig, PropertyId, PropertyValue,
+    RepeatCount,
 };
 use crate::character::CharacterLibrary;
 use crate::compositing::{
@@ -2067,6 +2068,7 @@ fn compile_camera(
             ));
             continue;
         }
+        check_animation(a, mode, &anim_loc, report);
         let start_seconds = a.start.resolve_seconds(fps);
         let delay_extra = a.delay.map(|d| d.resolve_seconds(fps)).unwrap_or(0.0);
         let total_delay = (start_seconds + delay_extra).max(0.0);
@@ -3536,6 +3538,7 @@ fn compile_single_object(
             .clone()
             .with_property(format!("animations.{}", a.property));
         check_extra_fields(&a.extra, mode, anim_loc.clone(), report);
+        check_animation(a, mode, &anim_loc, report);
         let start_seconds = a.start.resolve_seconds(fps);
         let delay_extra = a.delay.map(|d| d.resolve_seconds(fps)).unwrap_or(0.0);
         let total_delay = (start_seconds + delay_extra).max(0.0);
@@ -4824,6 +4827,69 @@ fn check_extra_fields(
             format!("unknown property '{key}'"),
             loc.clone().with_property(key),
         ));
+    }
+}
+
+/// Reject animation mistakes that would otherwise be silently ignored at render
+/// time: unknown preset, property or easing, and expressions that cannot run.
+fn check_animation(
+    a: &AnimationAst,
+    mode: ValidationMode,
+    loc: &DiagnosticLocation,
+    report: &mut DiagnosticReport,
+) {
+    let mut push = |code: &'static str, message: String| {
+        report.push(Diagnostic::mode_based(mode, code, message, loc.clone()));
+    };
+
+    if let Some(name) = &a.preset {
+        // A preset replaces the property/keyframe fields, so only it is checked.
+        if AnimationPreset::parse(name, a.amount).is_none() {
+            push("E116", format!("unknown animation preset '{name}'"));
+        }
+        return;
+    }
+
+    if let PropertyId::Custom(key) = PropertyId::parse(&a.property) {
+        if !a
+            .property
+            .trim()
+            .to_ascii_lowercase()
+            .starts_with("custom.")
+        {
+            push(
+                "E115",
+                format!(
+                    "unknown animation property '{key}' (prefix with 'custom.' if intentional)"
+                ),
+            );
+        }
+    }
+
+    for easing in std::iter::once(&a.easing).chain(a.keyframes.iter().map(|k| &k.easing)) {
+        if InterpolationMode::try_parse(easing).is_none() {
+            push("E114", format!("unknown easing '{easing}'"));
+        }
+    }
+
+    if let Some(expr) = &a.expression {
+        let mut ctx = ExpressionContext::default();
+        for name in [
+            "time",
+            "t",
+            "duration",
+            "progress",
+            "fps",
+            "frame",
+            "iteration",
+            "value",
+        ] {
+            ctx.set(name, 0.0);
+        }
+        ctx.merge_audio_channels(&AudioChannels::default());
+        if let Err(error) = eval_expression_str(expr, &ctx) {
+            push("E117", format!("invalid expression: {error}"));
+        }
     }
 }
 

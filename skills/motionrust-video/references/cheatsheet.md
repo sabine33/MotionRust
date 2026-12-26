@@ -798,7 +798,7 @@ motionrust info    PROJECT [--var k=v]         # prints resolved variables + "ca
 motionrust assets  PROJECT
 motionrust frame   PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output f.png]
 motionrust render  PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
-                   [--quality 0..10] [--speed 0..10] [--var k=v]
+                   [--codec av1|h264] [--quality 0..10] [--speed 0..10] [--var k=v]
                    [--batch rows.json [--output "out/{name}.mp4"]]
 motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
                    [--output DIR] [--format png|jpg] [--json]
@@ -829,6 +829,7 @@ motionrust add     BLOCK [--output FILE]
 | `sweep_static` | warning | composition ≥ 3s has no visible motion — add animation/camera/physics or shorten |
 | `empty_scene` | warning | no visible drawable objects |
 | `object_offscreen` | warning | object box fully outside the canvas |
+| `text_no_font` | warning | text has no font and is skipped at render; set `style.font` |
 | `text_overflow` | warning | text object's declared box overflows canvas (box-based, not glyph bounds) |
 | `text_outside_safe_area` | warning | text box outside the 80% title-safe box |
 | `low_contrast` | warning | text-only scene: WCAG contrast below 4.5 (or 3.0 for ≥32px) against background |

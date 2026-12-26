@@ -86,6 +86,13 @@ fn tokenize(input: &str) -> Result<Vec<Token>> {
             i += 1;
             continue;
         }
+        // `#` starts a comment that runs to the end of the line.
+        if c == '#' {
+            while i < chars.len() && chars[i] != '\n' {
+                i += 1;
+            }
+            continue;
+        }
         if c.is_ascii_digit() || (c == '.' && i + 1 < chars.len() && chars[i + 1].is_ascii_digit())
         {
             let start = i;

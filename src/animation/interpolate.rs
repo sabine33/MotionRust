@@ -392,7 +392,13 @@ pub enum InterpolationMode {
 }
 
 impl InterpolationMode {
+    /// Lenient parse: unknown names fall back to linear.
     pub fn parse(name: &str) -> Self {
+        Self::try_parse(name).unwrap_or(Self::Linear)
+    }
+
+    /// Strict parse: `None` when `name` is not a known easing.
+    pub fn try_parse(name: &str) -> Option<Self> {
         let s = name.trim().to_ascii_lowercase();
         if let Some(inner) = s
             .strip_prefix("cubic-bezier(")
@@ -403,12 +409,12 @@ impl InterpolationMode {
                 .filter_map(|p| p.trim().parse::<f64>().ok())
                 .collect();
             if parts.len() == 4 {
-                return Self::CubicBezier {
+                return Some(Self::CubicBezier {
                     x1: parts[0].clamp(0.0, 1.0),
                     y1: parts[1],
                     x2: parts[2].clamp(0.0, 1.0),
                     y2: parts[3],
-                };
+                });
             }
         }
         if let Some(inner) = s.strip_prefix("step(").and_then(|r| r.strip_suffix(')')) {
@@ -422,12 +428,12 @@ impl InterpolationMode {
                 Some("start") => StepPosition::Start,
                 _ => StepPosition::End,
             };
-            return Self::Step {
+            return Some(Self::Step {
                 steps,
                 position: pos,
-            };
+            });
         }
-        match s.as_str() {
+        Some(match s.as_str() {
             "linear" => Self::Linear,
             "ease-in" | "ease_in" => Self::EaseIn,
             "ease-out" | "ease_out" => Self::EaseOut,
@@ -451,8 +457,8 @@ impl InterpolationMode {
             "damped-oscillation" | "damped_oscillation" | "oscillate" => {
                 Self::DampedOscillation(DampedOscillationParams::default())
             }
-            _ => Self::Linear,
-        }
+            _ => return None,
+        })
     }
 }
 

@@ -72,6 +72,10 @@ missing-file issues become warnings (`warning[E002]: ...`).
 | `E111` | invalid camera: `zoom <= 0` or non-camera property in `camera.animate` | `zoom` > 0; animate only `camera.zoom/fov/position/target/rotation` |
 | `E112` | invalid 3D camera setting (`projection`, `fov`, `near`, `far`, `sky`, `bloom`, `exposure`) | `projection: 2d|perspective`; `fov` 1..179; positive `near`/`far`; `sky: none|stars|space` |
 | `E113` | invalid or missing 3D `mesh:` / `light:` block | use a supported primitive or inline `vertices`+`faces`; give `type: mesh`/`type: light` a matching block |
+| `E114` | unknown `easing` | use a listed easing name |
+| `E115` | unknown animation property | fix the name, or prefix `custom.` if intentional |
+| `E116` | unknown animation `preset` | use a listed preset |
+| `E117` | expression cannot run (syntax, unknown variable or function) | fix the expression |
 | `W001` | unknown `validation:` value | `strict` or `permissive` |
 | `W089` | both `text` and `spans` | spans win; remove `text` |
 
@@ -201,7 +205,7 @@ Minimal valid effects (each of these passes `check`):
 ```
 video dimensions must be positive and even, got 1281x719
 ```
-→ set even `width`/`height` in `settings` (AV1 4:2:0 requirement).
+→ set even `width`/`height` in `settings` (4:2:0 requirement).
 
 ```
 FFmpeg was not found; install FFmpeg to mux audio
@@ -237,7 +241,7 @@ project.
 
 ## 8. Animations that "don't work"
 
-* **Easing name not recognised** → silently `linear`. Only these exist:
+* **Easing name not recognised** → `E114` (older engines: silently `linear`). Only these exist:
   `linear ease-in ease-out ease-in-out ease-in-cubic ease-out-cubic
   ease-in-out-cubic smoothstep cubic-bezier(...) step(...) step-start
   step-end discrete hold constant hermite catmull-rom spring

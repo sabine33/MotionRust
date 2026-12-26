@@ -3,20 +3,13 @@ name: motionrust-video
 description: >-
   Create, edit, validate, debug and render videos with MotionRust and its
   declarative MotionScript format (YAML or JSON, schema motionrust/v1). Use
-  whenever a task involves making a MotionRust or MotionScript video,
-  animation, motion graphic, explainer, promo, title card, character or
-  physics scene, or when working with a `video.yaml` / `video.json` /
-  `*.motion.yaml` project, the `motionrust` CLI, timelines, compositions,
-  sprite sheets, rigs, Rapier physics scenes, project variables/batch
-  renders, the composition camera, native 3D scenes (mesh, light, perspective
-  camera, procedural materials), snapshot/lint/keyframes/preview, or the
-  built-in block library (catalog/add), or rendering PNG frames / MP4 from
-  MotionRust. Trigger on "motionrust", "motionscript", "motionrust/v1",
-  "motionrust render", "render a video from YAML", "animate this in Rust",
-  "motionrust preview", "motionrust lint", "project variables", "render
-  --batch", "block library", "3D scene", "mesh", "perspective camera", or a
-  request to fix diagnostic codes like E002 / E050 / E090 / E110 / E111 /
-  E112 / E113.
+  for MotionRust or MotionScript videos, animations, motion graphics,
+  explainers, narrated videos, Shorts/Reels, title cards, character, physics
+  or 3D scenes; `video.yaml` / `video.json` / `*.motion.yaml` projects; the
+  `motionrust` CLI (check, lint, snapshot, preview, render, batch, catalog);
+  timelines, compositions, sprite sheets, rigs, camera, mesh and light; or
+  diagnostic codes such as E002, E090 and E110-E117. Trigger on
+  "motionrust", "motionscript", "motionrust/v1" or "render a video from YAML".
 ---
 
 # MotionRust video creation
@@ -30,38 +23,13 @@ GPU path, no browser, and no imperative draw code.
 video.yaml|json → includes merge → ${var} substitution → validate schema motionrust/v1
                 → CompiledProject → evaluate(t) → RGBA raster (2×2 SSAA)
                 → optional native 3D pass (z-buffer, lights, sky, bloom)
-                → camera view → effects → PNG frames | AV1-MP4
+                → camera view → effects → PNG frames | AV1/H.264 MP4
 ```
 
 Everything is deterministic: identical input → identical frames.
 
-## Showcase
-
-Five films, each built from a single MotionScript file — four 8-second 2D shorts in [`examples/showcase/`](https://github.com/sabine33/MotionRust/tree/main/examples/showcase) (`lumen`, `orbital`, `afterglow`, `wander`) with generators, fonts and original scores, plus the 10-second native 3D **The Solar System** in [`examples/3d-solar-system/`](https://github.com/sabine33/MotionRust/tree/main/examples/3d-solar-system). Click a poster to watch on [motionrust.pages.dev](https://motionrust.pages.dev/#examples).
-
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top" align="center">
-      <a href="https://motionrust.pages.dev/#film-lumen"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-lumen.jpg" alt="Lumen — gradient silk ribbons, a glowing eclipse orb and serif typography" width="100%"></a>
-    </td>
-    <td width="50%" valign="top" align="center">
-      <a href="https://motionrust.pages.dev/#film-orbital"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-orbital.jpg" alt="Orbital — a procedural space flyby with a ringed gas giant, moon and comet" width="100%"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top" align="center">
-      <a href="https://motionrust.pages.dev/#film-afterglow"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-afterglow.jpg" alt="Afterglow — a synthwave sunset drive with a striped sun, palms, perspective grid and glowing sports car" width="100%"></a>
-    </td>
-    <td width="50%" valign="top" align="center">
-      <a href="https://motionrust.pages.dev/#film-wander"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-wander.jpg" alt="Wander — a paper-cut travel postcard with mountains, hot-air balloon and a paper plane leaving a dotted trail" width="100%"></a>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" width="100%" valign="top" align="center">
-      <a href="https://motionrust.pages.dev/#film-solar-system"><img src="https://github.com/sabine33/MotionRust/raw/main/docs/assets/showcase-solar-system.jpg" alt="The Solar System — native 3D orrery with the Sun, eight planets, moons, Saturn's rings and orbit guides" width="62%"></a>
-    </td>
-  </tr>
-</table>
+Finished examples to borrow from live in the engine repo:
+`examples/showcase/` (2D films) and `examples/3d-solar-system/` (3D).
 
 **You almost never need the Rust source.** This skill plus its references
 contain the whole language. Study the syntax **once, narrowly** — open only
@@ -75,12 +43,10 @@ whole:
 5. `references/advanced.md` — characters, physics, media/audio, JSON, `includes:`,
    variables/batch, camera, blocks, lint/preview internals
 
-**Single-file full-schema sample:** read
-`references/full-schema-example.yaml` first — it is a strict-valid MotionScript
-project demonstrating the entire schema (variables, includes, components/blocks,
-characters, physics, every object type/style/animation/effect, camera,
-audio_react, media metadata, timeline clips). The runnable copy with
-placeholder assets lives at `examples/full-schema/video.yaml` in the MotionRust repo root.
+**Full-schema sample (lookup only):** `references/full-schema-example.yaml`
+shows every part of the schema. It is large, so grep it for the feature you
+need. It does not run on its own, because its includes and assets are in the
+engine repo: run `examples/full-schema/video.yaml` there.
 
 For the canonical field reference the repo ships
 `docs/schema.md`; the narrative build guide is
@@ -92,6 +58,17 @@ anything new, prefer `motionrust docs <topic>` (built into the binary).
 ---
 
 ## 1. Locate the engine and build once
+
+If `motionrust` is already on PATH, use it (`motionrust doctor` verifies it).
+Otherwise install it:
+
+```bash
+curl -fsSL https://motionrust.pages.dev/install.sh | sh
+# or
+cargo install --git https://github.com/sabine33/MotionRust --locked
+```
+
+Building on x86_64 Linux needs NASM. To build from a checkout:
 
 ```bash
 cd <path-to-MotionRust-repo>
@@ -134,7 +111,7 @@ motionrust info    PROJECT [--var k=v ...]
 motionrust assets  PROJECT [--var k=v ...]
 motionrust frame   PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output out.png]
 motionrust render  PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
-                   [--quality 0..10] [--speed 0..10] [--var k=v ...]
+                   [--codec av1|h264] [--quality 0..10] [--speed 0..10] [--var k=v ...]
                    [--batch rows.json [--output "out/{name}.mp4"]]
 motionrust snapshot PROJECT [--composition ID | --timeline ID]
                    [--at "0,1.5s,3s" | --range START,END --samples N]
@@ -167,7 +144,9 @@ Verified behaviour:
 * `--mp4` on a timeline *with audio* additionally writes `audio_mix.wav` and
   `final_with_audio.mp4`. Ship `final_with_audio.mp4`, not `final.mp4`, when
   sound matters.
-* `--mp4` needs **even** width/height (AV1 4:2:0).
+* `--mp4` needs **even** width/height (4:2:0).
+* `--codec` is `av1` (default) or `h264`. Use `h264` for uploads to social
+  platforms or when the player may not decode AV1.
 * Time values: `0`, `1.5s`, `500ms`, `1.5m`, `90f`, `90frames`; bare number =
   seconds.
 * **`--var name=value`** overrides top-level `variables:` defaults (repeatable).
@@ -201,8 +180,8 @@ Verified behaviour:
   version, `video` feature, FFmpeg/FFprobe on PATH and (optionally) whether a
   project compiles.
 
-`--quality` (higher = smaller/slower) and `--speed` (higher = faster) are
-rav1e presets, both default `8`.
+`--quality` (higher = better/slower) and `--speed` (higher = faster) are
+encoder presets, both default `8`.
 
 ---
 
@@ -260,7 +239,7 @@ rewrite cycles. Keep the plan compact (one screen), covering:
 - deliverable: path, aspect/resolution, fps, duration, background, whether
   audio/narration is needed;
 - scene/timeline table: composition id, start, duration, purpose, on-screen
-  copy (final wording), parcel for every text line;
+  copy (final wording), position and timing for every text line;
 - layout: positions/sizes for the main elements, safe margins (stay inside
   the title-safe area), layers and z-order;
 - palette + typography: hex colours, font asset and sizes;
@@ -298,9 +277,9 @@ relevant cheatsheet section for the specific field.
 Render **one** `snapshot --at "<early>,<middle>,<late>"` review command (or
 one `frame` at 40–60 % of duration). Judge composition from a middle frame,
 since `t=0` is often empty. Only make a targeted edit if something is clearly
-broken or off-screen — do **not** iterate on tiny aesthetic tweaks, re-render
-after every change, or run multiple snapshot rounds. When it is acceptable,
-render once and finish:
+broken or off-screen, then re-snapshot just the changed time to confirm it.
+Do **not** iterate on tiny aesthetic tweaks. When it is acceptable, render
+once and finish:
 
 ```bash
 motionrust render PROJECT --output out --mp4
@@ -314,7 +293,7 @@ For multi-variant deliverables, render every row via `variables:` +
 
 - **Ask format first** — never re-render because you guessed horizontal vs vertical.
 - **Plan in words, then write once** — one complete file beats many small edits.
-- **Render to judge only once** — `check`/`lint` are cheap, renders are not.
+- **One review round, plus a re-check of anything you fix** — `check`/`lint` are cheap, renders are not.
 - **Never read the whole reference set or Rust source** — targeted grep/lookup only.
 - **No speculative rebuilds**: only run `cargo build` if the binary is missing.
 - **Stop when it is good**; do not polish indefinitely unless asked.
@@ -328,10 +307,12 @@ python3 - <<'PY'
 from PIL import Image
 import numpy as np
 im = np.asarray(Image.open('/tmp/frame.png').convert('RGB')).astype(int)
-mask = im.sum(2) > 60
+# background = median colour of the border, so light and dark themes both work
+border = np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]])
+mask = np.abs(im - np.median(border, axis=0)).sum(2) > 24
 ys, xs = np.where(mask)
 if mask.sum() == 0:
-    print('BLANK FRAME — nothing drew')
+    print('BLANK FRAME: nothing differs from the background')
 else:
     print('bbox y', ys.min(), ys.max(), 'x', xs.min(), xs.max(), 'px', mask.sum())
     h, w = im.shape[:2]
@@ -340,7 +321,7 @@ else:
 small = np.asarray(Image.fromarray(im.astype('uint8')).convert('L').resize((72, 28)))
 chars = ' .:-=+*#%@'
 for row in small:
-    print(''.join(chars[min(9, v * 10 // 256)] for v in row))
+    print(''.join(chars[min(9, int(v) * 10 // 256)] for v in row))
 PY
 ```
 
@@ -497,8 +478,11 @@ Easings that exist: `linear`, `ease-in`, `ease-out`, `ease-in-out`,
 `cubic-bezier(a,b,c,d)`, `step(n)`, `step-start`, `step-end`,
 `discrete`/`hold`, `hermite`, `catmull-rom`, `spring`, `damped-oscillation`.
 
-**Unknown easing names silently become `linear`.** Do not use names such as
-`elastic-out`, `bounce-out`, `back-out`; fake overshoot with keyframes.
+Unknown easing names (`E114`), properties (`E115`), presets (`E116`) and
+expressions that cannot run (`E117`) are errors in strict mode. There is no
+`elastic-out`, `bounce-out` or `back-out`; fake overshoot with keyframes.
+Engines older than these codes ignore such mistakes silently, so check the
+spelling yourself there. `#` comments are allowed inside expressions.
 
 Presets: `fade-in fade-out slide-in-left slide-in-right slide-in-up
 slide-in-down pop-in pulse spin bounce-in shake`.
@@ -735,6 +719,36 @@ motionrust doctor video.yaml
 
 ---
 
+## 9c. Narrated videos
+
+Time the scenes from the audio, not from a guess.
+
+```bash
+ffprobe -v error -show_entries format=duration -of csv=p=0 assets/voice.mp3
+ffmpeg -i assets/voice.mp3 -af silencedetect=noise=-30dB:d=0.35 -f null - 2>&1 \
+  | grep silence_
+```
+
+* Pauses mark likely sentence breaks. If a transcription tool is available,
+  use its timestamps instead; otherwise match pauses to the script in order.
+* Start each scene or caption where its sentence starts, and make the
+  composition and timeline last as long as the audio.
+* Put the voice on its own timeline track (cookbook §22) and ship
+  `final_with_audio.mp4`.
+* Snapshot at a few sentence starts to check sync.
+
+## 9d. Shorts, Reels and on-screen reading
+
+These are rules of thumb, so check them against the target platform.
+
+* On 1080×1920, keep key text out of the top 10%, bottom 25% and right 12%,
+  where app controls tend to sit.
+* At 1080 px wide, use at least 48 px for body text and 80 px for headlines.
+* Hold text for about one second plus one second per three words.
+* Put the hook on screen in the first two seconds.
+
+---
+
 ## 10. Verify before you claim success
 
 Minimum evidence for a finished video (do this once, not in a loop):
@@ -745,12 +759,14 @@ Minimum evidence for a finished video (do this once, not in a loop):
 3. `render` completed and the output exists with the expected size:
 
 ```bash
-ls -la out/final_with_audio.mp4 out/final.mp4 2>/dev/null
 python3 - <<'PY'
-p='out/final_with_audio.mp4'
 import os
-d=open(p,'rb').read()
-print('bytes', len(d), 'has moov', b'moov' in d, 'has av01', b'av01' in d)
+p = 'out/final_with_audio.mp4'          # written only when the timeline has audio
+if not os.path.exists(p):
+    p = 'out/final.mp4'
+d = open(p, 'rb').read()
+print(p, 'bytes', len(d), 'has moov', b'moov' in d,
+      'codec ok', b'av01' in d or b'avc1' in d)
 PY
 ```
 
@@ -764,7 +780,7 @@ A non-trivial MP4 is more than a few hundred bytes and contains `moov`.
 | :-- | :-- |
 | `references/cheatsheet.md` | grammar, units, every object/style/animation field, defaults, variables, camera, native 3D mesh/light/material, scripting, blocks, JSON shape, CLI |
 | `references/cookbook.md` | tested recipes: title card, kinetic text, light shafts, particles, sprites, morph, film timeline, physics, character, media, camera, variables/batch, blocks, review loop |
-| `references/troubleshooting.md` | diagnostic codes (`E110`–`E113` included) with fixes, lint findings, variables/batch/camera/3D/block pitfalls, blank frames, JSON/`includes` limitation, performance |
+| `references/troubleshooting.md` | diagnostic codes (`E110`–`E117` included) with fixes, lint findings, variables/batch/camera/3D/block pitfalls, blank frames, JSON/`includes` limitation, performance |
 | `references/advanced.md` | components (animation templating), characters/rigs, physics, audio/video metadata, `audio_react`, includes, variables/batch, camera internals, tooling/QA, render performance |
 | `references/full-schema-example.yaml` | **complete single-file schema sample** (all features; strict-valid; runnable copy in `examples/full-schema/`) |
 

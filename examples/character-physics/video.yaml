@@ -67,6 +67,7 @@ compositions:
             position: [30px, 64px]
             size: [580px, 26px]
             style:
+              font: "../../assets/DejaVuSans-Bold.ttf"
               font_size: 11
               color: "#8ba6c5"
           - id: sprite_asset_preview

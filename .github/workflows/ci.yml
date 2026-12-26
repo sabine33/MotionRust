@@ -59,6 +59,10 @@ jobs:
           ./target/release/motionrust check examples/talking-head/talking_head.yaml
           ./target/release/motionrust check examples/full-schema/video.yaml
           ./target/release/motionrust check examples/3d-solar-system/video.yaml
+          for f in examples/showcase/*/video.yaml; do ./target/release/motionrust check "$f"; done
+
+      - name: Validate the agent skill
+        run: python3 scripts/check_skill.py ./target/release/motionrust
 
       - name: Render preview frames
         run: |

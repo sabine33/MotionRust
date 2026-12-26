@@ -223,6 +223,29 @@ fn lint_composition(comp: &CompiledComposition, findings: &mut Vec<Finding>) {
         ));
     }
 
+    for obj in &objects {
+        if obj.kind != ObjectKind::Text || !obj.visible || !obj.effective_visible {
+            continue;
+        }
+        let has_font = obj.style.font_path.is_some();
+        let unfonted = if obj.spans.is_empty() {
+            !has_font
+        } else {
+            !has_font && obj.spans.iter().any(|s| s.font_path.is_none())
+        };
+        if unfonted {
+            findings.push(Finding::warning(
+                "text_no_font",
+                format!(
+                    "text '{}' has no font and will be skipped at render",
+                    obj.id
+                ),
+                Some(format!("composition:{}/{}", comp.id, obj.id)),
+                Some("Set style.font or project.settings.defaults.font."),
+            ));
+        }
+    }
+
     let safe_x = width * 0.1;
     let safe_y = height * 0.1;
     for layer in &comp.layers {
