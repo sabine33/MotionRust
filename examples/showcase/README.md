@@ -60,16 +60,16 @@ motionrust snapshot examples/showcase/orbital/video.yaml \
 
 # Picture only (pure-Rust H.264 encoder, no FFmpeg needed)
 motionrust render examples/showcase/orbital/video.yaml --composition main \
-  --output out/orbital --mp4 --codec h264
+  --output out/orbital --mp4
 
 # Picture + original score (FFmpeg muxes the mixed WAV into final_with_audio.mp4)
 motionrust render examples/showcase/orbital/video.yaml --timeline film \
-  --output out/orbital --mp4 --codec h264
+  --output out/orbital --mp4
 ```
 
 The timeline command writes `final.mp4`, `audio_mix.wav` and
-`final_with_audio.mp4` into the output directory. Use `--codec av1` for AV1
-instead of H.264.
+`final_with_audio.mp4` into the output directory. H.264 is the default; use
+`--codec av1` with a `--features av1` build for AV1 instead.
 
 ## Regenerating the projects and scores
 

@@ -1121,8 +1121,9 @@ cargo run -- render examples/talking-head/talking_head.yaml --timeline main --ou
 
 The render command writes audio_mix.wav when the selected timeline has audio assets and muxes it into final.mp4 as AAC while stream-copying the H.264 video. FFmpeg and ffprobe must be on PATH; available codecs and filters depend on the installed build. The Rust engine does not bundle codecs.
 
-> The *video-only* encoder is in-process AV1 (`rav1e` + `mp4_muxer`, behind the
-> `video` cargo feature). Muxing an audio mix needs FFmpeg, so a timeline with
+> The *video-only* encoder is in-process: H.264 (`rusty_h264` + `muxide`, the
+> default `h264` feature), or AV1 (`rav1e` + `mp4_muxer`, opt-in via `av1`).
+> Muxing an audio mix needs FFmpeg, so a timeline with
 > audio yields **`final_with_audio.mp4`**; the silent `final.mp4` remains
 > alongside it. See §15.4 below.
 
@@ -1210,20 +1211,23 @@ All project commands accept repeatable `--var NAME=VALUE` overrides;
 `{key}` template or a directory). See `motionrust docs variables`.
 
 `--time` accepts `0`, `1.5s`, `500ms`, `1.5m`, `90f`, `90frames` (bare number
-= seconds). `--quality`/`--speed` are rav1e presets, default `8`, and apply
-only with `--mp4`.
+= seconds). `--codec` defaults to `h264` (`av1` requires `--features av1`).
+`--quality`/`--speed` default `8` and apply only with `--mp4`; `--quality`
+maps to H.264 bitrate or the AV1 quantizer, `--speed` is the AV1 preset.
 
 ### 15.4 Build features and export behaviour
 
 | Feature | Effect |
 | :-- | :-- |
-| default | PNG frames (`check`, `frame`, `render` without `--mp4`) |
-| `video` | adds the pure-Rust AV1/MP4 encoder for `--mp4` (pulls `rav1e`, `mp4_muxer`, `crossbeam-channel`) |
+| default | `h264` — includes the pure-Rust H.264/MP4 encoder for `--mp4` |
+| `video` | shared marker for the in-process MP4 encoder (enabled by `h264`/`av1`) |
+| `h264` | pure-Rust H.264 encoder (`rusty_h264-encoder`, `muxide`) — default |
+| `av1` | add the pure-Rust AV1 encoder (`rav1e`, `mp4_muxer`) |
 
 `--mp4` on a build without the feature fails with:
 `--mp4 requires the 'video' feature: build with default features (cargo build --release) or cargo build --release --features video`.
 
-AV1 4:2:0 requires **even** canvas dimensions. Rendering a timeline whose
+Both codecs use 4:2:0 and require **even** canvas dimensions. Rendering a timeline whose
 tracks include audio also writes `audio_mix.wav` and muxes it as AAC into
 `final_with_audio.mp4`.
 

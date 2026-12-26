@@ -53,7 +53,7 @@ motionrust render my-video/video.yaml --output my-video/out --mp4
  my-video/video.yaml ─► parse (YAML|JSON) ─► includes merge ─► validate
                      ─► typed IR (CompiledProject) ─► evaluate time t
                      ─► 2D raster (2×2 SSAA) + native 3D pass (z-buffer, PBR-lite, bloom)
-                     ─► RGBA ─► PNG frames / AV1·H.264 MP4
+                     ─► RGBA ─► PNG frames / H.264 MP4 (AV1 optional)
 ```
 
 Same file → identical pixels on every machine and every run.
@@ -179,8 +179,8 @@ motionrust render demo.yaml --output out --mp4
 - **Deterministic by construction.** No wall-clock time, no unseeded
   randomness. The same project renders identical frames everywhere.
 - **Runs anywhere.** CPU software rasterizer with 2×2 supersampling — no GPU
-  or browser required. Silent MP4 encoding (AV1 and H.264) is built into the
-  default binary, no FFmpeg needed for the video path.
+  or browser required. Silent MP4 encoding (H.264 by default, AV1 opt-in) is
+  built in, no FFmpeg needed for the video path.
 - **Friendly to humans and AI agents.** Typed IR, strict validation with
   located `E0xx`/`W0xx` diagnostics, `lint`, `snapshot`, `keyframes`, live
   `preview`, built-in `docs`, and a comprehensive
@@ -216,13 +216,13 @@ The five **bundled feature examples** cover individual subsystems and are all ru
 ```bash
 # Render a showcase film with its original score (FFmpeg muxes the audio)
 motionrust check  examples/showcase/lumen/video.yaml
-motionrust render examples/showcase/lumen/video.yaml --timeline film --output out/lumen --mp4 --codec h264
+motionrust render examples/showcase/lumen/video.yaml --timeline film --output out/lumen --mp4
 
 # Bundled feature examples
 motionrust render examples/graphics-typography/video.yaml --composition showcase --output out/graphics --mp4
 motionrust render examples/character-physics/video.yaml --output out/character-physics --mp4
 motionrust render examples/talking-head/talking_head.yaml --timeline main --output out/talking-head --mp4
-motionrust render examples/3d-solar-system/video.yaml --composition solar_system --output out/solar-system --mp4 --codec h264
+motionrust render examples/3d-solar-system/video.yaml --composition solar_system --output out/solar-system --mp4
 motionrust check  examples/full-schema/video.yaml
 ```
 
@@ -267,7 +267,7 @@ See [`examples/README.md`](examples/README.md) and [`examples/showcase/README.md
 - [x] **Physics** — Rapier 2D rigid bodies, joints, springs, particles,
   flocking, ropes, cloth, noise fields and Catmull-Rom paths.
 - [x] **Media & encoding** — FFmpeg/ffprobe media clips, ducking, WAV mix, AAC
-  muxing, plus an in-process pure-Rust AV1/H.264 MP4 encoder.
+  muxing, plus an in-process pure-Rust H.264 MP4 encoder (AV1 opt-in).
 - [x] **Authoring & QA tooling** — `lint`, `snapshot`, `keyframes`, live
   `preview`, `docs`, `doctor`, `--var` overrides, batch rendering, and a
   `catalog` / `add` library of 9 reusable blocks.
@@ -381,18 +381,21 @@ transform.
 Requirements:
 
 - Rust **1.90+** (edition 2021)
-- **NASM** on Linux x86_64 (required to build `rav1e`'s AV1 assembly optimizations)
+- **NASM** on Linux x86_64 only when building `--features av1` (AV1 assembly)
 - **FFmpeg + ffprobe on `PATH`** only for decoding video/audio media clips,
   audio analysis/lip-sync, and muxing audio into `final_with_audio.mp4`
 - A TTF/OTF font for text. A redistributable DejaVu Sans Bold font ships at
   `assets/DejaVuSans-Bold.ttf`.
 
 ```bash
-# Default build — includes the pure-Rust AV1/H.264 MP4 encoder (`--mp4`)
+# Default build — includes the pure-Rust H.264 MP4 encoder (`--mp4`)
 cargo build --release
 
 # PNG-only build (fastest; `--mp4` unavailable)
 cargo build --release --no-default-features
+
+# Add AV1 encoding (`--codec av1`, pulls in rav1e; slower to compile)
+cargo build --release --features av1
 ```
 
 Development checks:
@@ -427,7 +430,7 @@ src/
                          bloom + tone mapping
   media.rs               FFmpeg/ffprobe video+audio pipelines, mixing, mux
   lipsync.rs             audio analysis → mouth channels
-  video.rs               in-process rav1e AV1 + rusty_h264/muxide H.264 + MP4 mux
+  video.rs               in-process H.264 (default) + optional AV1 + MP4 mux
   render.rs              evaluated state → pixels
   audit.rs               lint / QA checks
   blocks.rs              built-in block library
@@ -454,7 +457,8 @@ compositions and stills all share one rendering path.
 
 - CPU raster: 1080p long-form video takes minutes to hours. Design small,
   render final.
-- Silent MP4 encoding is in-process (AV1 via `rav1e`, H.264 via `rusty_h264`);
+- Silent MP4 encoding is in-process (H.264 via `rusty_h264` by default; AV1 via
+  `rav1e` with `--features av1`);
   FFmpeg/ffprobe are required for media asset decoding, lip-sync audio
   analysis and audio muxing.
 - Character rigging and physics are powerful but schema-heavy; start from the

@@ -32,7 +32,7 @@ change based on community feedback.
 - [x] **Physics** — Rapier 2D rigid bodies/joints/springs plus deterministic
   particles, flocking, ropes, cloth, noise and path following.
 - [x] **Media** — FFmpeg-backed video/audio clips, ducking, mixing and AAC
-  muxing; in-process pure-Rust AV1/H.264 MP4 encoding in the default build.
+  muxing; in-process pure-Rust H.264 MP4 encoding default (AV1 opt-in).
 - [x] **Tooling** — `check`, `frame`, `render` (incl. `--batch`), `snapshot`,
   `keyframes`, `lint`, `preview`, `docs`, `doctor`, `catalog`/`add`, `info`,
   `assets`; 9 built-in blocks; variables + batch rendering.

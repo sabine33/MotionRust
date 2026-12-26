@@ -445,7 +445,7 @@ The value is a **time → gain** curve applied per frame.
 | timeline with audio | `frame_*.png`, `final.mp4`, `audio_mix.wav`, `final_with_audio.mp4` |
 
 `audio_mix.wav` is 48 kHz stereo PCM by default. FFmpeg/ffprobe are required
-for decode and mux; the AV1 video is encoded in-process.
+for decode and mux; the video is encoded in-process (H.264 by default).
 
 ### 4.4 Audio-reactivity for graphics
 

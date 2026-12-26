@@ -23,7 +23,7 @@ GPU path, no browser, and no imperative draw code.
 video.yaml|json → includes merge → ${var} substitution → validate schema motionrust/v1
                 → CompiledProject → evaluate(t) → RGBA raster (2×2 SSAA)
                 → optional native 3D pass (z-buffer, lights, sky, bloom)
-                → camera view → effects → PNG frames | AV1/H.264 MP4
+                → camera view → effects → PNG frames | H.264/AV1 MP4
 ```
 
 Everything is deterministic: identical input → identical frames.
@@ -89,9 +89,9 @@ placeholder media are committed.
 Decide up front whether you need `--mp4`:
 
 * PNG frames only → `--no-default-features` is enough.
-* MP4 → the default build includes the `video` feature. If built with
-  `--no-default-features`, `--mp4` fails with
-  `--mp4 requires the 'video' feature: ...`.
+* MP4 → the default build includes H.264 MP4 encoding (`h264`/`video`
+  features). If built with `--no-default-features`, `--mp4` fails with
+  `--mp4 requires the 'video' feature: ...`. AV1 needs `--features av1`.
 * Audio in the MP4 → **FFmpeg must be on PATH** (`ffmpeg`, `ffprobe`). The
   silent video is still encoded in-process; the audio mux is FFmpeg.
 
@@ -111,7 +111,7 @@ motionrust info    PROJECT [--var k=v ...]
 motionrust assets  PROJECT [--var k=v ...]
 motionrust frame   PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output out.png]
 motionrust render  PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
-                   [--codec av1|h264] [--quality 0..10] [--speed 0..10] [--var k=v ...]
+                   [--codec h264|av1] [--quality 0..10] [--speed 0..10] [--var k=v ...]
                    [--batch rows.json [--output "out/{name}.mp4"]]
 motionrust snapshot PROJECT [--composition ID | --timeline ID]
                    [--at "0,1.5s,3s" | --range START,END --samples N]
@@ -145,8 +145,8 @@ Verified behaviour:
   `final_with_audio.mp4`. Ship `final_with_audio.mp4`, not `final.mp4`, when
   sound matters.
 * `--mp4` needs **even** width/height (4:2:0).
-* `--codec` is `av1` (default) or `h264`. Use `h264` for uploads to social
-  platforms or when the player may not decode AV1.
+* `--codec` is `h264` (default, plays everywhere) or `av1` (requires a binary
+  built with `--features av1`).
 * Time values: `0`, `1.5s`, `500ms`, `1.5m`, `90f`, `90frames`; bare number =
   seconds.
 * **`--var name=value`** overrides top-level `variables:` defaults (repeatable).

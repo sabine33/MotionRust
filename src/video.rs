@@ -17,8 +17,10 @@
 
 use anyhow::{Context, Result};
 use image::RgbaImage;
+#[cfg(feature = "av1")]
 use rav1e::prelude::*;
 use std::fs::File;
+#[cfg(feature = "h264")]
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::path::PathBuf;
@@ -37,10 +39,23 @@ impl FromStr for VideoCodec {
     type Err = anyhow::Error;
     fn from_str(s: &str) -> Result<Self> {
         match s.trim().to_ascii_lowercase().as_str() {
-            "av1" | "rav1e" | "" => Ok(VideoCodec::Av1),
-            "h264" | "avc" | "x264" => Ok(VideoCodec::H264),
+            "h264" | "avc" | "x264" | "" => Ok(VideoCodec::H264),
+            "av1" | "rav1e" => {
+                #[cfg(feature = "av1")]
+                {
+                    Ok(VideoCodec::Av1)
+                }
+                #[cfg(not(feature = "av1"))]
+                {
+                    anyhow::bail!(
+                        "AV1 encoding requires the `av1` feature: rebuild with `cargo build --release --features av1`, or use `--codec h264`"
+                    )
+                }
+            }
             other => {
-                anyhow::bail!("unsupported codec '{other}'; the built-in encoder supports: av1")
+                anyhow::bail!(
+                    "unsupported codec '{other}'; the built-in encoder supports: h264, av1"
+                )
             }
         }
     }
@@ -79,6 +94,7 @@ impl Default for VideoSettings {
 
 impl VideoSettings {
     /// Map the 0..=10 quality preset onto a rav1e quantizer (255 = worst).
+    #[cfg(feature = "av1")]
     fn quantizer(&self) -> usize {
         let q = self.quality.min(10) as i32;
         (200 - q * 14).clamp(1, 255) as usize
@@ -91,18 +107,22 @@ impl VideoSettings {
 #[allow(clippy::large_enum_variant)]
 enum Backend {
     /// AV1 via rav1e.
+    #[cfg(feature = "av1")]
     Av1(Av1Backend),
-    /// H.264/AVC placeholder — no encoder backend wired up yet.
+    /// H.264/AVC via rusty_h264-encoder.
+    #[cfg(feature = "h264")]
     H264(H264Backend),
 }
 
 /// Rav1e-backed AV1 encoder state.
+#[cfg(feature = "av1")]
 struct Av1Backend {
     ctx: rav1e::Context<u8>,
     frames_written: u64,
 }
 
 /// H.264 encoder state (rusty_h264-encoder, pure Rust).
+#[cfg(feature = "h264")]
 struct H264Backend {
     encoder: rusty_h264_encoder::Encoder,
     frames_written: u64,
@@ -111,6 +131,7 @@ struct H264Backend {
 
 /// Detect whether an Annex-B access unit contains an IDR (keyframe) NAL unit.
 /// IDR frames have NAL unit type 5.
+#[cfg(feature = "h264")]
 fn is_keyframe_annexb(data: &[u8]) -> bool {
     let mut i = 0;
     while i < data.len() {
@@ -142,7 +163,9 @@ fn is_keyframe_annexb(data: &[u8]) -> bool {
 /// directly.
 #[allow(clippy::large_enum_variant)]
 enum MuxerBackend {
+    #[cfg(feature = "av1")]
     Mp4(mp4_muxer::Mp4Writer<File>),
+    #[cfg(feature = "h264")]
     Muxide(muxide::api::Muxer<File>),
 }
 
@@ -164,7 +187,7 @@ impl VideoEncoder {
         settings: VideoSettings,
         codec: VideoCodec,
     ) -> Result<Self> {
-        // rav1e requires even dimensions for 4:2:0 chroma.
+        // 4:2:0 chroma requires even dimensions.
         anyhow::ensure!(
             width > 0 && height > 0 && width.is_multiple_of(2) && height.is_multiple_of(2),
             "video dimensions must be positive and even, got {width}x{height}"
@@ -176,59 +199,78 @@ impl VideoEncoder {
 
         let (backend, muxer) = match codec {
             VideoCodec::Av1 => {
-                let mut enc = rav1e::EncoderConfig::with_speed_preset(settings.speed.min(10));
-                enc.width = width as usize;
-                enc.height = height as usize;
-                enc.time_base = rav1e::data::Rational::new(1, fps.round() as u64);
-                enc.chroma_sampling = rav1e::color::ChromaSampling::Cs420;
-                enc.bit_depth = 8;
-                enc.quantizer = settings.quantizer();
-                enc.low_latency = true;
-                enc.speed_settings = SpeedSettings::from_preset(settings.speed.min(10));
+                #[cfg(not(feature = "av1"))]
+                {
+                    anyhow::bail!(
+                        "AV1 encoding requires the `av1` feature: rebuild with `cargo build --release --features av1`, or use `--codec h264`"
+                    )
+                }
+                #[cfg(feature = "av1")]
+                {
+                    let mut enc = rav1e::EncoderConfig::with_speed_preset(settings.speed.min(10));
+                    enc.width = width as usize;
+                    enc.height = height as usize;
+                    enc.time_base = rav1e::data::Rational::new(1, fps.round() as u64);
+                    enc.chroma_sampling = rav1e::color::ChromaSampling::Cs420;
+                    enc.bit_depth = 8;
+                    enc.quantizer = settings.quantizer();
+                    enc.low_latency = true;
+                    enc.speed_settings = SpeedSettings::from_preset(settings.speed.min(10));
 
-                let cfg = rav1e::Config::new()
-                    .with_encoder_config(enc)
-                    .with_threads(0);
-                cfg.validate().map_err(rav1e_err)?;
-                let ctx = cfg.new_context().map_err(rav1e_err)?;
-                let muxer = mp4_muxer::Mp4Writer::new(file, width, height, fps.round() as u32, 1)
-                    .map_err(|e| anyhow::anyhow!("mp4 muxer init: {e:?}"))?;
-                (
-                    Backend::Av1(Av1Backend {
-                        ctx,
-                        frames_written: 0,
-                    }),
-                    MuxerBackend::Mp4(muxer),
-                )
+                    let cfg = rav1e::Config::new()
+                        .with_encoder_config(enc)
+                        .with_threads(0);
+                    cfg.validate().map_err(rav1e_err)?;
+                    let ctx = cfg.new_context().map_err(rav1e_err)?;
+                    let muxer =
+                        mp4_muxer::Mp4Writer::new(file, width, height, fps.round() as u32, 1)
+                            .map_err(|e| anyhow::anyhow!("mp4 muxer init: {e:?}"))?;
+                    (
+                        Backend::Av1(Av1Backend {
+                            ctx,
+                            frames_written: 0,
+                        }),
+                        MuxerBackend::Mp4(muxer),
+                    )
+                }
             }
             VideoCodec::H264 => {
-                // Map the 0..=10 quality preset onto a bitrate (higher = more bits).
-                let bitrate = (settings.quality as u32 * 400_000).max(500_000);
-                let mut cfg =
-                    rusty_h264_encoder::EncoderConfig::new(width as usize, height as usize);
-                use rusty_h264_common::Profile;
-                cfg.profile = Profile::ConstrainedBaseline;
-                cfg.preset = rusty_h264_encoder::Preset::Balanced;
-                cfg.gop_size = 30;
-                cfg.bitrate = bitrate;
-                cfg.framerate = fps as f32;
-                // CAVLC + Baseline for widest phone-decoder compatibility.
-                cfg.cabac = false;
-                cfg.transform_8x8 = false;
-                let encoder = rusty_h264_encoder::Encoder::new(cfg)
-                    .map_err(|e| anyhow::anyhow!("rusty_h264 encoder init: {e:?}"))?;
-                let muxer = muxide::api::MuxerBuilder::new(file)
-                    .video(muxide::api::VideoCodec::H264, width, height, fps)
-                    .build()
-                    .map_err(|e| anyhow::anyhow!("muxide init: {e:?}"))?;
-                (
-                    Backend::H264(H264Backend {
-                        encoder,
-                        frames_written: 0,
-                        fps,
-                    }),
-                    MuxerBackend::Muxide(muxer),
-                )
+                #[cfg(not(feature = "h264"))]
+                {
+                    anyhow::bail!(
+                        "H.264 encoding requires the `h264` feature: rebuild with `cargo build --release --features h264`"
+                    )
+                }
+                #[cfg(feature = "h264")]
+                {
+                    // Map the 0..=10 quality preset onto a bitrate (higher = more bits).
+                    let bitrate = (settings.quality as u32 * 400_000).max(500_000);
+                    let mut cfg =
+                        rusty_h264_encoder::EncoderConfig::new(width as usize, height as usize);
+                    use rusty_h264_common::Profile;
+                    cfg.profile = Profile::ConstrainedBaseline;
+                    cfg.preset = rusty_h264_encoder::Preset::Balanced;
+                    cfg.gop_size = 30;
+                    cfg.bitrate = bitrate;
+                    cfg.framerate = fps as f32;
+                    // CAVLC + Baseline for widest phone-decoder compatibility.
+                    cfg.cabac = false;
+                    cfg.transform_8x8 = false;
+                    let encoder = rusty_h264_encoder::Encoder::new(cfg)
+                        .map_err(|e| anyhow::anyhow!("rusty_h264 encoder init: {e:?}"))?;
+                    let muxer = muxide::api::MuxerBuilder::new(file)
+                        .video(muxide::api::VideoCodec::H264, width, height, fps)
+                        .build()
+                        .map_err(|e| anyhow::anyhow!("muxide init: {e:?}"))?;
+                    (
+                        Backend::H264(H264Backend {
+                            encoder,
+                            frames_written: 0,
+                            fps,
+                        }),
+                        MuxerBackend::Muxide(muxer),
+                    )
+                }
             }
         };
 
@@ -253,6 +295,7 @@ impl VideoEncoder {
         );
 
         match &mut self.backend {
+            #[cfg(feature = "av1")]
             Backend::Av1(b) => {
                 let (y, u, v) =
                     rgba_to_yuv420(frame.as_raw(), self.width as usize, self.height as usize);
@@ -280,6 +323,7 @@ impl VideoEncoder {
                 }
                 b.frames_written += 1;
             }
+            #[cfg(feature = "h264")]
             Backend::H264(b) => {
                 let (y, u, v) =
                     rgba_to_yuv420(frame.as_raw(), self.width as usize, self.height as usize);
@@ -299,6 +343,7 @@ impl VideoEncoder {
                             m.write_video(pts, &access_unit, is_key)
                                 .map_err(|e| anyhow::anyhow!("muxide write_video: {e:?}"))?;
                         }
+                        #[cfg(feature = "av1")]
                         _ => unreachable!(),
                     }
                 }
@@ -311,6 +356,7 @@ impl VideoEncoder {
     /// Flush buffered packets and finalize the container.
     pub fn finish(mut self) -> Result<u64> {
         let frames_written = match self.backend {
+            #[cfg(feature = "av1")]
             Backend::Av1(mut b) => {
                 b.ctx.flush();
                 loop {
@@ -329,6 +375,7 @@ impl VideoEncoder {
                 }
                 b.frames_written
             }
+            #[cfg(feature = "h264")]
             Backend::H264(mut b) => {
                 let remaining = b.encoder.flush();
                 if !remaining.is_empty() {
@@ -339,6 +386,7 @@ impl VideoEncoder {
                             m.write_video(pts, &remaining, is_key)
                                 .map_err(|e| anyhow::anyhow!("muxide write_video: {e:?}"))?;
                         }
+                        #[cfg(feature = "av1")]
                         _ => unreachable!(),
                     }
                 }
@@ -346,10 +394,12 @@ impl VideoEncoder {
             }
         };
         match self.muxer {
+            #[cfg(feature = "av1")]
             MuxerBackend::Mp4(m) => {
                 m.finish()
                     .map_err(|e| anyhow::anyhow!("mp4 finish: {e:?}"))?;
             }
+            #[cfg(feature = "h264")]
             MuxerBackend::Muxide(m) => {
                 m.finish()
                     .map_err(|e| anyhow::anyhow!("muxide finish: {e:?}"))?;
@@ -374,6 +424,7 @@ impl VideoEncoder {
     /// (same box size, so no ancestor box sizes move; parsers read fields by
     /// offset and ignore the trailing padding), preserving the track ID and
     /// writing an identity matrix plus the true 16.16 fixed-point size.
+    #[cfg(feature = "h264")]
     fn fix_tkhd_dimensions(path: &Path, width: u32, height: u32) -> Result<()> {
         fn children(buf: &[u8], start: usize, end: usize) -> Vec<(String, usize, usize)> {
             let mut out = Vec::new();
@@ -451,6 +502,7 @@ impl VideoEncoder {
     }
 
     /// Write one coded packet to the MP4 muxer.
+    #[cfg(feature = "av1")]
     fn write_packet(muxer: &mut mp4_muxer::Mp4Writer<File>, pkt: &rav1e::Packet<u8>) -> Result<()> {
         let is_key = pkt.frame_type == FrameType::KEY;
         muxer
@@ -475,6 +527,7 @@ impl VideoEncoder {
     }
 }
 
+#[cfg(feature = "av1")]
 fn rav1e_err<E: std::fmt::Debug>(e: E) -> anyhow::Error {
     anyhow::anyhow!("rav1e encoder error: {e:?}")
 }
@@ -537,12 +590,20 @@ mod tests {
 
     #[test]
     fn parse_codec() {
-        assert_eq!("av1".parse::<VideoCodec>().unwrap(), VideoCodec::Av1);
-        assert_eq!("rav1e".parse::<VideoCodec>().unwrap(), VideoCodec::Av1);
-        assert_eq!("".parse::<VideoCodec>().unwrap(), VideoCodec::Av1);
+        assert_eq!("".parse::<VideoCodec>().unwrap(), VideoCodec::H264);
         assert_eq!("h264".parse::<VideoCodec>().unwrap(), VideoCodec::H264);
         assert_eq!("avc".parse::<VideoCodec>().unwrap(), VideoCodec::H264);
         assert_eq!("x264".parse::<VideoCodec>().unwrap(), VideoCodec::H264);
+        #[cfg(feature = "av1")]
+        {
+            assert_eq!("av1".parse::<VideoCodec>().unwrap(), VideoCodec::Av1);
+            assert_eq!("rav1e".parse::<VideoCodec>().unwrap(), VideoCodec::Av1);
+        }
+        #[cfg(not(feature = "av1"))]
+        {
+            assert!("av1".parse::<VideoCodec>().is_err());
+            assert!("rav1e".parse::<VideoCodec>().is_err());
+        }
         assert!("x265".parse::<VideoCodec>().is_err());
         assert!("vp9".parse::<VideoCodec>().is_err());
     }

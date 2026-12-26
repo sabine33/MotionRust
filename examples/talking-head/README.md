@@ -14,7 +14,7 @@ cargo run --release -- render examples/talking-head/talking_head.yaml \
   --timeline main --output artifacts/talking-head --mp4
 ```
 
-`--mp4` is included by default (the `video` feature bundles the pure-Rust AV1/H.264 encoder).
+`--mp4` is included by default (the `h264`/`video` features bundle the pure-Rust H.264 encoder; AV1 is opt-in via `--features av1`).
 
 ## Coordinate system
 

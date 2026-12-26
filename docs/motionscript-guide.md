@@ -27,7 +27,7 @@ language called MotionScript. You never write draw calls.
                      ──►  compile to typed IR (CompiledProject)
                      ──►  evaluate a timestamp → object states
                      ──►  rasterize RGBA (software, 2×2 supersampled)
-                     ──►  PNG frames  /  AV1-in-MP4 (in-process)
+                     ──►  PNG frames  /  H.264-in-MP4 (in-process)
 ```
 
 Key consequences:
@@ -49,11 +49,11 @@ Key consequences:
 ```bash
 cd MotionRust
 
-# Fastest path — the standard build, no MP4 encoder.
+# Standard build — includes the pure-Rust H.264/MP4 encoder (`render --mp4`).
 cargo build --release
 
-# Full build — adds the pure-Rust AV1/MP4 encoder (`render --mp4`).
-cargo build --release --features video
+# Optional AV1 encoder (`--codec av1`) — pulls in rav1e and needs NASM on x86_64.
+cargo build --release --features av1
 ```
 
 Binary: `target/release/motionrust`.
@@ -87,7 +87,7 @@ motionrust info    PROJECT [--var k=v ...]
 motionrust assets  PROJECT
 motionrust frame   PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output out.png]
 motionrust render  PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
-                   [--quality 0..10] [--speed 0..10] [--var k=v ...]
+                   [--codec h264|av1] [--quality 0..10] [--speed 0..10] [--var k=v ...]
                    [--batch rows.json [--output "out/{name}.mp4"]]
 motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
                    [--output DIR] [--format png|jpg] [--json]
@@ -117,8 +117,9 @@ motionrust add     BLOCK [--output FILE]
 | `--var k=v` | overrides top-level `variables:` (repeatable on every project command) | template variants |
 | `render --batch rows.json` | one render per JSON row; `--output` may be a `{key}` template | bulk variants |
 
-`--quality` (higher = smaller/slower) and `--speed` (higher = faster) are
-rav1e presets, both default `8`.
+`--codec` defaults to `h264`; `av1` requires a build with `--features av1`.
+`--quality` (higher = better) and `--speed` (higher = faster; AV1 only) default
+to `8`.
 
 `--output` for `render` is a **directory**. For `frame` it is a **file**.
 
@@ -193,7 +194,7 @@ compositions:
 ./target/release/motionrust render hello.yaml --output /tmp/hello_out --mp4
 ```
 
-What you get: `/tmp/hello_out/final.mp4` (if built with `--features video`).
+What you get: `/tmp/hello_out/final.mp4` (H.264 by default).
 
 ### The universal coordinate rules (memorise these)
 
@@ -1395,7 +1396,7 @@ timelines:
 
 `render --mp4` with a selected timeline that has audio:
 
-1. writes PNG-free `final.mp4` (AV1, in-process),
+1. writes PNG-free `final.mp4` (H.264 by default, in-process),
 2. renders the audio mix to `audio_mix.wav` (FFmpeg filter graph),
 3. muxes it into **`final_with_audio.mp4`**.
 
@@ -1467,7 +1468,7 @@ Rules that save the most time:
 * **Render 3 frames** for anything animated: early, middle, late.
 * Keep the canvas small while designing (480×320 renders ~20× faster than
   1080p); switch resolution at the end. **Even dimensions are required for
-  `--mp4`** (AV1 4:2:0), and `--mp4` also requires the `video` feature.
+  `--mp4`** (4:2:0), and `--mp4` also requires the `video` feature.
 * If everything is invisible: font not set on text, or object outside the
   canvas, or a layer `opacity: 0`, or `visible: false`, or the animation is
   already finished at your timestamp.
@@ -1722,6 +1723,6 @@ JSON specifics:
 3. `check` after each edit, `lint` before rendering, `snapshot`/`frame` at a
    mid-animation time to see it.
 4. Effects need **all** their fields; colours in effects are arrays.
-5. `--mp4` = `--features video` build + even dimensions; audio goes to
+5. `--mp4` = default build (H.264; `--features av1` for AV1) + even dimensions; audio goes to
    `final_with_audio.mp4`. For variants: `variables:` + `${name}` + `--var` /
    `render --batch rows.json`.

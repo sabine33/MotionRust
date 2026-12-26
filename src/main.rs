@@ -75,8 +75,8 @@ enum Commands {
         /// Encode a self-contained MP4 in-process (pure Rust, no FFmpeg).
         #[arg(long)]
         mp4: bool,
-        /// Video codec: `av1` (rav1e, default) or `h264` (rusty_h264, pure Rust).
-        #[arg(long, default_value = "av1")]
+        /// Video codec: `h264` (rusty_h264, default) or `av1` (`--features av1`).
+        #[arg(long, default_value = "h264")]
         codec: String,
         /// Encoder quality preset (0=fastest, 10=best).
         #[arg(long, default_value = "8")]
@@ -268,7 +268,7 @@ fn make_video_encoder(
     _fps: f64,
     _quality: u8,
     _speed: u8,
-    _codec: String,
+    _codec: &str,
 ) -> Result<()> {
     Err(video_feature_error())
 }
@@ -1523,11 +1523,11 @@ mod tests {
     }
 
     #[test]
-    fn cli_parses_render_mp4_default_codec_av1() {
+    fn cli_parses_render_mp4_default_codec_h264() {
         let cli = Cli::parse_from(["motionrust", "render", "project.yaml", "--mp4"]);
         match cli.command {
             Commands::Render { codec, .. } => {
-                assert_eq!(codec, "av1");
+                assert_eq!(codec, "h264");
             }
             other => panic!("expected Render, got {other:?}"),
         }

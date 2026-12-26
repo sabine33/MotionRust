@@ -8,7 +8,7 @@ examples, and code contributions are all welcome.
 Requirements:
 
 - Rust **1.90 or newer** (stable toolchain recommended)
-- `nasm` on Linux x86_64 (needed by `rav1e`'s AV1 assembly build)
+- `nasm` on Linux x86_64 only when building with `--features av1` (AV1 assembly)
 - `ffmpeg` and `ffprobe` on `PATH` only if you work with media/audio features
 - Python 3 (for release tooling)
 
@@ -19,8 +19,9 @@ cargo build --release
 ./target/release/motionrust --help
 ```
 
-`cargo build --release` includes the in-process MP4 encoder by default. Use
-`cargo build --release --no-default-features` for a faster PNG-only build.
+`cargo build --release` includes the in-process H.264 MP4 encoder by default.
+Use `cargo build --release --no-default-features` for a PNG-only build, or add
+`--features av1` for AV1 encoding (`--codec av1`).
 
 ## Before opening a pull request
 

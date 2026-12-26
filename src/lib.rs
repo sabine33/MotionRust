@@ -19,7 +19,8 @@ pub mod media;
 
 pub mod lipsync;
 
-/// Streaming in-process video encoder (AV1/MP4), shared by every render path.
-/// Enabled by the `video` feature; `--mp4` requires it.
+/// Streaming in-process video encoder (MP4; H.264 by default, AV1 with the
+/// `av1` feature), shared by every render path. `--mp4` requires the `video`
+/// feature (enabled by `h264`/`av1`).
 #[cfg(feature = "video")]
 pub mod video;

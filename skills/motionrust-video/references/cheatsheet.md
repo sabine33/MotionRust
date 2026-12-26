@@ -798,7 +798,7 @@ motionrust info    PROJECT [--var k=v]         # prints resolved variables + "ca
 motionrust assets  PROJECT
 motionrust frame   PROJECT [--composition ID | --timeline ID] [--time 1.5s] [--output f.png]
 motionrust render  PROJECT [--composition ID | --timeline ID] [--output DIR] [--mp4]
-                   [--codec av1|h264] [--quality 0..10] [--speed 0..10] [--var k=v]
+                   [--codec h264|av1] [--quality 0..10] [--speed 0..10] [--var k=v]
                    [--batch rows.json [--output "out/{name}.mp4"]]
 motionrust snapshot PROJECT [--at "0,1.5s,3s" | --range START,END --samples N]
                    [--output DIR] [--format png|jpg] [--json]
