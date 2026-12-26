@@ -30,6 +30,14 @@ by `scripts/release.py` during the release workflow.
 - New dependencies: `glam` (3D math) and `noise` (deterministic procedural
   textures); both MIT/Apache-2.0.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- default to H.264 and make AV1 opt-in for faster builds
+
+**Full Changelog**: https://github.com/sabine33/MotionRust/compare/v0.1.6...v0.2.0
+
 ## [0.1.6] - 2026-12-26
 
 ### Documentation
@@ -119,7 +127,8 @@ by `scripts/release.py` during the release workflow.
 - Public-release tooling: CI, automated semantic versioning/changelog generation,
   and cross-platform binary release workflow for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/sabine33/MotionRust/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/sabine33/MotionRust/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sabine33/MotionRust/releases/tag/v0.2.0
 [0.1.6]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.6
 [0.1.5]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.5
 [0.1.4]: https://github.com/sabine33/MotionRust/releases/tag/v0.1.4
