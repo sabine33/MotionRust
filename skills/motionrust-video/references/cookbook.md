@@ -969,18 +969,22 @@ animation `expression:` strings and tween values. Blocks are authored for
 
 ---
 
-## 30. Review loop: snapshot, keyframes, lint, preview
+## 30. One-pass review: check, lint, snapshot, render
+
+Plan the scene first and write the complete file in one pass; then verify
+once. Do **not** loop snapshot → tweak → snapshot — renders cost time and
+tokens, while `check`/`lint` are cheap.
 
 ```bash
 # 1. compile gate
 motionrust check video.yaml
 # 2. static audits: missing assets, static scenes, overflow, safe area, contrast, overlaps
 motionrust lint video.yaml --json
-# 3. frames at several times in one command
+# 3. ONE snapshot command at early/middle/late times
 motionrust snapshot video.yaml --at "0.4s,1.6s,3.1s" --output /tmp/snaps --json
-# 4. which times actually change? (optionally render a frame at each)
-motionrust keyframes video.yaml --render
-# 5. live viewer: scrubber, play/pause (Space), frame step (←/→)
+# 4. new/edited animation timings only (optional): keyframe times
+motionrust keyframes video.yaml
+# 5. optional live viewer: scrubber, play/pause (Space), frame step (←/→)
 motionrust preview video.yaml --port 4173     # blocks; open http://127.0.0.1:4173/
 # 6. final render
 motionrust render video.yaml --output out --mp4

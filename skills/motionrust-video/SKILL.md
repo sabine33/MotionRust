@@ -64,9 +64,11 @@ Five films, each built from a single MotionScript file — four 8-second 2D shor
 </table>
 
 **You almost never need the Rust source.** This skill plus its references
-contain the whole language. Read in this order:
+contain the whole language. Study the syntax **once, narrowly** — open only
+the sections your plan needs, and grep headings rather than reading files
+whole:
 
-1. this file (workflow + rules that prevent wasted renders)
+1. this file (plan-first workflow + rules that prevent wasted renders)
 2. `references/cheatsheet.md` — compact grammar, every field, every default
 3. `references/cookbook.md` — copy-paste recipes that were actually rendered
 4. `references/troubleshooting.md` — diagnostics, blank frames, gotchas
@@ -204,30 +206,118 @@ rav1e presets, both default `8`.
 
 ---
 
-## 3. The loop you must follow
+## 3. Plan first, write once, verify once (token-lean workflow)
+
+**Default flow — do not skip planning, do not loop on renders:**
 
 ```
-write/replace project file
-  → check                        (fix all errors; warnings are optional)
-  → lint                         (layout/contrast/static/asset audits)
-  → snapshot --at <2-3 times>    (or frame at ONE mid-animation time)
-  → inspect / measure → adjust → repeat
-  → preview                      (optional live scrubber/play viewer)
-  → render (sequence or --mp4)
+clarify missing essentials (format!)  → study syntax once  → research only if needed
+  → write a detailed scene plan  → write the complete file in ONE pass
+  → check + lint                 → fix all reported errors in ONE pass
+  → snapshot at 2–3 times ONCE   → targeted fix only if visibly broken
+  → render --mp4 ONCE            → verify output
 ```
 
-For multi-variant deliverables use `variables:` + `${name}` placeholders and
-render every row with `render --batch rows.json`. For reviewable iteration use
-`snapshot` (all frames in one command) instead of calling `frame` repeatedly;
-the default snapshot dir is `<project>/.motionrust/`.
+### 3.1 Ask before guessing (one short question round)
 
-Why this order matters:
+If the user did **not** specify the video format, **ask before planning**:
+horizontal 16:9, vertical 9:16, or square 1:1. Also ask once for any other
+missing essential — duration, tone/style, brand colours, narration/music,
+output path — grouped in a single question, not one message per item.
+Default resolutions: horizontal `1920×1080`, vertical `1080×1920`, square
+`1080×1080` (width/height must be even for `--mp4`). Do not assume vertical
+or horizontal and re-render later. If the user already gave the format (or
+says "use your judgement"), proceed without asking.
 
-* `check` is milliseconds; a render is seconds to hours. Never render to find
-  a typo.
-* `t=0` is usually empty or mid-entrance. **Judge a scene from a middle
-  frame** (e.g. 40–60 % of duration).
-* Render three frames (early, middle, late) for anything that moves.
+### 3.2 Study MotionScript syntax once, not repeatedly
+
+Before writing, read only what the task needs — one pass:
+
+1. this `SKILL.md` (already loaded);
+2. the relevant parts of `references/cheatsheet.md` for the object types,
+   animations, effects and camera you plan to use;
+3. one matching recipe from `references/cookbook.md` if the scene has a
+   known pattern (title, particles, character, 3D, timeline);
+4. `references/troubleshooting.md` only if a diagnostic fires.
+
+Use `grep` on headings / `motionrust docs <topic>` for narrow lookups instead
+of reading whole reference files. **Do not read Rust source, docs/schema.md
+or all references "just in case"** — the skill is sufficient.
+
+### 3.3 Research with web search when it improves the video
+
+Use web search (a few targeted queries, then stop) when the video needs
+current or factual material: news, statistics, product/API facts, dates,
+quotes, people/company info, or visual/content references. Verify claims and
+never invent numbers or citations; borrow structure, not copyrighted text or
+assets. Skip research for purely creative/abstract briefs.
+
+### 3.4 Write a detailed plan before writing YAML
+
+Spend tokens on a concrete plan, then transcribe it — this is what prevents
+rewrite cycles. Keep the plan compact (one screen), covering:
+
+- deliverable: path, aspect/resolution, fps, duration, background, whether
+  audio/narration is needed;
+- scene/timeline table: composition id, start, duration, purpose, on-screen
+  copy (final wording), parcel for every text line;
+- layout: positions/sizes for the main elements, safe margins (stay inside
+  the title-safe area), layers and z-order;
+- palette + typography: hex colours, font asset and sizes;
+- motion: per element `from`/`to` or keyframes with exact `start`, `duration`,
+  `easing`; camera/effects settings;
+- assets: every `assets:` entry with its real file path (verify files exist).
+
+Sanity-check the plan against the language rules you just studied: every
+effect parameter supplied, valid easing names, object required fields,
+durations fit the composition length, timeline clips cover the runtime.
+
+### 3.5 Write the complete project in one pass
+
+Write the full `video.yaml`/`video.json` in a single write based on the plan —
+all scenes, objects, animations and assets. No placeholder comments, no
+"add later" TODOs, no stub-and-patch. For variants use `variables:` +
+`${name}` and `render --batch rows.json`; for repeated UI use `components:` or
+`includes:` instead of duplicating.
+
+### 3.6 Validate and fix once
+
+```bash
+motionrust check PROJECT          # milliseconds — must exit 0
+motionrust lint  PROJECT          # layout/contrast/static/asset audit
+```
+
+Read all diagnostics, fix **every** reported error in one edit pass, and
+re-check. Warnings are optional unless `--strict`. If a diagnostic is unclear,
+look up its code in `references/troubleshooting.md` — do not guess-and-retest.
+Target: at most 1–2 check cycles; if you need more, stop and re-read the
+relevant cheatsheet section for the specific field.
+
+### 3.7 Review once, then render
+
+Render **one** `snapshot --at "<early>,<middle>,<late>"` review command (or
+one `frame` at 40–60 % of duration). Judge composition from a middle frame,
+since `t=0` is often empty. Only make a targeted edit if something is clearly
+broken or off-screen — do **not** iterate on tiny aesthetic tweaks, re-render
+after every change, or run multiple snapshot rounds. When it is acceptable,
+render once and finish:
+
+```bash
+motionrust render PROJECT --output out --mp4
+```
+
+`preview` (blocking live viewer) is optional, not part of the default loop.
+For multi-variant deliverables, render every row via `variables:` +
+`render --batch rows.json` in one command.
+
+### Token & time discipline (hard rules)
+
+- **Ask format first** — never re-render because you guessed horizontal vs vertical.
+- **Plan in words, then write once** — one complete file beats many small edits.
+- **Render to judge only once** — `check`/`lint` are cheap, renders are not.
+- **Never read the whole reference set or Rust source** — targeted grep/lookup only.
+- **No speculative rebuilds**: only run `cargo build` if the binary is missing.
+- **Stop when it is good**; do not polish indefinitely unless asked.
 
 ### If you cannot see images
 
@@ -647,12 +737,11 @@ motionrust doctor video.yaml
 
 ## 10. Verify before you claim success
 
-Minimum evidence for a finished video:
+Minimum evidence for a finished video (do this once, not in a loop):
 
 1. `check` prints `OK:` with the expected composition/timeline counts.
-2. `lint` has no errors (and you reviewed warnings); at least one middle frame
-   was rendered and measured/inspected (prefer `snapshot` for several times in
-   one command).
+2. `lint` has no errors (and you reviewed warnings); one snapshot command at
+   early/middle/late was inspected or measured (middle frame is the judge).
 3. `render` completed and the output exists with the expected size:
 
 ```bash
